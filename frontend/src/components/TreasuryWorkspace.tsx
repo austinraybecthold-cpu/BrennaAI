@@ -22,6 +22,8 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
   const [twinResult, setTwinResult] = useState<{ total_obligations: number; total_liability: string; metrics: Record<string, unknown> } | null>(null);
   const [intentLog, setIntentLog] = useState<string | null>(null);
   const [lastTxHash, setLastTxHash] = useState<string | null>(null);
+  const [grantLog, setGrantLog] = useState<string | null>(null);
+  const [grantId, setGrantId] = useState<string | null>(null);
 
   async function runTwinScenario() {
     onLoopStep("compare");
@@ -114,6 +116,38 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
     }
   }
 
+  async function createAndReadGrant() {
+    const g = await apiFetch<{ id: string }>(
+      "/api/v1/platform/grants",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          source_record_id: "INV-001",
+          source_version: "v1",
+          permitted_fields: ["amount_due_usd"],
+          purpose: "Cross-product Treasury obligation check",
+          source_product: "business_os",
+          target_product: "treasury",
+        }),
+      },
+      token,
+    );
+    if (!g.ok || !g.data) {
+      setGrantLog(`Grant denied: ${g.error}`);
+      return;
+    }
+    setGrantId(g.data.id);
+    const rd = await apiFetch<{ permitted_fields: string[] }>(`/api/v1/platform/grants/${g.data.id}/read`, {}, token);
+    setGrantLog(`Grant ${g.data.id.slice(0, 8)}… active · Projected fields: ${rd.data?.permitted_fields.join(", ")}`);
+  }
+
+  async function revokeGrant() {
+    if (!grantId) return;
+    await apiFetch(`/api/v1/platform/grants/${grantId}/revoke`, { method: "POST" }, token);
+    const rd = await apiFetch(`/api/v1/platform/grants/${grantId}/read`, {}, token);
+    setGrantLog(`Grant revoked · Subsequent read returned HTTP ${rd.status} (${rd.error})`);
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline border-line pb-3">
@@ -128,6 +162,22 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
         <span className="rounded border border-hairline border-acknowledged-unverified-border bg-acknowledged-unverified-surface px-2.5 py-1 font-mono text-type-xs text-acknowledged-unverified">
           Chain ID 31337 · Local Only
         </span>
+      </div>
+
+      {/* Balance Separation Bar */}
+      <div className="grid gap-3 md:grid-cols-3">
+        <div className="rounded border border-hairline border-line bg-raised p-3">
+          <div className="text-type-xs text-muted">Operating Wallet (Simulated)</div>
+          <div className="mt-1 font-mono text-type-sm font-semibold text-ink">1,000.000000 TEST_USDC_6DEC</div>
+        </div>
+        <div className="rounded border border-hairline border-line bg-raised p-3">
+          <div className="text-type-xs text-muted">Milestone Escrow Liability</div>
+          <div className="mt-1 font-mono text-type-sm font-semibold text-accent-champagne">10.000000 TEST_USDC_6DEC</div>
+        </div>
+        <div className="rounded border border-hairline border-line bg-raised p-3">
+          <div className="text-type-xs text-muted">Reserve Buffer</div>
+          <div className="mt-1 font-mono text-type-sm font-semibold text-accent-emerald">500.000000 TEST_USDC_6DEC</div>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Treasury views">
@@ -214,11 +264,42 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
           </div>
         )}
 
-        {view !== "Exposure & Scenarios" && view !== "Payments" && (
+        {view === "Evidence" && (
+          <div className="space-y-3">
+            <p className="text-type-xs text-muted">
+              Cross-Product Scoped Grant Demo: share INV-001 from Business OS to Treasury, then revoke and verify 403 denial.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={createAndReadGrant}
+                className="rounded border border-hairline border-accent-emerald bg-surface px-3 py-1 text-type-xs text-accent-emerald"
+              >
+                Create &amp; Read Cross-Product Grant
+              </button>
+              {grantId && (
+                <button
+                  type="button"
+                  onClick={revokeGrant}
+                  className="rounded border border-hairline border-failed-border bg-surface px-3 py-1 text-type-xs text-failed"
+                >
+                  Revoke Grant (Verify 403)
+                </button>
+              )}
+            </div>
+            {grantLog && (
+              <div className="rounded border border-hairline border-line bg-surface p-2.5 font-mono text-type-xs text-ink">
+                {grantLog}
+              </div>
+            )}
+          </div>
+        )}
+
+        {(view === "Overview" || view === "Policy & Approvals") && (
           <p className="text-type-sm text-muted">
-            {view === "Policy & Approvals" && "Dual-control approval binds payload hash, policy version, and expiry. Blocklisted destinations fail closed."}
-            {view === "Evidence" && "Reconciliation checks opening balance + canonical ledger movements = ending balance, with compensating entries on reorg."}
-            {view === "Overview" && "Wallet balances are separated across operating, reserve, and milestone escrow liabilities."}
+            {view === "Policy & Approvals"
+              ? "Dual-control approval binds payload hash, policy version, and expiry. Blocklisted destinations fail closed."
+              : "Wallet balances are separated across operating, reserve, and milestone escrow liabilities."}
           </p>
         )}
       </div>

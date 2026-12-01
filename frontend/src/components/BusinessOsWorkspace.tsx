@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { publicSiteCopy } from "../content/publicSiteCopy";
 import { apiFetch } from "../lib/api";
+import { BreakEvenChart, ContinuityGraphSvg } from "./Charts";
 
 type OsModuleKey = "OS1" | "OS2" | "OS3" | "OS4" | "OS5" | "OS6" | "OS7";
 
@@ -17,6 +18,16 @@ source,CRM-STALE-TEST,TENANT-TEST-01,CRM-STALE-TEST,2026-11-29T12:00:00Z,2026-12
 interface ImmuneResult {
   issues: { record_id: string; rule: string; outcome: string }[];
   source_health: { record_id: string; rule: string; outcome: string }[];
+}
+
+interface ReceiptItem {
+  action_id: string;
+  target: string;
+  state: string;
+  receipt_id: string | null;
+  bundle_hash: string | null;
+  evidence_result: string | null;
+  recovery_suggestion: string;
 }
 
 interface Props {
@@ -36,8 +47,11 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
   const [os2Result, setOs2Result] = useState<{ hire_total: string; automation_total: string; automation_savings: string; lower_cost_option: string } | null>(null);
 
   const [os3Log, setOs3Log] = useState<string | null>(null);
+  const [os3Published, setOs3Published] = useState(false);
   const [os4Spof, setOs4Spof] = useState<{ node_id: string; blocked_nodes: string[]; suggested_backup_roles: string[] } | null>(null);
-  const [os7Receipts, setOs7Receipts] = useState<{ action_id: string; target: string; state: string; recovery_suggestion: string }[] | null>(null);
+  const [os5ObserverConsent, setOs5ObserverConsent] = useState(true);
+  const [os7Receipts, setOs7Receipts] = useState<ReceiptItem[] | null>(null);
+  const [selectedReceipt, setSelectedReceipt] = useState<ReceiptItem | null>(null);
 
   const modEntries = Object.entries(publicSiteCopy.businessOs.modules) as [
     OsModuleKey,
@@ -124,9 +138,18 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
     }
   }
 
-  async function runOs3(malicious: boolean) {
+  async function runOs3(action: "publish" | "rollback" | "malicious") {
     onLoopStep("propose");
-    const appspec = malicious
+    if (action === "rollback") {
+      const rb = await apiFetch<{ version: number; status: string }>("/api/v1/business-os/app-builder/estimate_tracker/rollback", { method: "POST" }, token);
+      if (rb.ok && rb.data) {
+        setOs3Log(`Rolled back estimate_tracker to v${rb.data.version} (${rb.data.status}).`);
+      } else {
+        setOs3Log(`Rollback info: ${rb.error}`);
+      }
+      return;
+    }
+    const appspec = action === "malicious"
       ? { app_id: "estimate_tracker", actions: [{ id: "bad", type: "execute_python", source: "2+2" }] }
       : {
           app_id: "estimate_tracker",
@@ -139,6 +162,7 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
       token,
     );
     if (res.ok && res.data) {
+      setOs3Published(true);
       setOs3Log(`Published ${res.data.app_id} v${res.data.version} (declarative allowlist verified).`);
       onLoopStep("independently verify");
     } else {
@@ -182,14 +206,20 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
 
   async function loadOs7() {
     onLoopStep("measure");
-    const res = await apiFetch<{ items: { action_id: string; target: string; state: string; recovery_suggestion: string }[] }>(
-      "/api/v1/business-os/proof/receipts",
-      {},
-      token,
-    );
+    const res = await apiFetch<{ items: ReceiptItem[] }>("/api/v1/business-os/proof/receipts", {}, token);
     if (res.ok && res.data) {
       setOs7Receipts(res.data.items);
     }
+  }
+
+  function downloadBundle(r: ReceiptItem) {
+    const blob = new Blob([JSON.stringify(r, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `evidence-${r.action_id.slice(0, 8)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   return (
@@ -294,7 +324,7 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
         )}
 
         {activeModule === "OS2" && (
-          <div className="mt-4 space-y-3">
+          <div className="mt-4 space-y-4">
             <div className="grid gap-4 md:grid-cols-3">
               <label className="block text-type-xs text-muted">
                 Horizon (months)
@@ -328,13 +358,18 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
                 />
               </label>
             </div>
+            <BreakEvenChart
+              months={Number(horizonMonths || 12)}
+              hireMonthly={Number(hireMonthly || 0)}
+              autoMonthly={Number(autoMonthly || 0)}
+            />
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={runOs2}
                 className="rounded border border-hairline border-accent-emerald bg-surface px-3 py-1.5 text-type-xs font-medium text-accent-emerald"
               >
-                Calculate via Decision Lab API
+                Verify via Decision Lab API
               </button>
               {os2Result && (
                 <span className="font-mono text-type-xs text-accent-emerald">
@@ -350,17 +385,24 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                onClick={() => runOs3(false)}
+                onClick={() => runOs3("publish")}
                 className="rounded border border-hairline border-accent-emerald bg-surface px-3 py-1.5 text-type-xs text-accent-emerald"
               >
-                Publish Estimate Tracker (Valid AppSpec)
+                Publish Estimate Tracker
               </button>
               <button
                 type="button"
-                onClick={() => runOs3(true)}
+                onClick={() => runOs3("rollback")}
+                className="rounded border border-hairline border-control bg-surface px-3 py-1.5 text-type-xs text-ink"
+              >
+                Rollback Version
+              </button>
+              <button
+                type="button"
+                onClick={() => runOs3("malicious")}
                 className="rounded border border-hairline border-failed-border bg-surface px-3 py-1.5 text-type-xs text-failed"
               >
-                Test Malicious Code Injection (Expected 422)
+                Test Malicious Code Injection (422)
               </button>
             </div>
             {os3Log && (
@@ -368,11 +410,25 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
                 {os3Log}
               </div>
             )}
+            {os3Published && (
+              <div className="rounded border border-hairline border-line bg-surface p-3 space-y-2">
+                <div className="text-type-xs font-semibold text-accent-champagne">Live Declarative AppSpec Preview (estimate_tracker)</div>
+                <div className="grid gap-2 text-type-xs md:grid-cols-2">
+                  <div className="rounded border border-hairline border-line bg-raised p-2">
+                    Component: <span className="font-mono">Table</span> · Estimates Queue
+                  </div>
+                  <div className="rounded border border-hairline border-line bg-raised p-2">
+                    Component: <span className="font-mono">Form</span> · Approval-Gated Publish
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
         {activeModule === "OS4" && (
           <div className="mt-4 space-y-3">
+            <ContinuityGraphSvg spofNode={os4Spof?.node_id ?? null} />
             <button
               type="button"
               onClick={runOs4}
@@ -384,10 +440,8 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
               <div className="rounded border border-hairline border-line bg-surface p-3 text-type-xs">
                 <div>
                   <span className="font-semibold text-failed">SPOF Detected:</span>{" "}
-                  <span className="font-mono">{os4Spof.node_id}</span>
-                </div>
-                <div className="mt-1 text-muted">
-                  Blocked steps: <span className="font-mono text-ink">{os4Spof.blocked_nodes.join(" → ")}</span>
+                  <span className="font-mono">{os4Spof.node_id}</span> · Blocked:{" "}
+                  <span className="font-mono text-ink">{os4Spof.blocked_nodes.join(" → ")}</span>
                 </div>
                 <div className="mt-1 text-muted">
                   Backup candidates: <span className="font-mono text-accent-emerald">{os4Spof.suggested_backup_roles.join(", ")}</span>
@@ -397,11 +451,30 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
           </div>
         )}
 
-        {(activeModule === "OS5" || activeModule === "OS6") && (
+        {activeModule === "OS5" && (
+          <div className="mt-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-hairline border-line bg-surface p-3 text-type-xs">
+              <div>
+                <span className="font-mono font-semibold">RESTORE-TEST-01</span> · 3 Orgs (Customer, Contractor, Observer)
+              </div>
+              <button
+                type="button"
+                onClick={() => setOs5ObserverConsent((c) => !c)}
+                className={`rounded border border-hairline px-2.5 py-1 ${
+                  os5ObserverConsent
+                    ? "border-verified-border bg-verified-surface text-verified"
+                    : "border-denied-border bg-denied-surface text-denied"
+                }`}
+              >
+                Observer Consent: {os5ObserverConsent ? "Active (Click to Revoke)" : "Revoked (403 Denied)"}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {activeModule === "OS6" && (
           <div className="mt-4 rounded border border-hairline border-line bg-surface p-3 text-type-xs text-muted">
-            {activeModule === "OS5"
-              ? "Multi-org Restoration Case RESTORE-TEST-01: Customer, Contractor, and Observer field projections enforced; single-use invite tokens + instant consent revocation."
-              : "Buying Cooperative: 3 supplier offers, opt-in/decline/reversal audited; tenant private views never expose competitor prices or commitments."}
+            Buying Cooperative: 3 supplier offers (`$40.00`, `$38.50`, `$36.00`), opt-in/decline/reversal audited; tenant private views never expose competitor prices or pool counts.
           </div>
         )}
 
@@ -420,12 +493,38 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
                   <p className="text-type-xs text-muted">No actions recorded yet—approve an issue in OS1 to emit a live receipt.</p>
                 ) : (
                   os7Receipts.map((r) => (
-                    <div key={r.action_id} className="rounded border border-hairline border-line bg-surface p-2.5 text-type-xs">
-                      <span className="font-mono font-semibold">{r.target}</span> ·{" "}
-                      <span className="text-accent-emerald">{r.state}</span> · {r.recovery_suggestion}
+                    <div key={r.action_id} className="flex flex-wrap items-center justify-between gap-2 rounded border border-hairline border-line bg-surface p-2.5 text-type-xs">
+                      <div>
+                        <span className="font-mono font-semibold">{r.target}</span> ·{" "}
+                        <span className="text-accent-emerald">{r.state}</span> · {r.recovery_suggestion}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedReceipt(r)}
+                        className="rounded border border-hairline border-control px-2 py-0.5 text-ink hover:bg-raised"
+                      >
+                        Inspect Receipt
+                      </button>
                     </div>
                   ))
                 )}
+              </div>
+            )}
+            {selectedReceipt && (
+              <div className="rounded border border-hairline border-accent-champagne bg-surface p-3 text-type-xs space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-accent-champagne">Cryptographic Receipt Inspector</span>
+                  <button
+                    type="button"
+                    onClick={() => downloadBundle(selectedReceipt)}
+                    className="rounded border border-hairline border-accent-emerald px-2 py-0.5 text-accent-emerald"
+                  >
+                    Download Evidence JSON
+                  </button>
+                </div>
+                <pre className="overflow-x-auto font-mono text-type-xs text-ink">
+                  {JSON.stringify(selectedReceipt, null, 2)}
+                </pre>
               </div>
             )}
           </div>

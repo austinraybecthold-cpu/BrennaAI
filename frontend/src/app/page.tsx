@@ -17,7 +17,7 @@ const PRODUCTS: { key: ActiveProduct; label: string }[] = [
 
 export default function HomePage() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
-  const [product, setProduct] = useState<ActiveProduct>("business_os");
+  const [product, setProduct] = useState<ActiveProduct>("market");
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [token, setToken] = useState<string | null>(null);
   const [apiStatus, setApiStatus] = useState<"connecting" | "connected" | "offline">("connecting");
@@ -122,8 +122,8 @@ export default function HomePage() {
       </header>
 
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-6">
-        {/* Closed-Loop Authority Ribbon */}
-        <section className="rounded border border-hairline border-line bg-surface px-4 py-3">
+        {/* Executive "What Needs Attention Next" + Closed-Loop Ribbon */}
+        <section className="rounded border border-hairline border-line bg-surface p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-type-xs font-semibold uppercase tracking-wider text-muted">
               Closed-Loop Authority
@@ -146,6 +146,33 @@ export default function HomePage() {
                 </span>
               ))}
             </div>
+          </div>
+
+          <div className="grid gap-2 border-t border-hairline border-line pt-3 text-type-xs md:grid-cols-3">
+            <button
+              type="button"
+              onClick={() => setProduct("market")}
+              className="rounded border border-hairline border-line bg-raised p-2.5 text-left hover:border-accent-emerald"
+            >
+              <span className="font-mono text-accent-champagne">NEXT · CRYPTO DESK:</span>{" "}
+              Run BTC-USD cost-aware replay &amp; stream 4-role War Room
+            </button>
+            <button
+              type="button"
+              onClick={() => setProduct("treasury")}
+              className="rounded border border-hairline border-line bg-raised p-2.5 text-left hover:border-accent-emerald"
+            >
+              <span className="font-mono text-accent-champagne">NEXT · TREASURY:</span>{" "}
+              Test depeg stress twin &amp; settle local TEST_USDC_6DEC intent
+            </button>
+            <button
+              type="button"
+              onClick={() => setProduct("business_os")}
+              className="rounded border border-hairline border-line bg-raised p-2.5 text-left hover:border-accent-emerald"
+            >
+              <span className="font-mono text-accent-champagne">NEXT · BUSINESS OS:</span>{" "}
+              Scan PrairieLink CSV &amp; emit verified ActionRequest receipt
+            </button>
           </div>
         </section>
 
@@ -171,9 +198,9 @@ export default function HomePage() {
         <section className="grid gap-4 md:grid-cols-3">
           {(
             [
-              ["business_os", publicSiteCopy.products.businessOs],
               ["market", publicSiteCopy.products.marketIntelligence],
               ["treasury", publicSiteCopy.products.businessTreasury],
+              ["business_os", publicSiteCopy.products.businessOs],
             ] as const
           ).map(([key, card]) => (
             <div key={key} className="rounded border border-hairline border-line bg-surface p-5">
