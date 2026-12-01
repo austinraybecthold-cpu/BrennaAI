@@ -1,0 +1,5 @@
+# Local infrastructure integration
+
+Use the existing locked service images when available. Resolve remaining image versions in G0 and store exact tags or digests in the project lock. Set the four required BRENNA variables before running Compose config. Compose may interpolate images for inactive profiles. Use a disposable local password kept in an ignored environment file. Keep all host bindings loopback-only. The init DB user is reserved for bootstrap. Establish separate migration and non-owner application roles before running user-facing services. Set TimescaleDB data directory to the selected image's documented PGDATA mount layout.
+
+After settings are supplied run `docker compose -f infra/compose.local.yaml config --quiet` and start the dependencies. Bring in actual API, migration, worker, frontend and approved local storage/mail services in G1. Gate startup on health and migration readiness. Use service DNS inside Compose and loopback ports for host tools. Use the explicit Treasury profile for G4.

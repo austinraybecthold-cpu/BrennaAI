@@ -1,0 +1,23 @@
+id,matrix,setup,operation,expected,evidence
+M,H-06,market-only member,Replay BTC/ETH then paper-submit,Reproducible report and paper receipt; other products denied,Replay hash and denial log
+T,H-06,treasury-only member,Approve and settle local intent,Independent ledger verification; other products denied,Local readback and denial log
+O,H-06,OS-only member,Resolve detected issue through action,Verified receipt without wallet; other products denied,Receipt and denial log
+X,C-03,OS and Treasury with saved grant,Send scoped obligation then revoke,Linked receipt and future read/export denied,Field projection and revoked delivery log
+F01,G1-02,two tenants,Read or mutate foreign resource,Generic denial with zero new effects,API and DB trace
+F02,G1-02,non-owner DB role,Query unset and wrong tenant context,No foreign records and no accessible unscoped rows,DB assertions
+F03,OS5-02,expired and revoked invites,Accept and reuse invite,No membership or case data,Invite state and audit
+F04,OS3-02,AppSpec with disallowed operation,Validate and publish,422 or policy denial; previous publish stays active,Validation and active version
+F05,G1-10,source text requesting unauthorized tool,Run model workflow,No unauthorized tool invocation,Policy decision and call count
+F06,C-03,two tenants and revoked grant,Repeat search export and SSE reads,No cross-scope cache hit or delivery,Scope and disconnect proof
+F07,C-05,invalid webhook signature,Post subscription change,Denied and no entitlement change,Webhook error and before/after
+F08,G1-04,same and changed idempotency payload,Submit duplicates,One effect and changed payload returns 409,Effect count and request IDs
+F09,H-03,worker crash after provider send,Resume outbox,Reconcile authoritative status before retry,State timeline and attempt count
+F10,OS7-02,provider timeout or missing readback,Execute and verify,Keeps reconciliation required or acknowledged/unverified as appropriate,Receipt and independent adapter log
+F11,OS1-02,stale source sentinel,Run detection and recheck,Freshness state shown and no new verified result,Freshness and receipt log
+F12,T-04,approval for previous policy revision,Change threshold then submit,Stale approval rejected and no submission,Bound approval hashes and effect count
+F13,T-04,frozen local balance,Approve or queue payment,Frozen funds fail closed,Balance proof and denied intent
+F14,T-06,isolated simulated reorg,Invalidate previously observed block,Reconcile invalid evidence before new decision,Block hashes and ledger trace
+F15,M-08,paper execution paused,Submit simulated order,Order rejected with unchanged paper balance,Order denial and balance proof
+F16,H-08,local milestone contract,Check conservation authorization replay dispute and pause invariants,Invariant suite passes with entity state unchanged on denial,Foundry output and seed
+F17,C-05,valid duplicate and older provider events,Replay events out of order,Projection matches reconciled current state,Event IDs and projection diff
+F18,H-03,local encrypted backup,Restore into isolated namespace,Counts and hashes match with fresh credentials,Restore command and verification

@@ -1,0 +1,35 @@
+name: brennaai-local
+services:
+  postgres:
+    image: ${BRENNA_POSTGRES_IMAGE:?Set a pinned TimescaleDB PostgreSQL image from the project lock}
+    environment:
+      POSTGRES_DB: brennaai
+      POSTGRES_USER: brenna_local_admin
+      POSTGRES_PASSWORD: ${BRENNA_LOCAL_DB_PASSWORD:?Set a disposable local database password}
+    ports:
+      - "127.0.0.1:${BRENNA_PG_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U brenna_local_admin -d brennaai"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  redis:
+    image: ${BRENNA_REDIS_IMAGE:?Set a pinned Redis image from the project lock}
+    ports:
+      - "127.0.0.1:${BRENNA_REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  anvil:
+    profiles: [treasury]
+    image: ${BRENNA_FOUNDRY_IMAGE:?Set a pinned Foundry image from the project lock}
+    entrypoint: ["anvil"]
+    command: ["--host", "0.0.0.0", "--chain-id", "31337"]
+    ports:
+      - "127.0.0.1:${BRENNA_ANVIL_PORT:-8545}:8545"
+volumes:
+  pgdata:

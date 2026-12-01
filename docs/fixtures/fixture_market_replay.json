@@ -1,0 +1,79 @@
+{
+  "_fixture": true,
+  "source": "BrennaAI synthetic QA seed",
+  "clock": "2026-12-01T12:00:00Z",
+  "observations": [
+    {
+      "asset": "BTC",
+      "sequence": 0,
+      "close": "60000.00",
+      "timestamp": "2026-11-20T00:00:00Z"
+    },
+    {
+      "asset": "BTC",
+      "sequence": 1,
+      "close": "60200.00",
+      "timestamp": "2026-11-21T00:00:00Z"
+    },
+    {
+      "asset": "BTC",
+      "sequence": 2,
+      "close": "59910.00",
+      "timestamp": "2026-11-22T00:00:00Z"
+    },
+    {
+      "asset": "BTC",
+      "sequence": 3,
+      "close": "60500.00",
+      "timestamp": "2026-11-23T00:00:00Z"
+    },
+    {
+      "asset": "ETH",
+      "sequence": 0,
+      "close": "3000.00",
+      "timestamp": "2026-11-20T00:00:00Z"
+    },
+    {
+      "asset": "ETH",
+      "sequence": 1,
+      "close": "3020.00",
+      "timestamp": "2026-11-21T00:00:00Z"
+    },
+    {
+      "asset": "ETH",
+      "sequence": 2,
+      "close": "2991.00",
+      "timestamp": "2026-11-22T00:00:00Z"
+    },
+    {
+      "asset": "ETH",
+      "sequence": 3,
+      "close": "3045.00",
+      "timestamp": "2026-11-23T00:00:00Z"
+    }
+  ],
+  "round_trip_cost_bps": 20,
+  "trade_level_available": false,
+  "eligible_for_model_training": false,
+  "disclosures": [
+    {
+      "issuer": "Fixture Issuer A",
+      "form": "4",
+      "as_of": "2026-11-19",
+      "available_on": "2026-11-23"
+    },
+    {
+      "issuer": "Fixture Issuer B",
+      "form": "13F",
+      "as_of": "2026-09-30",
+      "available_on": "2026-11-16"
+    }
+  ],
+  "congressional": [
+    {
+      "id": "synthetic-disclosure-01",
+      "source": "fabricated disclosure for gated UI",
+      "activation": "fixture_only"
+    }
+  ]
+}

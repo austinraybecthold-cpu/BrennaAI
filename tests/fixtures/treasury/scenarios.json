@@ -1,0 +1,64 @@
+{
+  "asset": {
+    "id": "TEST_USDC_6DEC",
+    "network": "local_simulation",
+    "decimals": 6,
+    "reference_price_usd_micros": 1000000
+  },
+  "obligations_fixture": {
+    "path": "tests/fixtures/treasury/obligations_1000.csv",
+    "amount_column": "amount_usdc",
+    "row_count": 1000
+  },
+  "clock_start": "2026-12-01T00:00:00Z",
+  "scenarios": [
+    {
+      "id": "depeg",
+      "parameters": {
+        "start_offset_seconds": 3600,
+        "duration_seconds": 21600,
+        "shocked_price_usd_micros": 870000,
+        "minimum_settlement_price_usd_micros": 950000,
+        "recovered_price_usd_micros": 1000000
+      },
+      "expected": {
+        "price_drawdown_bps": 1300,
+        "settlement_policy_during_shock": "hold",
+        "settlement_policy_after_recovery": "resume"
+      }
+    },
+    {
+      "id": "settlement_delay",
+      "parameters": {
+        "start_offset_seconds": 0,
+        "baseline_confirmation_seconds": 30,
+        "stressed_confirmation_seconds": 14400,
+        "observation_deadline_seconds": 900
+      },
+      "expected": {
+        "state_at_observation_deadline": "pending_confirmation",
+        "state_at_stressed_confirmation": "settled",
+        "duplicate_settlements": 0
+      }
+    },
+    {
+      "id": "rpc_outage",
+      "parameters": {
+        "start_offset_seconds": 0,
+        "outage_seconds": 600,
+        "primary_rpc_failure_bps": 10000,
+        "fallback_rpc_failure_bps": 0,
+        "request_timeout_seconds": 5,
+        "primary_attempt_limit": 2,
+        "retry_backoff_seconds": 2,
+        "fallback_confirmation_seconds": 30
+      },
+      "expected": {
+        "primary_failures_before_fallback": 2,
+        "fallback_start_offset_seconds": 12,
+        "settled_at_offset_seconds": 42,
+        "duplicate_settlements": 0
+      }
+    }
+  ]
+}

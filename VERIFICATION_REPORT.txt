@@ -1,0 +1,47 @@
+BrennaAI handoff verification (local fixtures)
+Python 3.12.10
+
+Reference tests | exit 0
+python -m unittest discover -s tests -v
+
+test_all_eight_combinations_and_independent_cancellations (test_entitlements.EntitlementChecks.test_all_eight_combinations_and_independent_cancellations) ... ok
+test_changed_policy_blocks_effect (test_entitlements.EntitlementChecks.test_changed_policy_blocks_effect) ... ok
+test_expired_approval_blocks_effect_at_exact_boundary (test_entitlements.EntitlementChecks.test_expired_approval_blocks_effect_at_exact_boundary) ... ok
+test_revoked_subscription_blocks_effect (test_entitlements.EntitlementChecks.test_revoked_subscription_blocks_effect) ... ok
+test_acceptance_ids_are_unique_and_point_to_matrix (test_prep.PrepChecks.test_acceptance_ids_are_unique_and_point_to_matrix) ... ok
+test_grant_expiry_is_exclusive_and_requires_aware_clock (test_prep.PrepChecks.test_grant_expiry_is_exclusive_and_requires_aware_clock) ... ok
+test_labeled_fixtures_include_expected_issue_outcomes (test_prep.PrepChecks.test_labeled_fixtures_include_expected_issue_outcomes) ... ok
+test_openapi_has_four_groups_and_unique_operations (test_prep.PrepChecks.test_openapi_has_four_groups_and_unique_operations) ... ok
+test_progress_template_does_not_claim_build_work (test_prep.PrepChecks.test_progress_template_does_not_claim_build_work) ... ok
+test_proposed_and_running_cannot_skip_to_verified (test_prep.PrepChecks.test_proposed_and_running_cannot_skip_to_verified) ... ok
+test_approval_acknowledgment_and_readback_are_distinct (test_reference_workflow.ReferenceWorkflowChecks.test_approval_acknowledgment_and_readback_are_distinct) ... ok
+test_duplicate_requests_reuse_id_and_changed_payload_conflicts (test_reference_workflow.ReferenceWorkflowChecks.test_duplicate_requests_reuse_id_and_changed_payload_conflicts) ... ok
+test_foreign_tenant_and_wrong_actor_are_denied (test_reference_workflow.ReferenceWorkflowChecks.test_foreign_tenant_and_wrong_actor_are_denied) ... ok
+test_interruption_after_effect_resumes_without_applying_again (test_reference_workflow.ReferenceWorkflowChecks.test_interruption_after_effect_resumes_without_applying_again) ... ok
+test_unavailable_readback_leaves_unverified_state (test_reference_workflow.ReferenceWorkflowChecks.test_unavailable_readback_leaves_unverified_state) ... ok
+test_wrong_digest_cannot_queue_action (test_reference_workflow.ReferenceWorkflowChecks.test_wrong_digest_cannot_queue_action) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.838s
+
+OK
+
+Workflow demo | exit 0
+python -m reference_workflow.demo
+{
+  "id": "48e88ee1-6a9b-4623-a233-38cb880b67f4",
+  "digest": "3625b62870ebb1d017d589b9dbc1d53f731e47e1ad23dfbdb37bbe13de12c0f6",
+  "state": "independently_verified",
+  "approved_by": "fixture-approver",
+  "acknowledgment": "48e88ee1-6a9b-4623-a233-38cb880b67f4",
+  "evidence": {
+    "mode": "local_fixture",
+    "method": "separate read-only SQLite connection",
+    "issue": "overdue-001",
+    "observed_status": "resolved",
+    "action_matches": true
+  }
+}
+
+
+Result: PASS

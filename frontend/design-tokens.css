@@ -1,0 +1,99 @@
+/* BrennaAI Design Tokens — Executive Private-Bank Standard
+   Spec 3.2. Do not introduce decorative noise or trading-terminal aesthetics.
+*/
+
+:root {
+  /* Core palette */
+  --color-obsidian: #0F1419;
+  --color-slate: #1A2332;
+  --color-charcoal: #2C3E50;
+  --color-steel: #4A5568;
+  --color-silver: #A0AEC0;
+  --color-alabaster: #F7F5F2;
+  --color-soft-white: #FAF9F7;
+
+  /* Accents */
+  --color-emerald: #2D6A4F;
+  --color-champagne: #C9A86C;
+  --color-muted-gold: #B8976A;
+
+  /* Risk / status */
+  --color-risk: #9B2C2C;
+  --color-warning: #B7791F;
+  --color-success: #276749;
+  --color-info: #2B6CB0;
+  --color-unverified: #744210;
+
+  /* Surfaces */
+  --bg-primary: var(--color-obsidian);
+  --bg-secondary: var(--color-slate);
+  --bg-elevated: #1F2A3A;
+  --bg-light: var(--color-alabaster);
+  --text-primary: var(--color-soft-white);
+  --text-secondary: var(--color-silver);
+  --text-on-light: var(--color-obsidian);
+  --border-subtle: #2A3544;
+  --border-light: #E2E0DB;
+
+  /* Typography */
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+
+  /* Spacing scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  /* Borders & radius */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --border-hairline: 1px solid var(--border-subtle);
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+/* Light mode overrides */
+[data-theme="light"] {
+  --bg-primary: var(--color-alabaster);
+  --bg-secondary: var(--color-soft-white);
+  --bg-elevated: #FFFFFF;
+  --text-primary: var(--color-obsidian);
+  --text-secondary: var(--color-steel);
+  --border-subtle: var(--border-light);
+}
+
+/* Utility rules */
+.tabular-nums { font-variant-numeric: tabular-nums; }
+.source-freshness { font-size: var(--text-xs); color: var(--text-secondary); }
+.state-unverified { color: var(--color-unverified); }
+.state-denied { color: var(--color-risk); }
+.state-verified { color: var(--color-success); }
+
+:root {
+  color-scheme: dark;
+  --status-warning: #FFD088;
+  --status-risk: #FFB4AE;
+  --status-success: #A0DFBC;
+  --focus-ring: #E4C486;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --status-warning: #744210;
+  --status-risk: #9B2C2C;
+  --status-success: #276749;
+  --focus-ring: #276749;
+}
+.state-unverified { color: var(--status-warning); }
+.state-denied { color: var(--status-risk); }
+.state-verified { color: var(--status-success); }
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }

@@ -1,0 +1,36 @@
+{
+	admin off
+	email {$BRENNA_ACME_EMAIL}
+	http_port 8080
+	https_port 8443
+	auto_https disable_redirects
+}
+
+http://{$BRENNA_PUBLIC_HOST}:8080 {
+	redir https://{$BRENNA_PUBLIC_HOST}{uri} 308
+}
+
+https://{$BRENNA_PUBLIC_HOST}:8443 {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	@api path /api /api/*
+	handle @api {
+		reverse_proxy api:8000
+	}
+
+	handle {
+		reverse_proxy frontend:3000
+	}
+}
+
+http://:9080 {
+	bind 127.0.0.1
+	respond /health "ok" 200
+}

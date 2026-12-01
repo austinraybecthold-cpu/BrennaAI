@@ -1,0 +1,135 @@
+{
+  "_fixture": true,
+  "source": "BrennaAI synthetic QA seed",
+  "clock": "2026-12-01T12:00:00Z",
+  "tenant": "PrairieLink Services (synthetic)",
+  "issues": [
+    {
+      "id": "os1-1",
+      "kind": "stale_inquiry",
+      "observed_at": "2026-11-30T12:00:00Z",
+      "expected": "detected"
+    },
+    {
+      "id": "os1-2",
+      "kind": "overdue_task",
+      "observed_at": "2026-11-30T12:00:00Z",
+      "expected": "detected"
+    },
+    {
+      "id": "os1-3",
+      "kind": "unassigned_work",
+      "observed_at": "2026-11-30T12:00:00Z",
+      "expected": "detected"
+    },
+    {
+      "id": "os1-4",
+      "kind": "invoice_exception",
+      "observed_at": "2026-11-30T12:00:00Z",
+      "expected": "detected"
+    },
+    {
+      "id": "os1-5",
+      "kind": "overdue_task",
+      "observed_at": "2026-11-30T12:00:00Z",
+      "expected": "suppressed"
+    }
+  ],
+  "stale_source": {
+    "id": "csv-stale",
+    "last_synced_at": "2026-11-20T12:00:00Z",
+    "max_age_hours": 48
+  },
+  "hiring": {
+    "monthly_hours": 120,
+    "hourly_cost": "25.00",
+    "automation_monthly_cost": "2100.00",
+    "sensitivity_hours": 70
+  },
+  "appspec": {
+    "name": "Estimate tracker",
+    "fields": [
+      "reference",
+      "amount",
+      "status"
+    ],
+    "views": [
+      "table",
+      "form"
+    ]
+  },
+  "continuity": {
+    "nodes": [
+      "intake",
+      "estimate",
+      "dispatch"
+    ],
+    "edges": [
+      [
+        "intake",
+        "estimate"
+      ],
+      [
+        "estimate",
+        "dispatch"
+      ]
+    ],
+    "absent": "estimate-primary",
+    "backup": "estimate-backup"
+  },
+  "resolution": {
+    "id": "restoration-01",
+    "organizations": [
+      {
+        "name": "Meadowline Resident Services",
+        "role": "customer"
+      },
+      {
+        "name": "Copperfield Restoration",
+        "role": "contractor"
+      },
+      {
+        "name": "Willow Trace Claims Review",
+        "role": "observer"
+      }
+    ]
+  },
+  "buying": {
+    "offers": [
+      {
+        "supplier": "fixture-supplier-1",
+        "item": "filter-case-12",
+        "quantity": 12,
+        "subtotal": "120.00",
+        "freight": "10.00",
+        "tax": "5.00"
+      },
+      {
+        "supplier": "fixture-supplier-2",
+        "item": "filter-case-12",
+        "quantity": 12,
+        "subtotal": "125.00",
+        "freight": "10.00",
+        "tax": "5.00"
+      },
+      {
+        "supplier": "fixture-supplier-3",
+        "item": "filter-case-12",
+        "quantity": 12,
+        "subtotal": "130.00",
+        "freight": "10.00",
+        "tax": "5.00"
+      }
+    ],
+    "expected_opt_ins": 2,
+    "decline": "fixture-supplier-3",
+    "reversal": "fixture-supplier-1"
+  },
+  "proof_outcomes": [
+    "independently_verified",
+    "timeout",
+    "duplicate",
+    "unauthorized",
+    "unverified"
+  ]
+}

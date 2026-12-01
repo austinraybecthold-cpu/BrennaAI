@@ -1,0 +1,334 @@
+{
+  "as_of": "2026-12-01T12:00:00Z",
+  "os4_continuity_twin": {
+    "process_id": "RESTORATION_DISPATCH",
+    "nodes": [
+      {
+        "id": "intake",
+        "owner_role": "intake_coordinator",
+        "backup_owner_roles": [
+          "intake_backup"
+        ],
+        "runbook_ref": "RB-TEST-01"
+      },
+      {
+        "id": "authorize",
+        "owner_role": "operations_approver",
+        "backup_owner_roles": [],
+        "runbook_ref": "RB-TEST-02"
+      },
+      {
+        "id": "dispatch",
+        "owner_role": "dispatcher",
+        "backup_owner_roles": [
+          "dispatch_backup"
+        ],
+        "runbook_ref": "RB-TEST-03"
+      },
+      {
+        "id": "verify",
+        "owner_role": "quality_reviewer",
+        "backup_owner_roles": [
+          "quality_backup"
+        ],
+        "runbook_ref": "RB-TEST-04"
+      }
+    ],
+    "edges": [
+      {
+        "from": "intake",
+        "to": "authorize"
+      },
+      {
+        "from": "authorize",
+        "to": "dispatch"
+      },
+      {
+        "from": "dispatch",
+        "to": "verify"
+      }
+    ],
+    "expected_single_points_of_failure": [
+      {
+        "node_id": "authorize",
+        "failure": "owner_unavailable",
+        "blocked_nodes": [
+          "authorize",
+          "dispatch",
+          "verify"
+        ]
+      }
+    ]
+  },
+  "os5_resolution_network": {
+    "case_id": "RESTORE-TEST-01",
+    "organizations": [
+      {
+        "org_id": "ORG-TEST-01",
+        "name": "Fixture Customer Org",
+        "role": "customer"
+      },
+      {
+        "org_id": "ORG-TEST-02",
+        "name": "Fixture Contractor Org",
+        "role": "contractor"
+      },
+      {
+        "org_id": "ORG-TEST-03",
+        "name": "Fixture Observer Org",
+        "role": "observer"
+      }
+    ],
+    "case_fields": {
+      "status": "mitigation_in_progress",
+      "site_code": "SITE-TEST-01",
+      "damage_summary": "Simulated water damage to a vacant test unit",
+      "work_scope": [
+        "extract_water",
+        "dry_structure"
+      ],
+      "approved_budget_usd": "2400.00",
+      "milestone_status": {
+        "assessment": "done",
+        "mitigation": "in_progress",
+        "verification": "pending"
+      }
+    },
+    "field_projections": {
+      "customer": [
+        "status",
+        "site_code",
+        "damage_summary",
+        "work_scope",
+        "approved_budget_usd",
+        "milestone_status"
+      ],
+      "contractor": [
+        "status",
+        "site_code",
+        "damage_summary",
+        "work_scope",
+        "milestone_status"
+      ],
+      "observer": [
+        "status",
+        "milestone_status"
+      ]
+    },
+    "milestones": [
+      {
+        "id": "assessment",
+        "due_at": "2026-12-01T10:00:00Z",
+        "depends_on": []
+      },
+      {
+        "id": "mitigation",
+        "due_at": "2026-12-01T16:00:00Z",
+        "depends_on": [
+          "assessment"
+        ]
+      },
+      {
+        "id": "verification",
+        "due_at": "2026-12-02T10:00:00Z",
+        "depends_on": [
+          "mitigation"
+        ]
+      }
+    ],
+    "state_tests": [
+      {
+        "at": "2026-11-30T09:00:00Z",
+        "event": "case_opened",
+        "expected_read_roles": [
+          "customer"
+        ],
+        "expected_write_roles": [
+          "customer"
+        ]
+      },
+      {
+        "at": "2026-11-30T09:30:00Z",
+        "event": "consent_granted",
+        "expected_read_roles": [
+          "customer",
+          "contractor",
+          "observer"
+        ],
+        "expected_write_roles": [
+          "customer",
+          "contractor"
+        ],
+        "by_role": "customer",
+        "subject_roles": [
+          "contractor",
+          "observer"
+        ]
+      },
+      {
+        "at": "2026-12-01T16:00:00Z",
+        "event": "milestone_completed",
+        "expected_read_roles": [
+          "customer",
+          "contractor",
+          "observer"
+        ],
+        "expected_write_roles": [
+          "customer",
+          "contractor"
+        ],
+        "by_role": "contractor",
+        "milestone_id": "mitigation"
+      },
+      {
+        "at": "2026-12-01T16:30:00Z",
+        "event": "consent_revoked",
+        "expected_read_roles": [
+          "customer",
+          "contractor"
+        ],
+        "expected_write_roles": [
+          "customer",
+          "contractor"
+        ],
+        "by_role": "customer",
+        "subject_roles": [
+          "observer"
+        ]
+      },
+      {
+        "at": "2026-12-02T10:00:00Z",
+        "event": "milestone_completed",
+        "expected_read_roles": [
+          "customer",
+          "contractor"
+        ],
+        "expected_write_roles": [
+          "customer",
+          "contractor"
+        ],
+        "by_role": "contractor",
+        "milestone_id": "verification"
+      },
+      {
+        "at": "2026-12-02T10:15:00Z",
+        "event": "case_closed",
+        "expected_read_roles": [
+          "customer"
+        ],
+        "expected_write_roles": [],
+        "by_role": "customer"
+      }
+    ],
+    "writable_fields_when_open": {
+      "customer": [
+        "damage_summary",
+        "approved_budget_usd"
+      ],
+      "contractor": [
+        "milestone_status"
+      ],
+      "observer": []
+    }
+  },
+  "os6_buying_cooperative": {
+    "campaign_id": "DRYING-KITS-TEST",
+    "item_id": "DRYING-KIT-TEST",
+    "supplier_offers": [
+      {
+        "offer_id": "OFFER-01",
+        "supplier_id": "SUPPLIER-TEST-01",
+        "min_pool_units": 10,
+        "unit_price_usd": "40.00"
+      },
+      {
+        "offer_id": "OFFER-02",
+        "supplier_id": "SUPPLIER-TEST-02",
+        "min_pool_units": 12,
+        "unit_price_usd": "38.50"
+      },
+      {
+        "offer_id": "OFFER-03",
+        "supplier_id": "SUPPLIER-TEST-03",
+        "min_pool_units": 20,
+        "unit_price_usd": "36.00"
+      }
+    ],
+    "commitment_events": [
+      {
+        "sequence": 1,
+        "tenant_id": "TENANT-TEST-01",
+        "event": "opt_in",
+        "commitment_id": "COMMIT-01",
+        "offer_id": "OFFER-01",
+        "units": 6
+      },
+      {
+        "sequence": 2,
+        "tenant_id": "TENANT-TEST-02",
+        "event": "opt_in",
+        "commitment_id": "COMMIT-02",
+        "offer_id": "OFFER-01",
+        "units": 4
+      },
+      {
+        "sequence": 3,
+        "tenant_id": "TENANT-TEST-03",
+        "event": "decline",
+        "offer_id": "OFFER-02",
+        "units": 0
+      },
+      {
+        "sequence": 4,
+        "tenant_id": "TENANT-TEST-02",
+        "event": "reverse_commitment",
+        "commitment_id": "COMMIT-02",
+        "offer_id": "OFFER-01",
+        "units": 4
+      }
+    ],
+    "expected_offer_01_totals": [
+      {
+        "after_sequence": 2,
+        "active_units": 10,
+        "threshold_met": true
+      },
+      {
+        "after_sequence": 4,
+        "active_units": 6,
+        "threshold_met": false
+      }
+    ],
+    "expected_private_views_after_sequence_4": {
+      "TENANT-TEST-01": [
+        {
+          "offer_id": "OFFER-01",
+          "status": "active",
+          "own_units": 6,
+          "own_unit_price_usd": "40.00"
+        }
+      ],
+      "TENANT-TEST-02": [
+        {
+          "offer_id": "OFFER-01",
+          "status": "reversed",
+          "own_units": 0
+        }
+      ],
+      "TENANT-TEST-03": [
+        {
+          "offer_id": "OFFER-02",
+          "status": "declined",
+          "own_units": 0
+        }
+      ]
+    },
+    "forbidden_tenant_view_fields": [
+      "other_tenant_ids",
+      "other_tenant_prices",
+      "other_tenant_commitments",
+      "supplier_offer_catalog",
+      "pool_unit_count"
+    ]
+  }
+}

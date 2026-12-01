@@ -1,0 +1,7 @@
+record_type,record_id,tenant_id,source_id,source_synced_at,as_of,status,last_activity_at,due_at,assignee_role,amount_due_usd,reconciliation_status,snoozed_until,expected_rule,expected_outcome
+lead,LEAD-001,TENANT-TEST-01,CRM-TEST,2026-12-01T11:30:00Z,2026-12-01T12:00:00Z,open,2026-11-10T09:00:00Z,,,,,,stale_lead,alert
+task,TASK-001,TENANT-TEST-01,CRM-TEST,2026-12-01T11:30:00Z,2026-12-01T12:00:00Z,open,2026-11-30T15:00:00Z,2026-11-30T17:00:00Z,dispatcher,,,,overdue_task,alert
+work_order,WO-001,TENANT-TEST-01,CRM-TEST,2026-12-01T11:30:00Z,2026-12-01T12:00:00Z,ready,2026-12-01T10:00:00Z,2026-12-02T17:00:00Z,,,,,unassigned_work_order,alert
+invoice,INV-001,TENANT-TEST-01,CRM-TEST,2026-12-01T11:30:00Z,2026-12-01T12:00:00Z,unpaid,2026-11-24T09:00:00Z,2026-11-28T17:00:00Z,billing,480.00,payment_missing,,unpaid_invoice_exception,alert
+lead,LEAD-002,TENANT-TEST-01,CRM-TEST,2026-12-01T11:30:00Z,2026-12-01T12:00:00Z,open,2026-11-08T09:00:00Z,,,,,2026-12-03T12:00:00Z,stale_lead,suppressed
+source,CRM-STALE-TEST,TENANT-TEST-01,CRM-STALE-TEST,2026-11-29T12:00:00Z,2026-12-01T12:00:00Z,active,,,,,,,stale_source,source_health_only

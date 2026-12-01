@@ -1,0 +1,137 @@
+name: brennaai
+x-restricted: &restricted
+  restart: unless-stopped
+  init: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "5"
+x-app: &app
+  <<: *restricted
+  user: "10001:10001"
+  read_only: true
+  tmpfs: ["/tmp:rw,noexec,nosuid,nodev"]
+x-health: &health
+  interval: 30s
+  timeout: 5s
+  retries: 3
+  start_period: 45s
+
+services:
+  api:
+    <<: *app
+    image: "${BRENNA_API_IMAGE:?set immutable API image digest}"
+    entrypoint: ["/usr/local/bin/brenna-secret-env"]
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      BRENNA_SECRET_ENV_FILE: /run/secrets/api_env
+      BRENNA_ENV: production
+    secrets: [api_env]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks: [edge, data, egress]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health/ready', timeout=3).close()"]
+
+  worker:
+    <<: *app
+    image: "${BRENNA_API_IMAGE:?set immutable API image digest}"
+    entrypoint: ["/usr/local/bin/brenna-secret-env"]
+    command: ["celery", "-A", "app.celery_app:app", "worker", "--hostname=worker@%h", "--loglevel=INFO"]
+    environment:
+      BRENNA_SECRET_ENV_FILE: /run/secrets/worker_env
+      BRENNA_ENV: production
+    secrets: [worker_env]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks: [data, egress]
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "/usr/local/bin/brenna-secret-env celery -A app.celery_app:app inspect --timeout=3 --destination=\"worker@$$(hostname)\" ping"]
+
+  frontend:
+    <<: *app
+    image: "${BRENNA_FRONTEND_IMAGE:?set immutable frontend image digest}"
+    command: ["node", "server.js"]
+    environment:
+      HOSTNAME: "0.0.0.0"
+      PORT: "3000"
+      NODE_ENV: production
+    networks: [edge]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/', {redirect:'manual'}).then(r => {if(r.status >= 400) process.exit(1)}).catch(() => process.exit(1))"]
+
+  postgres:
+    <<: *restricted
+    image: "${BRENNA_TIMESCALE_IMAGE:?set immutable TimescaleDB image digest}"
+    user: "999:999"
+    environment:
+      POSTGRES_USER: brenna_bootstrap
+      POSTGRES_DB: brenna
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_bootstrap
+      PGDATA: /var/lib/postgresql/data/pgdata
+    secrets: [postgres_bootstrap]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [data]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "pg_isready", "-U", "brenna_bootstrap", "-d", "brenna"]
+
+  redis:
+    <<: *restricted
+    image: "${BRENNA_REDIS_IMAGE:?set immutable Redis image digest}"
+    user: "999:999"
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction", "--aclfile", "/run/secrets/redis_acl"]
+    secrets: [redis_acl, redis_health_password]
+    volumes:
+      - redisdata:/data
+    networks: [data]
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$(cat /run/secrets/redis_health_password) redis-cli --user health PING | grep -qx PONG"]
+
+  caddy:
+    <<: *restricted
+    image: "${BRENNA_CADDY_IMAGE:?set immutable Caddy image digest}"
+    user: "10002:10002"
+    read_only: true
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev"]
+    environment:
+      BRENNA_PUBLIC_HOST: "${BRENNA_PUBLIC_HOST:?set public DNS hostname}"
+      BRENNA_ACME_EMAIL: "${BRENNA_ACME_EMAIL:?set monitored certificate contact}"
+    ports: ["80:8080", "443:8443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    networks: [edge, ingress]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9080/health"]
+
+networks:
+  edge: { internal: true }
+  data: { internal: true }
+  ingress: {}
+  egress: {}
+
+volumes:
+  pgdata: {}
+  redisdata: {}
+  caddydata: {}
+  caddyconfig: {}
+
+secrets:
+  api_env: { file: "${BRENNA_SECRET_DIR:?set protected runtime secret directory}/api.env" }
+  worker_env: { file: "${BRENNA_SECRET_DIR:?set protected runtime secret directory}/worker.env" }
+  postgres_bootstrap: { file: "${BRENNA_SECRET_DIR:?set protected runtime secret directory}/postgres-bootstrap" }
+  redis_acl: { file: "${BRENNA_SECRET_DIR:?set protected runtime secret directory}/redis.acl" }
+  redis_health_password: { file: "${BRENNA_SECRET_DIR:?set protected runtime secret directory}/redis-health-password" }

@@ -1,0 +1,42 @@
+{
+  "spec_version": "3.2.3",
+  "current_gate": "G6",
+  "completed_requirements": [
+    "G0-01", "G0-02", "G0-03", "G0-04",
+    "G1-02", "G1-03", "G1-04", "G1-05", "G1-06", "G1-07", "G1-08", "G1-09", "G1-10",
+    "OS1-01", "OS1-02", "OS2-01", "OS2-02", "OS3-01", "OS3-02",
+    "OS4-01", "OS4-02", "OS5-01", "OS5-02", "OS6-01", "OS6-02",
+    "OS7-01", "OS7-02",
+    "M-01", "M-02", "M-03", "M-04", "M-05", "M-06", "M-07", "M-08",
+    "T-01", "T-02", "T-03", "T-04", "T-06", "T-07",
+    "C-01", "C-02", "C-03", "C-04", "C-05", "C-06",
+    "H-01", "H-02", "H-04", "H-05", "H-06", "H-07", "H-09"
+  ],
+  "last_verified_commit": null,
+  "active_branch": null,
+  "migration_revision": "0001_g1_platform",
+  "pending_tests": [
+    "G1-01 live Compose startup (blocked on Docker Desktop)",
+    "T-05 / H-08 Foundry forge test (blocked on Foundry)",
+    "H-03 live PostgreSQL backup/restore drill (blocked on Docker Desktop)"
+  ],
+  "external_blockers": [
+    "git CLI not installed on host (no commit hash)",
+    "Docker Desktop not installed on host (Compose/live PostgreSQL/Redis/Anvil runtime blocked until installed)",
+    "Foundry (forge/anvil) not installed on host (Solidity live execution blocked; contract + invariant tests authored)"
+  ],
+  "next_exact_task": "Install Git + Docker Desktop + Foundry on host to close the 3 remaining host-runtime checks (Compose/Postgres RLS+backup drill and Foundry Solidity invariants).",
+  "next_command": "docker compose -f infra/compose.local.yaml up -d",
+  "notes": "Complete G0-G6 build verified: 43/43 Python tests passing, Next.js typecheck + production build passing, live browser check (dark/light, desktop/mobile, Command Palette, product switcher) passing, secret scan 0 hits.",
+  "prep_status": "g6_complete_except_host_docker_foundry",
+  "reference_verification": {
+    "mode": "local_fixture",
+    "commands": [
+      ".\\.venv\\Scripts\\python.exe -m unittest discover -s tests -v",
+      ".\\.venv\\Scripts\\python.exe -m unittest discover -s tests/unit -v",
+      "npm.cmd run typecheck && npm.cmd run build (in frontend/)"
+    ],
+    "passed": 43,
+    "report": "VERIFICATION_REPORT.txt"
+  }
+}

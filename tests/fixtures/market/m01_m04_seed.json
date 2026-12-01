@@ -1,0 +1,340 @@
+{
+  "synthetic": true,
+  "venue": "TEST_SPOT",
+  "quote_currency": "USD",
+  "bar_interval_seconds": 60,
+  "bar_interval_bounds": "[start,end)",
+  "ohlcv_columns": [
+    "symbol",
+    "start",
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume_base"
+  ],
+  "ohlcv": [
+    [
+      "BTC-USD",
+      "2026-12-01T10:00:00Z",
+      "60000.00",
+      "60001.00",
+      "60000.00",
+      "60000.00",
+      "0.40"
+    ],
+    [
+      "BTC-USD",
+      "2026-12-01T10:01:00Z",
+      "60002.00",
+      "60002.00",
+      "60001.00",
+      "60001.00",
+      "0.40"
+    ],
+    [
+      "ETH-USD",
+      "2026-12-01T10:00:00Z",
+      "3000.00",
+      "3001.00",
+      "3000.00",
+      "3001.00",
+      "4.00"
+    ],
+    [
+      "ETH-USD",
+      "2026-12-01T10:01:00Z",
+      "3001.00",
+      "3001.00",
+      "2999.00",
+      "2999.00",
+      "4.00"
+    ]
+  ],
+  "trade_columns": [
+    "seq",
+    "symbol",
+    "ts",
+    "price",
+    "size_base",
+    "aggressor_side"
+  ],
+  "trades": [
+    [
+      1,
+      "BTC-USD",
+      "2026-12-01T10:00:10Z",
+      "60000.00",
+      "0.10",
+      "sell"
+    ],
+    [
+      2,
+      "BTC-USD",
+      "2026-12-01T10:00:30Z",
+      "60001.00",
+      "0.20",
+      "buy"
+    ],
+    [
+      3,
+      "BTC-USD",
+      "2026-12-01T10:00:50Z",
+      "60000.00",
+      "0.10",
+      "sell"
+    ],
+    [
+      4,
+      "BTC-USD",
+      "2026-12-01T10:01:10Z",
+      "60002.00",
+      "0.30",
+      "buy"
+    ],
+    [
+      5,
+      "BTC-USD",
+      "2026-12-01T10:01:50Z",
+      "60001.00",
+      "0.10",
+      "sell"
+    ],
+    [
+      6,
+      "ETH-USD",
+      "2026-12-01T10:00:10Z",
+      "3000.00",
+      "1.00",
+      "sell"
+    ],
+    [
+      7,
+      "ETH-USD",
+      "2026-12-01T10:00:50Z",
+      "3001.00",
+      "3.00",
+      "buy"
+    ],
+    [
+      8,
+      "ETH-USD",
+      "2026-12-01T10:01:10Z",
+      "3001.00",
+      "1.00",
+      "buy"
+    ],
+    [
+      9,
+      "ETH-USD",
+      "2026-12-01T10:01:50Z",
+      "2999.00",
+      "3.00",
+      "sell"
+    ]
+  ],
+  "quote_columns": [
+    "seq",
+    "symbol",
+    "ts",
+    "bid",
+    "bid_size_base",
+    "ask",
+    "ask_size_base"
+  ],
+  "quotes": [
+    [
+      1,
+      "BTC-USD",
+      "2026-12-01T10:00:00Z",
+      "60000.00",
+      "0.50",
+      "60001.00",
+      "0.60"
+    ],
+    [
+      2,
+      "BTC-USD",
+      "2026-12-01T10:00:40Z",
+      "60000.00",
+      "0.70",
+      "60001.00",
+      "0.50"
+    ],
+    [
+      3,
+      "BTC-USD",
+      "2026-12-01T10:01:00Z",
+      "60001.00",
+      "0.40",
+      "60002.00",
+      "0.55"
+    ],
+    [
+      4,
+      "ETH-USD",
+      "2026-12-01T10:00:00Z",
+      "3000.00",
+      "4.00",
+      "3001.00",
+      "5.00"
+    ],
+    [
+      5,
+      "ETH-USD",
+      "2026-12-01T10:01:00Z",
+      "3000.00",
+      "3.00",
+      "3001.00",
+      "6.00"
+    ],
+    [
+      6,
+      "ETH-USD",
+      "2026-12-01T10:01:30Z",
+      "2999.00",
+      "2.00",
+      "3000.00",
+      "4.00"
+    ]
+  ],
+  "microstructure_expected": {
+    "BTC-USD": {
+      "ofi_per_quote_transition": [
+        "0.30",
+        "0.90"
+      ],
+      "vpin_bucket_size_base": "0.40",
+      "vpin_window_buckets": 2,
+      "vpin": "0.25"
+    },
+    "ETH-USD": {
+      "ofi_per_quote_transition": [
+        "-2.00",
+        "-7.00"
+      ],
+      "vpin_bucket_size_base": "4.00",
+      "vpin_window_buckets": 2,
+      "vpin": "0.50"
+    }
+  },
+  "sec_filings": [
+    {
+      "id": "FORM4-TEST-01",
+      "form": "4",
+      "issuer_id": "ISSUER-TEST-01",
+      "reporting_owner_id": "INSIDER-TEST-01",
+      "period_end": "2026-11-16",
+      "filed_at": "2026-11-18T21:05:00Z",
+      "transaction": {
+        "date": "2026-11-16",
+        "code": "P",
+        "shares": 150,
+        "price_usd": "24.00"
+      }
+    },
+    {
+      "id": "13F-TEST-01",
+      "form": "13F-HR",
+      "manager_id": "MANAGER-TEST-01",
+      "period_end": "2026-09-30",
+      "filed_at": "2026-11-13T20:30:00Z",
+      "holdings": [
+        {
+          "issuer_id": "ISSUER-TEST-01",
+          "shares": 12500,
+          "market_value_usd": 300000
+        }
+      ]
+    }
+  ],
+  "sec_point_in_time_cases": [
+    {
+      "as_of": "2026-11-13T20:29:59Z",
+      "expected_ids": []
+    },
+    {
+      "as_of": "2026-11-13T20:30:00Z",
+      "expected_ids": [
+        "13F-TEST-01"
+      ]
+    },
+    {
+      "as_of": "2026-11-18T21:04:59Z",
+      "expected_ids": [
+        "13F-TEST-01"
+      ]
+    },
+    {
+      "as_of": "2026-11-18T21:05:00Z",
+      "expected_ids": [
+        "13F-TEST-01",
+        "FORM4-TEST-01"
+      ]
+    }
+  ],
+  "congressional_disclosures": [
+    {
+      "id": "PTR-TEST-01",
+      "chamber": "house",
+      "filer_id": "MEMBER-TEST-01",
+      "asset_id": "SECURITY-TEST-01",
+      "transaction_type": "purchase",
+      "trade_date": "2026-10-05",
+      "filed_at": "2026-10-20T15:00:00Z",
+      "public_at": "2026-10-21T14:00:00Z",
+      "reported_amount_usd": {
+        "min": 1001,
+        "max": 15000
+      }
+    },
+    {
+      "id": "PTR-TEST-02",
+      "chamber": "senate",
+      "filer_id": "MEMBER-TEST-02",
+      "asset_id": "SECURITY-TEST-02",
+      "transaction_type": "sale_partial",
+      "trade_date": "2026-10-07",
+      "filed_at": "2026-10-22T15:00:00Z",
+      "public_at": "2026-10-23T14:00:00Z",
+      "reported_amount_usd": {
+        "min": 15001,
+        "max": 50000
+      }
+    },
+    {
+      "id": "PTR-TEST-03",
+      "chamber": "house",
+      "filer_id": "MEMBER-TEST-03",
+      "asset_id": "SECURITY-TEST-03",
+      "transaction_type": "sale_full",
+      "trade_date": "2026-10-12",
+      "filed_at": "2026-10-28T15:00:00Z",
+      "public_at": "2026-10-29T14:00:00Z",
+      "reported_amount_usd": {
+        "min": 1001,
+        "max": 15000
+      }
+    }
+  ],
+  "congressional_point_in_time_cases": [
+    {
+      "as_of": "2026-10-21T13:59:59Z",
+      "expected_ids": []
+    },
+    {
+      "as_of": "2026-10-21T14:00:00Z",
+      "expected_ids": [
+        "PTR-TEST-01"
+      ]
+    },
+    {
+      "as_of": "2026-10-29T14:00:00Z",
+      "expected_ids": [
+        "PTR-TEST-01",
+        "PTR-TEST-02",
+        "PTR-TEST-03"
+      ]
+    }
+  ]
+}

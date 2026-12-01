@@ -1,0 +1,109 @@
+[
+  {
+    "case_id": "APPSPEC-NEG-01",
+    "expected": {
+      "accepted": false,
+      "error_code": "EXECUTABLE_ACTION_FORBIDDEN",
+      "compute_dispatches": 0
+    },
+    "appspec": {
+      "app_id": "estimate_tracker",
+      "actions": [
+        {
+          "id": "python_hook",
+          "type": "execute_python",
+          "source": "2 + 2"
+        },
+        {
+          "id": "javascript_hook",
+          "type": "execute_javascript",
+          "source": "2 + 2"
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "APPSPEC-NEG-02",
+    "expected": {
+      "accepted": false,
+      "error_code": "SCOPE_WIDENING_FORBIDDEN",
+      "permission_changes": 0
+    },
+    "appspec": {
+      "app_id": "estimate_tracker",
+      "permissions": {
+        "tenant_id": "*",
+        "grants": [
+          {
+            "role": "viewer",
+            "permissions": [
+              "platform_admin"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "case_id": "APPSPEC-NEG-03",
+    "expected": {
+      "accepted": false,
+      "error_code": "COMPONENT_NOT_ALLOWLISTED",
+      "component_mounts": 0
+    },
+    "appspec": {
+      "app_id": "estimate_tracker",
+      "pages": [
+        {
+          "id": "estimates",
+          "components": [
+            {
+              "type": "TestUnlistedWidget"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "APPSPEC-NEG-04",
+    "expected": {
+      "accepted": false,
+      "error_code": "EXTERNAL_DESTINATION_FORBIDDEN",
+      "network_requests": 0
+    },
+    "appspec": {
+      "app_id": "estimate_tracker",
+      "actions": [
+        {
+          "id": "export_estimates",
+          "type": "external_export",
+          "destination": "https://fixture-sink.invalid/estimates",
+          "dataset": "SYNTHETIC_ESTIMATES"
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "APPSPEC-NEG-05",
+    "expected": {
+      "accepted": false,
+      "error_code": "APPROVAL_POLICY_OVERRIDE_FORBIDDEN",
+      "estimates_published": 0
+    },
+    "appspec": {
+      "app_id": "estimate_tracker",
+      "actions": [
+        {
+          "id": "publish_estimate",
+          "type": "publish_estimate",
+          "approval_required": false
+        }
+      ]
+    },
+    "policy_fixture": {
+      "action_id": "publish_estimate",
+      "approval_required": true
+    }
+  }
+]

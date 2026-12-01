@@ -1,0 +1,41 @@
+{
+  "_fixture": true,
+  "source": "BrennaAI synthetic QA seed",
+  "clock": "2026-12-01T12:00:00Z",
+  "chain_id": 31337,
+  "asset": "LOCAL_USDC_FIXTURE",
+  "decimals": 6,
+  "obligations": [
+    {
+      "id": "invoice-01",
+      "amount": "1750.00",
+      "due_on": "2026-12-03",
+      "destination_revision": "test-v1"
+    },
+    {
+      "id": "invoice-02",
+      "amount": "250.00",
+      "due_on": "2026-12-05",
+      "destination_revision": "test-v2"
+    }
+  ],
+  "wallet": {
+    "available": "5000.00",
+    "reserved": "1000.00",
+    "frozen": "500.00"
+  },
+  "scenarios": [
+    {
+      "name": "depeg",
+      "usd_price": "0.94"
+    },
+    {
+      "name": "delay",
+      "delay_hours": 24
+    },
+    {
+      "name": "outage",
+      "provider_available": false
+    }
+  ]
+}
