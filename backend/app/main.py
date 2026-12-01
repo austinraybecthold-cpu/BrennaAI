@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from backend.app.platform.actions import approve_and_queue_action, propose_action
 from backend.app.platform.billing import process_billing_webhook, quote_subscriptions
 from backend.app.platform.config import Settings, get_settings
-from backend.app.platform.db import make_engine, make_session_factory
+from backend.app.platform.db import Base, make_engine, make_session_factory
 from backend.app.platform.gateway import LocalModelGateway
 from backend.app.platform.interfaces import CrossProductGrant, ModelRequest, ProductKey, SideEffectClass
 from backend.app.platform.models import (
@@ -77,7 +77,12 @@ class MemoryWriteBody(BaseModel):
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     cfg = settings or get_settings()
+    if cfg.app_env == "local" and cfg.database_url.startswith("sqlite"):
+        from pathlib import Path
+        Path("./data").mkdir(parents=True, exist_ok=True)
     engine = make_engine(cfg.database_url)
+    if cfg.app_env == "local" and cfg.database_url.startswith("sqlite"):
+        Base.metadata.create_all(engine)
     session_factory = make_session_factory(engine)
     app = FastAPI(title="BrennaAI Platform", version="0.1.0")
     app.add_middleware(
@@ -108,6 +113,62 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok", "env": cfg.app_env}
+
+    @app.post("/api/v1/platform/demo/bootstrap")
+    def demo_bootstrap(response: Response, db: Session = Depends(get_db)) -> dict[str, Any]:
+        if cfg.app_env != "local":
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Demo bootstrap disabled outside local")
+        from backend.app.platform.security import hash_password
+        tenant = db.execute(select(Tenant).where(Tenant.name == "PrairieLink Property Services")).scalar_one_or_none()
+        if tenant is None:
+            tenant = Tenant(name="PrairieLink Property Services", policy_version="v1")
+            db.add(tenant)
+            db.flush()
+        user = db.execute(select(User).where(User.email == "demo@brenna.local")).scalar_one_or_none()
+        if user is None:
+            user = User(email="demo@brenna.local", password_hash=hash_password("LocalDemo!123"))
+            db.add(user)
+            db.flush()
+        membership = db.execute(
+            select(Membership).where(Membership.tenant_id == tenant.id, Membership.user_id == user.id)
+        ).scalar_one_or_none()
+        if membership is None:
+            db.add(Membership(tenant_id=tenant.id, user_id=user.id, role="owner"))
+        for prod in ("business_os", "market", "treasury"):
+            sub = db.execute(
+                select(SubscriptionRecord).where(SubscriptionRecord.tenant_id == tenant.id, SubscriptionRecord.product == prod)
+            ).scalar_one_or_none()
+            if sub is None:
+                db.add(SubscriptionRecord(
+                    tenant_id=tenant.id,
+                    product=prod,
+                    provider_subscription_id=f"sub_demo_{prod}",
+                    provider_status="active",
+                ))
+        db.flush()
+        raw_token, _ = create_session(db, cfg, user, tenant.id, mfa_verified=True)
+        set_session_cookie(response, cfg, raw_token)
+        return {"authenticated": True, "tenant_id": tenant.id, "token": raw_token}
+
+    @app.post("/api/v1/platform/demo/toggle-subscription")
+    def demo_toggle_sub(
+        product: ProductKey,
+        active: bool,
+        auth: AuthContext = Depends(get_auth),
+        db: Session = Depends(get_db),
+    ) -> dict[str, Any]:
+        if cfg.app_env != "local":
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Demo toggle disabled outside local")
+        sub = db.execute(
+            select(SubscriptionRecord).where(
+                SubscriptionRecord.tenant_id == str(auth.tenant_id),
+                SubscriptionRecord.product == product.value,
+            )
+        ).scalar_one_or_none()
+        if sub is not None:
+            sub.provider_status = "active" if active else "canceled"
+            db.flush()
+        return {"product": product.value, "provider_status": "active" if active else "canceled"}
 
     @app.post("/api/v1/platform/auth/login")
     def login(body: LoginRequest, response: Response, db: Session = Depends(get_db)) -> dict[str, Any]:

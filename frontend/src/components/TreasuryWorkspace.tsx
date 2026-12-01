@@ -1,20 +1,118 @@
 "use client";
 
 import { useState } from "react";
+import { apiFetch } from "../lib/api";
 
 type TreasuryView = "Overview" | "Payments" | "Policy & Approvals" | "Exposure & Scenarios" | "Evidence";
-
 const VIEWS: TreasuryView[] = ["Overview", "Payments", "Policy & Approvals", "Exposure & Scenarios", "Evidence"];
 
-export function TreasuryWorkspace() {
-  const [view, setView] = useState<TreasuryView>("Overview");
-  const [scenario, setScenario] = useState<"depeg" | "settlement_delay" | "rpc_outage">("depeg");
+const SAMPLE_OBLIGATIONS_CSV = `obligation_id,vendor,due_date,amount_usdc,priority,category
+OBL-0001,TEST-VENDOR-01,2026-12-01,26.250037,critical,utilities
+OBL-0002,TEST-VENDOR-02,2026-12-02,27.500074,high,materials
+OBL-0003,TEST-VENDOR-03,2026-12-03,28.750111,normal,services`;
 
-  const scenarioSummary: Record<typeof scenario, string> = {
-    depeg: "1,300 bps shock ($0.87) → policy holds settlement until recovery to $1.00.",
-    settlement_delay: "4h stressed confirmation → pending_confirmation at 15m, 0 duplicate settlements.",
-    rpc_outage: "Primary fails twice → automatic failover at 12s, settled at 42s with 0 duplicates.",
-  };
+interface Props {
+  token: string | null;
+  onLoopStep: (step: string) => void;
+}
+
+export function TreasuryWorkspace({ token, onLoopStep }: Props) {
+  const [view, setView] = useState<TreasuryView>("Exposure & Scenarios");
+  const [scenario, setScenario] = useState<"depeg" | "settlement_delay" | "rpc_outage">("depeg");
+  const [twinResult, setTwinResult] = useState<{ total_obligations: number; total_liability: string; metrics: Record<string, unknown> } | null>(null);
+  const [intentLog, setIntentLog] = useState<string | null>(null);
+  const [lastTxHash, setLastTxHash] = useState<string | null>(null);
+
+  async function runTwinScenario() {
+    onLoopStep("compare");
+    const paramsMap = {
+      depeg: {
+        start_offset_seconds: 3600,
+        duration_seconds: 21600,
+        shocked_price_usd_micros: 870000,
+        minimum_settlement_price_usd_micros: 950000,
+        recovered_price_usd_micros: 1000000,
+      },
+      settlement_delay: {
+        start_offset_seconds: 0,
+        baseline_confirmation_seconds: 30,
+        stressed_confirmation_seconds: 14400,
+        observation_deadline_seconds: 900,
+      },
+      rpc_outage: {
+        start_offset_seconds: 0,
+        outage_seconds: 600,
+        primary_rpc_failure_bps: 10000,
+        fallback_rpc_failure_bps: 0,
+        request_timeout_seconds: 5,
+        primary_attempt_limit: 2,
+        retry_backoff_seconds: 2,
+        fallback_confirmation_seconds: 30,
+      },
+    };
+    const res = await apiFetch<{ total_obligations: number; total_liability: string; metrics: Record<string, unknown> }>(
+      "/api/v1/treasury/twin/run",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          csv_text: SAMPLE_OBLIGATIONS_CSV,
+          asset: { id: "TEST_USDC_6DEC", network: "local_simulation", decimals: 6, reference_price_usd_micros: 1000000 },
+          scenario_id: scenario,
+          parameters: paramsMap[scenario],
+        }),
+      },
+      token,
+    );
+    if (res.ok && res.data) {
+      setTwinResult(res.data);
+    }
+  }
+
+  async function runPaymentLifecycle() {
+    onLoopStep("propose");
+    const created = await apiFetch<{ id: string; state: string }>(
+      "/api/v1/treasury/payments/intents",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          destination: "0x1002000000000000000000000000000000001002",
+          amount_usdc: "250.000000",
+          cooling_off_seconds: 60,
+        }),
+      },
+      token,
+    );
+    if (!created.ok || !created.data) {
+      setIntentLog(`Error: ${created.error}`);
+      return;
+    }
+    onLoopStep("authorize");
+    const settled = await apiFetch<{ state: string; tx_hash: string }>(
+      `/api/v1/treasury/payments/intents/${created.data.id}/execute?bypass_cooling_off_for_test=true`,
+      { method: "POST" },
+      token,
+    );
+    if (settled.ok && settled.data) {
+      onLoopStep("independently verify");
+      setLastTxHash(settled.data.tx_hash);
+      setIntentLog(`Settled locally (${settled.data.state}) · tx ${settled.data.tx_hash.slice(0, 14)}…`);
+    } else {
+      setIntentLog(`Blocked (HTTP ${settled.status}): ${settled.error}`);
+    }
+  }
+
+  async function simulateReorg() {
+    if (!lastTxHash) return;
+    onLoopStep("recover");
+    const res = await apiFetch<{ status: string }>(
+      `/api/v1/treasury/ledger/reorg/${lastTxHash}`,
+      { method: "POST" },
+      token,
+    );
+    if (res.ok && res.data) {
+      setIntentLog(`Reorg handled: ${res.data.status} (compensating reversal posted without mutating history).`);
+    }
+  }
 
   return (
     <div className="space-y-4">
@@ -51,14 +149,14 @@ export function TreasuryWorkspace() {
         ))}
       </div>
 
-      <div className="rounded border border-hairline border-line bg-raised p-4">
+      <div className="rounded border border-hairline border-line bg-raised p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold">{view}</h2>
           <span className="font-mono text-type-xs text-muted">Asset: TEST_USDC_6DEC (6 decimals)</span>
         </div>
 
-        {view === "Exposure & Scenarios" ? (
-          <div className="mt-3 space-y-3">
+        {view === "Exposure & Scenarios" && (
+          <div className="space-y-3">
             <div className="flex flex-wrap gap-2">
               {(["depeg", "settlement_delay", "rpc_outage"] as const).map((s) => (
                 <button
@@ -72,14 +170,52 @@ export function TreasuryWorkspace() {
                   {s}
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={runTwinScenario}
+                className="rounded border border-hairline border-accent-emerald bg-surface px-3 py-1 text-type-xs text-accent-emerald"
+              >
+                Run Digital Twin API
+              </button>
             </div>
-            <div className="rounded border border-hairline border-line bg-surface p-3 text-type-sm text-ink">
-              {scenarioSummary[scenario]}
-            </div>
+            {twinResult && (
+              <pre className="overflow-x-auto rounded border border-hairline border-line bg-surface p-3 font-mono text-type-xs text-ink">
+                {JSON.stringify(twinResult, null, 2)}
+              </pre>
+            )}
           </div>
-        ) : (
-          <p className="mt-2 text-type-sm text-muted">
-            {view === "Payments" && "Payment intents enforce independent destination verification, cooling-off window, and pinned-block simulation before signing."}
+        )}
+
+        {view === "Payments" && (
+          <div className="space-y-3">
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={runPaymentLifecycle}
+                className="rounded border border-hairline border-accent-emerald bg-surface px-3 py-1 text-type-xs text-accent-emerald"
+              >
+                Propose, Verify &amp; Settle Local Intent
+              </button>
+              {lastTxHash && (
+                <button
+                  type="button"
+                  onClick={simulateReorg}
+                  className="rounded border border-hairline border-failed-border bg-surface px-3 py-1 text-type-xs text-failed"
+                >
+                  Simulate Reorg &amp; Compensate
+                </button>
+              )}
+            </div>
+            {intentLog && (
+              <div className="rounded border border-hairline border-line bg-surface p-2.5 font-mono text-type-xs text-ink">
+                {intentLog}
+              </div>
+            )}
+          </div>
+        )}
+
+        {view !== "Exposure & Scenarios" && view !== "Payments" && (
+          <p className="text-type-sm text-muted">
             {view === "Policy & Approvals" && "Dual-control approval binds payload hash, policy version, and expiry. Blocklisted destinations fail closed."}
             {view === "Evidence" && "Reconciliation checks opening balance + canonical ledger movements = ending balance, with compensating entries on reorg."}
             {view === "Overview" && "Wallet balances are separated across operating, reserve, and milestone escrow liabilities."}
