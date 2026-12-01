@@ -15,6 +15,8 @@ interface Props {
   quickPrompts: string[];
   token: string | null;
   onStart?: () => void;
+  actionButtonLabel?: string;
+  onStageAction?: (synthesisText: string) => void;
 }
 
 const ROLE_BADGE: Record<string, string> = {
@@ -28,7 +30,16 @@ const ROLE_BADGE: Record<string, string> = {
   chief_of_staff: "border-accent-champagne bg-raised text-accent-champagne",
 };
 
-export function AiWarRoom({ title, subtitle, endpointPath, quickPrompts, token, onStart }: Props) {
+export function AiWarRoom({
+  title,
+  subtitle,
+  endpointPath,
+  quickPrompts,
+  token,
+  onStart,
+  actionButtonLabel,
+  onStageAction,
+}: Props) {
   const [question, setQuestion] = useState(quickPrompts[0] ?? "");
   const [turns, setTurns] = useState<WarRoomTurn[]>([]);
   const [streaming, setStreaming] = useState(false);
@@ -71,9 +82,7 @@ export function AiWarRoom({ title, subtitle, endpointPath, quickPrompts, token, 
         const events = buffer.split("\n\n");
         buffer = events.pop() ?? "";
         for (const ev of events) {
-          const line = ev
-            .split("\n")
-            .find((l) => l.startsWith("data: "));
+          const line = ev.split("\n").find((l) => l.startsWith("data: "));
           if (line) {
             const turn = JSON.parse(line.slice(6)) as WarRoomTurn;
             setTurns((prev) => [...prev, turn]);
@@ -85,8 +94,10 @@ export function AiWarRoom({ title, subtitle, endpointPath, quickPrompts, token, 
     }
   }
 
+  const finalTurn = turns.length === 4 ? turns[3] : null;
+
   return (
-    <div className="rounded border border-hairline border-line bg-raised p-4 space-y-3">
+    <div className="rounded border border-hairline border-line bg-raised p-4 space-y-3 transition-all duration-200">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-semibold text-ink">{title}</h2>
@@ -109,7 +120,7 @@ export function AiWarRoom({ title, subtitle, endpointPath, quickPrompts, token, 
             key={p}
             type="button"
             onClick={() => runStream(p)}
-            className="rounded border border-hairline border-line bg-surface px-2.5 py-1 text-type-xs text-muted hover:border-accent-champagne hover:text-ink"
+            className="rounded border border-hairline border-line bg-surface px-2.5 py-1 text-type-xs text-muted transition hover:border-accent-champagne hover:text-ink"
           >
             {p}
           </button>
@@ -134,7 +145,7 @@ export function AiWarRoom({ title, subtitle, endpointPath, quickPrompts, token, 
         <button
           type="submit"
           disabled={streaming}
-          className="rounded border border-hairline border-accent-emerald bg-verified-surface px-3 py-1.5 text-type-xs font-medium text-verified disabled:opacity-50"
+          className="rounded border border-hairline border-accent-emerald bg-verified-surface px-3 py-1.5 text-type-xs font-medium text-verified transition hover:opacity-90 disabled:opacity-50"
         >
           {streaming ? "Streaming..." : "Ask AI War Room"}
         </button>
@@ -158,6 +169,18 @@ export function AiWarRoom({ title, subtitle, endpointPath, quickPrompts, token, 
             </li>
           ))}
         </ul>
+      )}
+
+      {finalTurn && actionButtonLabel && onStageAction && !streaming && (
+        <div className="flex items-center justify-end border-t border-hairline border-line pt-2.5">
+          <button
+            type="button"
+            onClick={() => onStageAction(finalTurn.content)}
+            className="rounded border border-hairline border-accent-champagne bg-surface px-3 py-1.5 text-type-xs font-medium text-accent-champagne transition hover:bg-canvas"
+          >
+            {actionButtonLabel}
+          </button>
+        </div>
       )}
     </div>
   );

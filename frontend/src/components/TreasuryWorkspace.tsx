@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "../lib/api";
+import { DepegStressChart, VaultAllocationChart } from "./Charts";
 
 type TreasuryView = "Overview" | "Payments" | "Policy & Approvals" | "Exposure & Scenarios" | "Evidence";
 const VIEWS: TreasuryView[] = ["Overview", "Payments", "Policy & Approvals", "Exposure & Scenarios", "Evidence"];
@@ -17,7 +18,7 @@ interface Props {
 }
 
 export function TreasuryWorkspace({ token, onLoopStep }: Props) {
-  const [view, setView] = useState<TreasuryView>("Exposure & Scenarios");
+  const [view, setView] = useState<TreasuryView>("Overview");
   const [scenario, setScenario] = useState<"depeg" | "settlement_delay" | "rpc_outage">("depeg");
   const [twinResult, setTwinResult] = useState<{ total_obligations: number; total_liability: string; metrics: Record<string, unknown> } | null>(null);
   const [intentLog, setIntentLog] = useState<string | null>(null);
@@ -25,6 +26,65 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
   const [ledgerHistory, setLedgerHistory] = useState<{ id: string; amount: string; state: string; txHash: string }[]>([]);
   const [grantLog, setGrantLog] = useState<string | null>(null);
   const [grantId, setGrantId] = useState<string | null>(null);
+
+  const [paused, setPaused] = useState(false);
+  const [allowlist, setAllowlist] = useState<string[]>(["0x1002000000000000000000000000000000001002"]);
+  const [blocklist, setBlocklist] = useState<string[]>(["0xdead00000000000000000000000000000000dead"]);
+  const [policyLog, setPolicyLog] = useState<string | null>(null);
+  const [rehearsalSha, setRehearsalSha] = useState<string | null>(null);
+
+  const refreshPolicyState = useCallback(async () => {
+    if (!token) return;
+    const [entriesRes, repRes] = await Promise.all([
+      apiFetch<{ paused: boolean; allowlisted_destinations: string[]; blocklisted_destinations: string[] }>(
+        "/api/v1/treasury/ledger/entries",
+        {},
+        token,
+      ),
+      apiFetch<{ bundle_sha256: string }>("/api/v1/treasury/policy/rehearsal-report", {}, token),
+    ]);
+    if (entriesRes.ok && entriesRes.data) {
+      setPaused(entriesRes.data.paused);
+      setAllowlist(entriesRes.data.allowlisted_destinations);
+      setBlocklist(entriesRes.data.blocklisted_destinations);
+    }
+    if (repRes.ok && repRes.data) {
+      setRehearsalSha(repRes.data.bundle_sha256);
+    }
+  }, [token]);
+
+  useEffect(() => {
+    refreshPolicyState();
+  }, [refreshPolicyState]);
+
+  async function togglePause() {
+    const next = !paused;
+    const res = await apiFetch<{ paused: boolean }>(`/api/v1/treasury/policy/pause?paused=${next}`, { method: "POST" }, token);
+    if (res.ok && res.data) {
+      setPaused(res.data.paused);
+      setPolicyLog(res.data.paused ? "Emergency Circuit Breaker ACTIVE: all new intents halted." : "Circuit Breaker cleared.");
+      await refreshPolicyState();
+    }
+  }
+
+  async function testBlocklistedAddress() {
+    onLoopStep("authorize");
+    const res = await apiFetch(
+      "/api/v1/treasury/payments/intents",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          destination: blocklist[0] ?? "0xdead00000000000000000000000000000000dead",
+          amount_usdc: "50.000000",
+          cooling_off_seconds: 60,
+        }),
+      },
+      token,
+    );
+    if (!res.ok) {
+      setPolicyLog(`Guardrail Enforced (HTTP ${res.status}): ${res.error}`);
+    }
+  }
 
   async function runTwinScenario() {
     onLoopStep("compare");
@@ -78,7 +138,7 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
       {
         method: "POST",
         body: JSON.stringify({
-          destination: "0x1002000000000000000000000000000000001002",
+          destination: allowlist[0] ?? "0x1002000000000000000000000000000000001002",
           amount_usdc: "250.000000",
           cooling_off_seconds: 60,
         }),
@@ -86,7 +146,7 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
       token,
     );
     if (!created.ok || !created.data) {
-      setIntentLog(`Error: ${created.error}`);
+      setIntentLog(`Blocked (HTTP ${created.status}): ${created.error}`);
       return;
     }
     onLoopStep("authorize");
@@ -137,12 +197,13 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
           purpose: "Cross-product Treasury obligation check",
           source_product: "business_os",
           target_product: "treasury",
+          ttl_seconds: 300,
         }),
       },
       token,
     );
     if (!g.ok || !g.data) {
-      setGrantLog(`Grant denied: ${g.error}`);
+      setGrantLog(`Grant error: ${g.error}`);
       return;
     }
     setGrantId(g.data.id);
@@ -154,22 +215,22 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
     if (!grantId) return;
     await apiFetch(`/api/v1/platform/grants/${grantId}/revoke`, { method: "POST" }, token);
     const rd = await apiFetch(`/api/v1/platform/grants/${grantId}/read`, {}, token);
-    setGrantLog(`Grant revoked · Subsequent read returned HTTP ${rd.status} (${rd.error})`);
+    setGrantLog(`Grant revoked · Subsequent read denied (HTTP ${rd.status}: ${rd.error})`);
   }
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline border-line pb-3">
         <div>
-          <p className="text-type-xs uppercase tracking-wider text-accent-champagne">
-            Local Anvil + Safe Simulation · TEST_USDC_6DEC · No Mainnet Funds
+          <p className="text-type-xs font-semibold uppercase tracking-wider text-accent-champagne">
+            Segregated Treasury Controls · Local Anvil Simulation · TEST_USDC_6DEC
           </p>
           <p className="mt-1 text-type-sm text-muted">
             Obligation modeling, independent destination verification, cooling-off, and reorg reconciliation.
           </p>
         </div>
         <span className="rounded border border-hairline border-acknowledged-unverified-border bg-acknowledged-unverified-surface px-2.5 py-1 font-mono text-type-xs text-acknowledged-unverified">
-          Chain ID 31337 · Local Only
+          Chain ID 31337 · {paused ? "CIRCUIT BREAKER PAUSED" : "Simulation Active"}
         </span>
       </div>
 
@@ -177,15 +238,15 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
       <div className="grid gap-3 md:grid-cols-3">
         <div className="rounded border border-hairline border-line bg-raised p-3">
           <div className="text-type-xs text-muted">Operating Wallet (Simulated)</div>
-          <div className="mt-1 font-mono text-type-sm font-semibold text-ink">1,000.000000 TEST_USDC_6DEC</div>
+          <div className="mt-1 font-mono text-type-sm font-semibold tabular-nums text-ink">1,000.000000 TEST_USDC_6DEC</div>
         </div>
         <div className="rounded border border-hairline border-line bg-raised p-3">
           <div className="text-type-xs text-muted">Milestone Escrow Liability</div>
-          <div className="mt-1 font-mono text-type-sm font-semibold text-accent-champagne">10.000000 TEST_USDC_6DEC</div>
+          <div className="mt-1 font-mono text-type-sm font-semibold tabular-nums text-accent-champagne">10.000000 TEST_USDC_6DEC</div>
         </div>
         <div className="rounded border border-hairline border-line bg-raised p-3">
           <div className="text-type-xs text-muted">Reserve Buffer</div>
-          <div className="mt-1 font-mono text-type-sm font-semibold text-accent-emerald">500.000000 TEST_USDC_6DEC</div>
+          <div className="mt-1 font-mono text-type-sm font-semibold tabular-nums text-accent-emerald">500.000000 TEST_USDC_6DEC</div>
         </div>
       </div>
 
@@ -208,11 +269,91 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
         ))}
       </div>
 
-      <div className="rounded border border-hairline border-line bg-raised p-4 space-y-3">
+      <div className="rounded border border-hairline border-line bg-raised p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold">{view}</h2>
           <span className="font-mono text-type-xs text-muted">Asset: TEST_USDC_6DEC (6 decimals)</span>
         </div>
+
+        {view === "Overview" && (
+          <div className="space-y-3">
+            <VaultAllocationChart operating={1000} escrow={10} reserve={500} />
+            <div className="grid gap-3 text-type-xs md:grid-cols-2">
+              <div className="rounded border border-hairline border-line bg-surface p-3">
+                <div className="font-semibold text-ink">Segregation Guarantee</div>
+                <p className="mt-1 text-muted">
+                  Milestone Escrow (10 USDC) and Reserve Buffer (500 USDC) are ring-fenced from Operating outflows and verified independently prior to settlement.
+                </p>
+              </div>
+              <div className="rounded border border-hairline border-line bg-surface p-3">
+                <div className="font-semibold text-ink">Obligation Coverage Ratio</div>
+                <p className="mt-1 font-mono text-accent-emerald">
+                  18.30x Liquidity Coverage ($1,510.00 vs. $82.50 Scheduled Vendor Obligations)
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {view === "Policy & Approvals" && (
+          <div className="space-y-3 text-type-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-hairline border-line bg-surface p-3">
+              <div>
+                <div className="font-semibold text-ink">Emergency Circuit Breaker</div>
+                <div className="text-muted">Halts all new Treasury payment intents and executions immediately.</div>
+              </div>
+              <button
+                type="button"
+                onClick={togglePause}
+                className={`rounded border border-hairline px-3 py-1.5 font-mono transition ${
+                  paused
+                    ? "border-denied-border bg-denied-surface text-denied"
+                    : "border-verified-border bg-verified-surface text-verified"
+                }`}
+              >
+                {paused ? "Paused (Click to Resume)" : "Armed · Click to Pause Treasury"}
+              </button>
+            </div>
+
+            <div className="grid gap-3 md:grid-cols-2">
+              <div className="rounded border border-hairline border-line bg-surface p-3 space-y-1.5">
+                <div className="font-semibold text-accent-emerald">Allowlisted Destinations</div>
+                {allowlist.map((addr) => (
+                  <div key={addr} className="truncate font-mono text-[11px] text-ink">
+                    {addr}
+                  </div>
+                ))}
+              </div>
+              <div className="rounded border border-hairline border-line bg-surface p-3 space-y-2">
+                <div className="font-semibold text-failed">Blocklisted Destinations (Fail-Closed)</div>
+                {blocklist.map((addr) => (
+                  <div key={addr} className="truncate font-mono text-[11px] text-muted">
+                    {addr}
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={testBlocklistedAddress}
+                  className="rounded border border-hairline border-failed-border bg-raised px-2.5 py-1 text-failed"
+                >
+                  Verify Blocklist Guardrail
+                </button>
+              </div>
+            </div>
+
+            {policyLog && (
+              <div className="rounded border border-hairline border-line bg-surface p-2.5 font-mono text-ink">
+                {policyLog}
+              </div>
+            )}
+
+            {rehearsalSha && (
+              <div className="break-all rounded border border-hairline border-accent-champagne/40 bg-surface p-2.5 font-mono text-[11px] text-muted">
+                Policy Rehearsal Certificate SHA-256: <span className="break-all text-accent-champagne">{rehearsalSha}</span>
+              </div>
+            )}
+          </div>
+        )}
 
         {view === "Exposure & Scenarios" && (
           <div className="space-y-3">
@@ -234,9 +375,10 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
                 onClick={runTwinScenario}
                 className="rounded border border-hairline border-accent-emerald bg-surface px-3 py-1 text-type-xs text-accent-emerald"
               >
-                Run Digital Twin API
+                Run Stress Simulation
               </button>
             </div>
+            <DepegStressChart scenario={scenario} />
             {twinResult && (
               <pre className="overflow-x-auto rounded border border-hairline border-line bg-surface p-3 font-mono text-type-xs text-ink">
                 {JSON.stringify(twinResult, null, 2)}
@@ -272,7 +414,7 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
             )}
             {ledgerHistory.length > 0 && (
               <div className="overflow-x-auto border-t border-hairline border-line pt-2">
-                <table className="w-full text-left font-mono text-type-xs">
+                <table className="w-full text-left font-mono text-type-xs tabular-nums">
                   <thead>
                     <tr className="text-muted">
                       <th className="py-1 pr-3">Entry</th>
@@ -300,7 +442,7 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
         {view === "Evidence" && (
           <div className="space-y-3">
             <p className="text-type-xs text-muted">
-              Cross-Product Scoped Grant Demo: share INV-001 from Business OS to Treasury, then revoke and verify 403 denial.
+              Cross-Product Scoped Grant: share INV-001 from Business OS to Treasury, then revoke and verify access denial.
             </p>
             <div className="flex flex-wrap gap-2">
               <button
@@ -316,7 +458,7 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
                   onClick={revokeGrant}
                   className="rounded border border-hairline border-failed-border bg-surface px-3 py-1 text-type-xs text-failed"
                 >
-                  Revoke Grant (Verify 403)
+                  Revoke Grant &amp; Verify Denial
                 </button>
               )}
             </div>
@@ -326,14 +468,6 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
               </div>
             )}
           </div>
-        )}
-
-        {(view === "Overview" || view === "Policy & Approvals") && (
-          <p className="text-type-sm text-muted">
-            {view === "Policy & Approvals"
-              ? "Dual-control approval binds payload hash, policy version, and expiry. Blocklisted destinations fail closed."
-              : "Wallet balances are separated across operating, reserve, and milestone escrow liabilities."}
-          </p>
         )}
       </div>
     </div>

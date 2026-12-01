@@ -2,13 +2,13 @@
 :root,
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-canvas: 11 15 23; /* #0B0F17 */
-  --color-surface: 17 24 39; /* #111827 */
-  --color-raised: 25 35 51;
+  --color-canvas: 7 11 18; /* #070B12 deep obsidian */
+  --color-surface: 14 21 35; /* #0E1523 elevated slate */
+  --color-raised: 21 31 50; /* #151F32 layered card */
   --color-ink: 241 245 249;
-  --color-muted: 163 176 195;
-  --color-line: 49 63 82;
-  --color-control-border: 114 132 153;
+  --color-muted: 156 170 192;
+  --color-line: 42 56 78;
+  --color-control-border: 92 112 138;
   --color-emerald: 110 200 164;
   --color-champagne: 215 190 116;
   --color-focus: 110 200 164;
@@ -63,8 +63,8 @@
   --color-champagne-reference: 212 175 55; /* #D4AF37 */
   --border-hairline: 1px;
   --focus-ring-width: 2px;
-  --font-sans: var(--font-geist, system-ui), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: var(--font-geist-mono, ui-monospace), Consolas, monospace;
+  --font-sans: "Plus Jakarta Sans", "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, Consolas, monospace;
   --font-size-xs: 0.75rem;
   --line-height-xs: 1.125rem;
   --font-size-sm: 0.875rem;

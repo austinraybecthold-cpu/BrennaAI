@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { publicSiteCopy } from "../content/publicSiteCopy";
 import { apiFetch } from "../lib/api";
 import { AiWarRoom } from "./AiWarRoom";
@@ -54,8 +54,59 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
   const [os3Published, setOs3Published] = useState(false);
   const [os4Spof, setOs4Spof] = useState<{ node_id: string; blocked_nodes: string[]; suggested_backup_roles: string[] } | null>(null);
   const [os5ObserverConsent, setOs5ObserverConsent] = useState(true);
+  const [os5Views, setOs5Views] = useState<Record<string, { allowed: boolean; detail?: string; fields: Record<string, string> }> | null>(null);
+  const [os6Commitments, setOs6Commitments] = useState<{ offer_id: string; status: string; own_units: number; own_unit_price_usd?: string }[]>([]);
   const [os7Receipts, setOs7Receipts] = useState<ReceiptItem[] | null>(null);
   const [selectedReceipt, setSelectedReceipt] = useState<ReceiptItem | null>(null);
+
+  const loadOs5Views = useCallback(async () => {
+    if (!token) return;
+    const res = await apiFetch<{ observer_active: boolean; views: Record<string, { allowed: boolean; detail?: string; fields: Record<string, string> }> }>(
+      "/api/v1/business-os/resolution/RESTORE-TEST-01/views",
+      {},
+      token,
+    );
+    if (res.ok && res.data) {
+      setOs5ObserverConsent(res.data.observer_active);
+      setOs5Views(res.data.views);
+    }
+  }, [token]);
+
+  useEffect(() => {
+    loadOs5Views();
+  }, [loadOs5Views]);
+
+  async function toggleOs5Consent() {
+    if (!token) return;
+    const next = !os5ObserverConsent;
+    const res = await apiFetch<{ observer_active: boolean; views: Record<string, { allowed: boolean; detail?: string; fields: Record<string, string> }> }>(
+      `/api/v1/business-os/resolution/RESTORE-TEST-01/observer-consent?active=${next}`,
+      { method: "POST" },
+      token,
+    );
+    if (res.ok && res.data) {
+      setOs5ObserverConsent(res.data.observer_active);
+      setOs5Views(res.data.views);
+      onLoopStep(next ? "authorize" : "recover");
+    }
+  }
+
+  async function runOs6Decision(action: "opt_in" | "decline" | "reverse") {
+    if (!token) return;
+    const res = await apiFetch<{ commitments: { offer_id: string; status: string; own_units: number; own_unit_price_usd?: string }[] }>(
+      "/api/v1/business-os/buying-coop/decision",
+      {
+        method: "POST",
+        body: JSON.stringify({ action, offer_id: "OFFER-TIER3", units: 10, commitment_id: "ui-coop-1" }),
+      },
+      token,
+    );
+    if (res.ok && res.data) {
+      setOs6Commitments(res.data.commitments);
+      setOs6Decision(action === "opt_in" ? "opted_in" : action === "decline" ? "declined" : "reversed");
+      onLoopStep(action === "opt_in" ? "authorize" : action === "reverse" ? "recover" : "compare");
+    }
+  }
 
   const modEntries = Object.entries(publicSiteCopy.businessOs.modules) as [
     OsModuleKey,
@@ -278,7 +329,7 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
                 onClick={runOs1Scan}
                 className="rounded border border-hairline border-accent-emerald bg-surface px-3 py-1.5 text-type-xs font-medium text-accent-emerald hover:bg-canvas"
               >
-                Run PrairieLink Scan (CSV)
+                Scan Operations Ledger
               </button>
               <button
                 type="button"
@@ -400,7 +451,7 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
                 onClick={runOs2}
                 className="rounded border border-hairline border-accent-emerald bg-surface px-3 py-1.5 text-type-xs font-medium text-accent-emerald"
               >
-                Verify via Decision Lab API
+                Run Break-Even Model
               </button>
               {os2Result && (
                 <span className="font-mono text-type-xs text-accent-emerald">
@@ -433,7 +484,7 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
                 onClick={() => runOs3("malicious")}
                 className="rounded border border-hairline border-failed-border bg-surface px-3 py-1.5 text-type-xs text-failed"
               >
-                Test Malicious Code Injection (422)
+                Attempt Restricted Script Injection
               </button>
             </div>
             {os3Log && (
@@ -486,20 +537,56 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
           <div className="mt-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-hairline border-line bg-surface p-3 text-type-xs">
               <div>
-                <span className="font-mono font-semibold">RESTORE-TEST-01</span> · 3 Orgs (Customer, Contractor, Observer)
+                <span className="font-mono font-semibold">Case RESTORE-TEST-01</span> · 3-Org Field-Scoped Matrix (Customer, Contractor, Observer)
               </div>
               <button
                 type="button"
-                onClick={() => setOs5ObserverConsent((c) => !c)}
-                className={`rounded border border-hairline px-2.5 py-1 ${
+                onClick={toggleOs5Consent}
+                className={`rounded border border-hairline px-2.5 py-1 transition ${
                   os5ObserverConsent
                     ? "border-verified-border bg-verified-surface text-verified"
                     : "border-denied-border bg-denied-surface text-denied"
                 }`}
               >
-                Observer Consent: {os5ObserverConsent ? "Active (Click to Revoke)" : "Revoked (403 Denied)"}
+                Observer Consent: {os5ObserverConsent ? "Active (Click to Revoke)" : "Revoked (Access Denied)"}
               </button>
             </div>
+            {os5Views && (
+              <div className="grid gap-3 md:grid-cols-3">
+                {(["customer", "contractor", "observer"] as const).map((role) => {
+                  const view = os5Views[role];
+                  return (
+                    <div
+                      key={role}
+                      className={`rounded border border-hairline p-3 text-type-xs space-y-2 ${
+                        view?.allowed ? "border-line bg-surface" : "border-denied-border bg-denied-surface"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between font-mono font-semibold uppercase">
+                        <span>{role}</span>
+                        <span className={view?.allowed ? "text-verified" : "text-denied"}>
+                          {view?.allowed ? "Permitted" : "HTTP 403 Denied"}
+                        </span>
+                      </div>
+                      {view?.allowed ? (
+                        <ul className="space-y-1 font-mono text-[11px]">
+                          {Object.entries(view.fields).map(([k, v]) => (
+                            <li key={k} className="flex justify-between gap-2 border-t border-hairline border-line/40 pt-1">
+                              <span className="text-muted">{k}:</span>
+                              <span className="text-right text-ink">{v}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="font-mono text-denied">
+                          [REDACTED] · {view?.detail ?? "Role consent missing or revoked"}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
 
@@ -519,32 +606,36 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                onClick={() => {
-                  setOs6Decision("opted_in");
-                  onLoopStep("authorize");
-                }}
+                onClick={() => runOs6Decision("opt_in")}
                 className="rounded border border-hairline border-verified-border bg-verified-surface px-3 py-1 text-verified"
               >
                 Opt In ($36.00 Tier)
               </button>
               <button
                 type="button"
-                onClick={() => setOs6Decision("declined")}
+                onClick={() => runOs6Decision("decline")}
                 className="rounded border border-hairline border-control bg-raised px-3 py-1 text-ink"
               >
                 Decline Offer
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setOs6Decision("reversed");
-                  onLoopStep("recover");
-                }}
+                onClick={() => runOs6Decision("reverse")}
                 className="rounded border border-hairline border-denied-border bg-denied-surface px-3 py-1 text-denied"
               >
                 Reverse Opt-In (Audited)
               </button>
             </div>
+            {os6Commitments.length > 0 && (
+              <div className="rounded border border-hairline border-line bg-raised p-2 font-mono text-[11px]">
+                Tenant Private View: {os6Commitments[os6Commitments.length - 1].offer_id} ·{" "}
+                status={os6Commitments[os6Commitments.length - 1].status} · units=
+                {os6Commitments[os6Commitments.length - 1].own_units}
+                {os6Commitments[os6Commitments.length - 1].own_unit_price_usd
+                  ? ` · price=$${os6Commitments[os6Commitments.length - 1].own_unit_price_usd}`
+                  : ""}
+              </div>
+            )}
           </div>
         )}
 
@@ -659,6 +750,12 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
         ]}
         token={token}
         onStart={() => onLoopStep("investigate")}
+        actionButtonLabel="Stage Governed ActionRequest from AI Consensus"
+        onStageAction={() => {
+          proposeAndApprove(`WAR-ROOM-${activeModule}`);
+          setActiveModule("OS7");
+          loadOs7();
+        }}
       />
     </div>
   );

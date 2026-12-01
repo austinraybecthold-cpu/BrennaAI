@@ -18,6 +18,7 @@ from backend.app.market.service import (
     evaluate_ml_walk_forward,
     ingest_spot_bars,
     list_crypto_spot_assets,
+    list_pit_events,
     war_room_synthesis,
 )
 from backend.app.platform.interfaces import ProductKey
@@ -129,6 +130,20 @@ def list_spot_assets(
 def list_paper_orders(auth: AuthContext = Depends(_get_market_auth)) -> dict[str, Any]:
     orders = _BROKER.list_orders(tenant_id=str(auth.tenant_id))
     return {"orders": orders, "kill_switch_active": _BROKER.kill_switch_active}
+
+
+@router.get("/paper-broker/portfolio")
+def get_paper_portfolio(auth: AuthContext = Depends(_get_market_auth)) -> dict[str, Any]:
+    return _BROKER.portfolio(tenant_id=str(auth.tenant_id))
+
+
+@router.get("/pit-events")
+def get_pit_events(
+    as_of: str = "2026-12-01T12:00:00Z",
+    _auth: AuthContext = Depends(_get_market_auth),
+) -> dict[str, Any]:
+    events = list_pit_events(as_of=as_of)
+    return {"as_of": as_of, "events": events, "count": len(events)}
 
 
 @router.post("/ml/walk-forward")

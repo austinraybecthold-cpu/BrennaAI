@@ -155,3 +155,78 @@ async def os_war_room(
             await asyncio.sleep(0.22)
 
     return StreamingResponse(_gen(), media_type="text/event-stream")
+
+
+def _ensure_default_case(case_id: str) -> None:
+    if case_id not in _CASE_PORTAL.cases:
+        _CASE_PORTAL.open_case(
+            case_id,
+            fields={
+                "property_address": "742 Evergreen Terrace, Des Moines IA",
+                "scope_summary": "HVAC compressor & roof flashing mitigation",
+                "estimate_total_usd": "4,850.00",
+                "customer_phone": "515-555-0194",
+                "internal_margin_pct": "28.4%",
+            },
+            projections={
+                "customer": ["property_address", "scope_summary", "estimate_total_usd", "customer_phone"],
+                "contractor": ["property_address", "scope_summary", "estimate_total_usd"],
+                "observer": ["scope_summary", "estimate_total_usd"],
+            },
+        )
+        _CASE_PORTAL.cases[case_id]["consented_roles"].update({"contractor", "observer"})
+
+
+@router.get("/resolution/{case_id}/views")
+def os5_get_views(case_id: str, _auth: AuthContext = Depends(_get_os_auth)) -> dict[str, Any]:
+    _ensure_default_case(case_id)
+    views: dict[str, Any] = {}
+    for role in ("customer", "contractor", "observer"):
+        try:
+            views[role] = {"allowed": True, "fields": _CASE_PORTAL.read_case(case_id, role)}
+        except HTTPException as exc:
+            views[role] = {"allowed": False, "status_code": exc.status_code, "detail": exc.detail, "fields": {}}
+    return {
+        "case_id": case_id,
+        "observer_active": "observer" in _CASE_PORTAL.cases[case_id]["consented_roles"],
+        "views": views,
+    }
+
+
+@router.post("/resolution/{case_id}/observer-consent")
+def os5_observer_consent(case_id: str, active: bool = True, auth: AuthContext = Depends(_get_os_auth)) -> dict[str, Any]:
+    _ensure_default_case(case_id)
+    if active:
+        _CASE_PORTAL.cases[case_id]["consented_roles"].add("observer")
+    else:
+        _CASE_PORTAL.revoke_role(case_id, "observer")
+    return os5_get_views(case_id, auth)
+
+
+def _ensure_coop_offers() -> None:
+    if not _COOP.offers:
+        _COOP.load_offers([
+            {"offer_id": "OFFER-TIER1", "unit_price_usd": "40.00", "min_pool_units": 5},
+            {"offer_id": "OFFER-TIER2", "unit_price_usd": "38.50", "min_pool_units": 10},
+            {"offer_id": "OFFER-TIER3", "unit_price_usd": "36.00", "min_pool_units": 20},
+        ])
+
+
+class CoopDecisionBody(BaseModel):
+    action: str
+    offer_id: str = "OFFER-TIER3"
+    units: int = 10
+    commitment_id: str = "ui-coop-1"
+
+
+@router.post("/buying-coop/decision")
+def os6_decision(body: CoopDecisionBody, auth: AuthContext = Depends(_get_os_auth)) -> dict[str, Any]:
+    _ensure_coop_offers()
+    tid = str(auth.tenant_id)
+    if body.action == "opt_in":
+        return _COOP.opt_in(tenant_id=tid, commitment_id=body.commitment_id, offer_id=body.offer_id, units=body.units)
+    if body.action == "decline":
+        return _COOP.decline(tenant_id=tid, offer_id=body.offer_id)
+    if body.action == "reverse":
+        return _COOP.reverse(tenant_id=tid, commitment_id=body.commitment_id)
+    raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Invalid buying-coop action")

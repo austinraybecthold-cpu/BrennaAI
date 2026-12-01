@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { publicSiteCopy } from "../content/publicSiteCopy";
 import { apiFetch } from "../lib/api";
 import { AiWarRoom } from "./AiWarRoom";
@@ -39,6 +39,32 @@ interface PaperOrder {
   notional_usd: string;
   mode: string;
   status: string;
+}
+
+interface PortfolioSummary {
+  starting_cash_usd: string;
+  cash_usd: string;
+  spot_market_value_usd: string;
+  total_equity_usd: string;
+  spot_weight_pct: string;
+  kill_switch_active: boolean;
+  holdings: {
+    symbol: string;
+    units: string;
+    avg_entry_usd: string;
+    mark_price_usd: string;
+    market_value_usd: string;
+    unrealized_pnl_usd: string;
+  }[];
+}
+
+interface PitEvent {
+  event_id: string;
+  symbol: string;
+  source: string;
+  headline: string;
+  available_at: string;
+  bias: string;
 }
 
 const FALLBACK_ASSETS: CryptoAsset[] = [
@@ -99,9 +125,42 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
   const [orderSide, setOrderSide] = useState<"buy" | "sell">("buy");
   const [notionalUsd, setNotionalUsd] = useState<string>("1000.00");
   const [orders, setOrders] = useState<PaperOrder[]>([]);
+  const [portfolio, setPortfolio] = useState<PortfolioSummary | null>(null);
+  const [pitCutoff, setPitCutoff] = useState<string>("2026-12-01T12:00:00Z");
+  const [pitEvents, setPitEvents] = useState<PitEvent[]>([]);
   const [replay, setReplay] = useState<{ net_return: string; max_drawdown: string; beats_baseline: boolean } | null>(null);
   const [walkForward, setWalkForward] = useState<{ leakage_check: string; selected_model: string } | null>(null);
   const [brokerLog, setBrokerLog] = useState<string | null>(null);
+
+  const refreshPortfolioAndOrders = useCallback(async () => {
+    if (!token) return;
+    const [ordRes, portRes] = await Promise.all([
+      apiFetch<{ orders: PaperOrder[]; kill_switch_active: boolean }>("/api/v1/market/paper-broker/orders", {}, token),
+      apiFetch<PortfolioSummary>("/api/v1/market/paper-broker/portfolio", {}, token),
+    ]);
+    if (ordRes.ok && ordRes.data) {
+      setOrders(ordRes.data.orders);
+      setKillSwitch(ordRes.data.kill_switch_active);
+    }
+    if (portRes.ok && portRes.data) {
+      setPortfolio(portRes.data);
+    }
+  }, [token]);
+
+  const loadPitEvents = useCallback(
+    async (cutoff: string) => {
+      if (!token) return;
+      const res = await apiFetch<{ events: PitEvent[] }>(
+        `/api/v1/market/pit-events?as_of=${encodeURIComponent(cutoff)}`,
+        {},
+        token,
+      );
+      if (res.ok && res.data) {
+        setPitEvents(res.data.events);
+      }
+    },
+    [token],
+  );
 
   useEffect(() => {
     if (!token) return;
@@ -110,15 +169,9 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
         setAssets(res.data.assets);
       }
     });
-    apiFetch<{ orders: PaperOrder[]; kill_switch_active: boolean }>("/api/v1/market/paper-broker/orders", {}, token).then(
-      (res) => {
-        if (res.ok && res.data) {
-          setOrders(res.data.orders);
-          setKillSwitch(res.data.kill_switch_active);
-        }
-      },
-    );
-  }, [token]);
+    refreshPortfolioAndOrders();
+    loadPitEvents(pitCutoff);
+  }, [token, pitCutoff, refreshPortfolioAndOrders, loadPitEvents]);
 
   const filteredAssets = assets.filter((a) => {
     const matchesTrend = trendFilter === "all" || a.trend === trendFilter;
@@ -193,7 +246,9 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
     }
   }
 
-  async function submitPaperOrder(leverage: string) {
+  async function submitPaperOrder(leverage: string, overrideSide?: "buy" | "sell", overrideNotional?: string) {
+    const side = overrideSide ?? orderSide;
+    const notional = overrideNotional ?? (notionalUsd || "1000.00");
     onLoopStep("act");
     const res = await apiFetch<PaperOrder>(
       "/api/v1/market/paper-broker/orders",
@@ -201,8 +256,8 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
         method: "POST",
         body: JSON.stringify({
           symbol: activeAsset.symbol,
-          side: orderSide,
-          notional_usd: notionalUsd || "1000.00",
+          side,
+          notional_usd: notional,
           leverage,
         }),
       },
@@ -210,21 +265,21 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
     );
     if (res.ok && res.data) {
       onLoopStep("independently verify");
-      setOrders((prev) => [res.data!, ...prev]);
       setBrokerLog(
-        `Filled simulated ${activeAsset.symbol} ${orderSide.toUpperCase()} spot order ${res.data.order_id} ($${res.data.notional_usd}).`,
+        `Filled simulated ${activeAsset.symbol} ${side.toUpperCase()} spot order ${res.data.order_id} ($${res.data.notional_usd}).`,
       );
+      await refreshPortfolioAndOrders();
     } else {
-      setBrokerLog(`Rejected (HTTP ${res.status}): ${res.error}`);
+      setBrokerLog(`Policy Guardrail Enforced (HTTP ${res.status}): ${res.error}`);
     }
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline border-line pb-3">
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline border-line pb-3">
         <div>
-          <p className="text-type-xs uppercase tracking-wider text-accent-champagne">
-            Crypto Spot Research &amp; Simulation · {assets.length} Spot Pairs · No Derivatives / No Leverage
+          <p className="text-type-xs font-semibold uppercase tracking-wider text-accent-champagne">
+            Institutional Crypto Spot Intelligence · {assets.length} Spot Pairs · 1x Spot-Only Guardrail
           </p>
           <p className="mt-1 text-type-sm text-muted">
             {publicSiteCopy.products.marketIntelligence.description}
@@ -236,7 +291,7 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
               key={tf}
               type="button"
               onClick={() => setTimeframe(tf)}
-              className={`rounded border border-hairline px-2.5 py-1 font-mono text-type-xs ${
+              className={`rounded border border-hairline px-2.5 py-1 font-mono text-type-xs transition ${
                 timeframe === tf
                   ? "border-accent-champagne bg-raised text-accent-champagne"
                   : "border-line bg-surface text-muted hover:text-ink"
@@ -247,6 +302,36 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
           ))}
         </div>
       </div>
+
+      {/* Simulated Spot Portfolio Telemetry */}
+      {portfolio && (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded border border-hairline border-line bg-raised p-3">
+            <div className="text-type-xs text-muted">Simulated Account Equity</div>
+            <div className="mt-1 font-mono text-type-sm font-semibold tabular-nums text-ink">
+              ${Number(portfolio.total_equity_usd).toLocaleString()}
+            </div>
+          </div>
+          <div className="rounded border border-hairline border-line bg-raised p-3">
+            <div className="text-type-xs text-muted">USD Cash Reserve</div>
+            <div className="mt-1 font-mono text-type-sm font-semibold tabular-nums text-accent-emerald">
+              ${Number(portfolio.cash_usd).toLocaleString()}
+            </div>
+          </div>
+          <div className="rounded border border-hairline border-line bg-raised p-3">
+            <div className="text-type-xs text-muted">Crypto Spot Exposure</div>
+            <div className="mt-1 font-mono text-type-sm font-semibold tabular-nums text-accent-champagne">
+              ${Number(portfolio.spot_market_value_usd).toLocaleString()} ({portfolio.spot_weight_pct}%)
+            </div>
+          </div>
+          <div className="rounded border border-hairline border-line bg-raised p-3">
+            <div className="text-type-xs text-muted">Active Spot Positions</div>
+            <div className="mt-1 font-mono text-type-sm font-semibold tabular-nums text-ink">
+              {portfolio.holdings.length} Held · 1x Max
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Crypto Spot Screener & Filter */}
       <div className="rounded border border-hairline border-line bg-raised p-4 space-y-3">
@@ -264,7 +349,7 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
                 key={key}
                 type="button"
                 onClick={() => setTrendFilter(key)}
-                className={`rounded border border-hairline px-2.5 py-1 text-type-xs ${
+                className={`rounded border border-hairline px-2.5 py-1 text-type-xs transition ${
                   trendFilter === key
                     ? "border-accent-emerald bg-verified-surface text-verified"
                     : "border-line bg-surface text-muted hover:text-ink"
@@ -280,12 +365,12 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Filter crypto (e.g. BTC, SOL, ETH)..."
             aria-label="Filter crypto spot pairs"
-            className="w-full rounded border border-hairline border-control bg-surface px-3 py-1 text-type-xs text-ink sm:w-60"
+            className="w-full rounded border border-hairline border-control bg-surface px-3 py-1 text-type-xs text-ink sm:w-64"
           />
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left font-mono text-type-xs">
+          <table className="w-full text-left font-mono text-type-xs tabular-nums">
             <thead>
               <tr className="border-b border-hairline border-line text-muted">
                 <th className="py-1.5 pr-3">Pair</th>
@@ -349,55 +434,86 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
       </div>
 
       {/* Selected Crypto Trend Chart */}
-      <CryptoTrendChart
-        symbol={activeAsset.symbol}
-        timeframe={timeframe}
-        prices={activeAsset.series[timeframe]}
-      />
+      <CryptoTrendChart symbol={activeAsset.symbol} timeframe={timeframe} prices={activeAsset.series[timeframe]} />
 
-      {/* Strategy Equity + Microstructure */}
+      {/* Strategy Equity + Microstructure + VPIN Gauge */}
       <div className="grid gap-4 md:grid-cols-2">
         <EquityCurveChart strategyPoints={activeAsset.equity} benchmarkPoints={activeAsset.bench} />
         <MicrostructureBars ofiValues={activeAsset.ofi} vpin={activeAsset.vpin} />
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        {/* Replay + ML Walk-Forward */}
-        <div className="rounded border border-hairline border-line bg-raised p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="font-semibold">Cost-Aware Replay &amp; Walk-Forward</h2>
-            <span className="font-mono text-type-xs text-muted">5 bps fee · 2 bps slip</span>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={runReplay}
-              className="rounded border border-hairline border-control bg-surface px-3 py-1.5 text-type-xs font-medium hover:border-accent-emerald"
-            >
-              Run {activeAsset.symbol} Replay
-            </button>
-            <button
-              type="button"
-              onClick={runWalkForward}
-              className="rounded border border-hairline border-control bg-surface px-3 py-1.5 text-type-xs font-medium hover:border-accent-champagne"
-            >
-              Verify ML Walk-Forward
-            </button>
-          </div>
-          {replay && (
-            <div className="rounded border border-hairline border-verified-border bg-verified-surface p-2 font-mono text-type-xs text-verified">
-              Net: {replay.net_return} · MaxDD: {replay.max_drawdown} ·{" "}
-              {replay.beats_baseline ? "Beats Spot Hold" : "Underperforms Spot Hold"}
+      <div className="grid gap-4 lg:grid-cols-2">
+        {/* Replay + ML Walk-Forward + PIT Forensics */}
+        <div className="space-y-4">
+          <div className="rounded border border-hairline border-line bg-raised p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="font-semibold">Cost-Aware Replay &amp; Walk-Forward</h2>
+              <span className="font-mono text-type-xs text-muted">5 bps fee · 2 bps slip</span>
             </div>
-          )}
-          {walkForward && (
-            <div className="rounded border border-hairline border-line bg-surface p-2 font-mono text-type-xs text-ink">
-              Walk-Forward: {walkForward.leakage_check} · Model: {walkForward.selected_model}
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={runReplay}
+                className="rounded border border-hairline border-control bg-surface px-3 py-1.5 text-type-xs font-medium hover:border-accent-emerald"
+              >
+                Run {activeAsset.symbol} Replay
+              </button>
+              <button
+                type="button"
+                onClick={runWalkForward}
+                className="rounded border border-hairline border-control bg-surface px-3 py-1.5 text-type-xs font-medium hover:border-accent-champagne"
+              >
+                Verify ML Walk-Forward
+              </button>
             </div>
-          )}
+            {replay && (
+              <div className="rounded border border-hairline border-verified-border bg-verified-surface p-2 font-mono text-type-xs text-verified">
+                Net: {replay.net_return} · MaxDD: {replay.max_drawdown} ·{" "}
+                {replay.beats_baseline ? "Beats Spot Hold" : "Underperforms Spot Hold"}
+              </div>
+            )}
+            {walkForward && (
+              <div className="rounded border border-hairline border-line bg-surface p-2 font-mono text-type-xs text-ink">
+                Walk-Forward: {walkForward.leakage_check} · Model: {walkForward.selected_model}
+              </div>
+            )}
+          </div>
+
+          {/* Point-in-Time Institutional Signal Feed */}
+          <div className="rounded border border-hairline border-line bg-raised p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-semibold">Point-in-Time (PIT) Institutional Feed</h2>
+                <p className="text-type-xs text-muted">Strict cutoff guarantees zero future data leakage.</p>
+              </div>
+              <select
+                value={pitCutoff}
+                onChange={(e) => setPitCutoff(e.target.value)}
+                aria-label="PIT as-of cutoff"
+                className="rounded border border-hairline border-control bg-surface px-2 py-1 font-mono text-type-xs text-ink"
+              >
+                <option value="2026-11-30T00:00:00Z">As of Nov 30 (Pre-SOL)</option>
+                <option value="2026-12-01T12:00:00Z">As of Dec 01 (Current)</option>
+                <option value="2026-12-04T00:00:00Z">As of Dec 04 (+Unlock Watch)</option>
+              </select>
+            </div>
+            <ul className="space-y-1.5 text-type-xs">
+              {pitEvents.map((ev) => (
+                <li key={ev.event_id} className="rounded border border-hairline border-line bg-surface p-2">
+                  <div className="flex items-center justify-between font-mono text-muted">
+                    <span className="text-accent-champagne">
+                      {ev.symbol} · {ev.source}
+                    </span>
+                    <span>{ev.available_at}</span>
+                  </div>
+                  <div className="mt-0.5 text-ink">{ev.headline}</div>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
-        {/* Live Multi-Bot Crypto War Room (SSE) */}
+        {/* Live Multi-Bot Crypto War Room (SSE) with 1-Click Spot Paper Execution */}
         <AiWarRoom
           title="Crypto Desk AI War Room (Live SSE)"
           subtitle={`Ask any question about ${activeAsset.symbol} liquidity, VPIN, or allocation and watch 4 specialist bots debate in real time.`}
@@ -409,22 +525,24 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
           ]}
           token={token}
           onStart={() => onLoopStep("investigate")}
+          actionButtonLabel={`Stage $1,000 ${activeAsset.symbol} Spot Paper Order from Consensus`}
+          onStageAction={() => submitPaperOrder("1", "buy", "1000.00")}
         />
       </div>
 
-      {/* Paper Spot Execution + Order Blotter */}
+      {/* Paper Spot Execution + Holdings + Order Blotter */}
       <div className="rounded border border-hairline border-line bg-raised p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="font-semibold">Spot Paper Execution &amp; Blotter</h2>
+            <h2 className="font-semibold">Institutional Spot Paper Execution &amp; Blotter</h2>
             <p className="text-type-xs text-muted">
-              Simulated spot-only execution ({activeAsset.symbol}). Leverage &gt; 1x is blocked with HTTP 403.
+              Simulated spot-only execution ({activeAsset.symbol}). Leverage above 1x is strictly blocked at policy gate.
             </p>
           </div>
           <button
             type="button"
             onClick={toggleKillSwitch}
-            className={`rounded border border-hairline px-3 py-1 text-type-xs font-mono ${
+            className={`rounded border border-hairline px-3 py-1 font-mono text-type-xs transition ${
               killSwitch
                 ? "border-denied-border bg-denied-surface text-denied"
                 : "border-verified-border bg-verified-surface text-verified"
@@ -463,15 +581,46 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
             onClick={() => submitPaperOrder("5")}
             className="rounded border border-hairline border-denied-border bg-denied-surface px-3 py-1.5 text-type-xs font-medium text-denied"
           >
-            Test 5x Leverage Block (403)
+            Verify 1x Spot-Only Guardrail (5x Leverage)
           </button>
         </div>
 
         {brokerLog && <p className="font-mono text-type-xs text-ink">{brokerLog}</p>}
 
+        {portfolio && portfolio.holdings.length > 0 && (
+          <div className="overflow-x-auto border-t border-hairline border-line pt-2">
+            <div className="mb-1 text-type-xs font-semibold text-muted">Simulated Spot Holdings</div>
+            <table className="w-full text-left font-mono text-type-xs tabular-nums">
+              <thead>
+                <tr className="text-muted">
+                  <th className="py-1 pr-3">Asset</th>
+                  <th className="py-1 pr-3">Units</th>
+                  <th className="py-1 pr-3">Avg Entry</th>
+                  <th className="py-1 pr-3">Mark Price</th>
+                  <th className="py-1 pr-3">Market Value</th>
+                  <th className="py-1">Unrealized P&amp;L</th>
+                </tr>
+              </thead>
+              <tbody>
+                {portfolio.holdings.map((h) => (
+                  <tr key={h.symbol} className="border-t border-hairline border-line/50">
+                    <td className="py-1 pr-3 font-semibold text-ink">{h.symbol}</td>
+                    <td className="py-1 pr-3">{h.units}</td>
+                    <td className="py-1 pr-3">${h.avg_entry_usd}</td>
+                    <td className="py-1 pr-3">${h.mark_price_usd}</td>
+                    <td className="py-1 pr-3">${h.market_value_usd}</td>
+                    <td className="py-1 text-accent-emerald">${h.unrealized_pnl_usd}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
         {orders.length > 0 && (
           <div className="overflow-x-auto border-t border-hairline border-line pt-2">
-            <table className="w-full text-left font-mono text-type-xs">
+            <div className="mb-1 text-type-xs font-semibold text-muted">Simulated Order Blotter</div>
+            <table className="w-full text-left font-mono text-type-xs tabular-nums">
               <thead>
                 <tr className="text-muted">
                   <th className="py-1 pr-3">Order ID</th>

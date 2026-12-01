@@ -101,3 +101,30 @@ def t07_rehearsal(_auth: AuthContext = Depends(_get_treasury_auth)) -> dict[str,
     }
     report["bundle_sha256"] = hashlib.sha256(json.dumps(report, sort_keys=True).encode()).hexdigest()
     return report
+
+
+@router.post("/policy/pause")
+def t07_toggle_pause(paused: bool = True, _auth: AuthContext = Depends(_get_treasury_auth)) -> dict[str, Any]:
+    _LEDGER.paused = paused
+    return {"paused": _LEDGER.paused}
+
+
+@router.get("/ledger/entries")
+def t06_list_entries(auth: AuthContext = Depends(_get_treasury_auth)) -> dict[str, Any]:
+    tid = str(auth.tenant_id)
+    intents = [
+        i.model_dump(mode="json")
+        for i in _LEDGER.intents.values()
+        if i.tenant_id == tid
+    ]
+    return {
+        "paused": _LEDGER.paused,
+        "allowlisted_destinations": sorted(_LEDGER.allowlisted_destinations),
+        "blocklisted_destinations": sorted(_LEDGER.blocklisted_destinations),
+        "vaults": {
+            "operating_usdc": "1000.000000",
+            "milestone_escrow_usdc": "10.000000",
+            "reserve_usdc": "500.000000",
+        },
+        "intents": intents,
+    }

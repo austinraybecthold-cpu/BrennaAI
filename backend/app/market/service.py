@@ -130,6 +130,101 @@ class PaperBroker:
     def list_orders(self, *, tenant_id: str) -> list[dict[str, Any]]:
         return [o for o in self.orders if o["tenant_id"] == tenant_id]
 
+    def portfolio(self, *, tenant_id: str) -> dict[str, Any]:
+        price_map = {a["symbol"]: Decimal(str(a["spot_price"])) for a in CRYPTO_SPOT_ASSETS}
+        cash = Decimal("100000.00")
+        positions: dict[str, dict[str, Decimal]] = {}
+        for o in self.list_orders(tenant_id=tenant_id):
+            sym = o["symbol"]
+            notional = Decimal(str(o["notional_usd"]))
+            ref_price = price_map.get(sym, Decimal("100.00"))
+            qty = notional / ref_price
+            pos = positions.setdefault(sym, {"units": Decimal("0"), "cost_usd": Decimal("0")})
+            if o["side"] == "buy":
+                cash -= notional
+                pos["units"] += qty
+                pos["cost_usd"] += notional
+            else:
+                cash += notional
+                pos["units"] -= qty
+                pos["cost_usd"] -= notional
+
+        holdings = []
+        market_value_total = Decimal("0")
+        for sym, pos in positions.items():
+            if pos["units"] == 0:
+                continue
+            mark = price_map.get(sym, Decimal("100.00"))
+            mv = pos["units"] * mark
+            market_value_total += mv
+            avg_entry = (pos["cost_usd"] / pos["units"]) if pos["units"] != 0 else mark
+            unrealized = mv - pos["cost_usd"]
+            holdings.append({
+                "symbol": sym,
+                "units": f"{pos['units']:.6f}",
+                "avg_entry_usd": f"{avg_entry:.2f}",
+                "mark_price_usd": f"{mark:.2f}",
+                "market_value_usd": f"{mv:.2f}",
+                "unrealized_pnl_usd": f"{unrealized:.2f}",
+            })
+        total_equity = cash + market_value_total
+        spot_weight_pct = (market_value_total / total_equity * Decimal("100")) if total_equity > 0 else Decimal("0")
+        return {
+            "starting_cash_usd": "100000.00",
+            "cash_usd": f"{cash:.2f}",
+            "spot_market_value_usd": f"{market_value_total:.2f}",
+            "total_equity_usd": f"{total_equity:.2f}",
+            "spot_weight_pct": f"{spot_weight_pct:.2f}",
+            "kill_switch_active": self.kill_switch_active,
+            "holdings": holdings,
+        }
+
+
+PIT_CRYPTO_EVENTS: list[dict[str, Any]] = [
+    {
+        "event_id": "PIT-BTC-001",
+        "symbol": "BTC-USD",
+        "source": "Institutional Custody Flow",
+        "headline": "Spot ETF net inflows +$412M across regulated custodians",
+        "available_at": "2026-11-28T14:00:00Z",
+        "bias": "constructive",
+    },
+    {
+        "event_id": "PIT-ETH-002",
+        "symbol": "ETH-USD",
+        "source": "Validator Queue Telemetry",
+        "headline": "Staked ETH exit queue drops below 4 hours; L2 settlement fees steady",
+        "available_at": "2026-11-29T18:30:00Z",
+        "bias": "constructive",
+    },
+    {
+        "event_id": "PIT-SOL-003",
+        "symbol": "SOL-USD",
+        "source": "DEX Spot Microstructure",
+        "headline": "Spot-to-perp volume ratio rises to 1.42x on major spot venues",
+        "available_at": "2026-12-01T09:15:00Z",
+        "bias": "constructive",
+    },
+    {
+        "event_id": "PIT-SUI-004",
+        "symbol": "SUI-USD",
+        "source": "Token Unlock Schedule",
+        "headline": "Scheduled foundation unlock watch; elevated VPIN toxicity alert",
+        "available_at": "2026-12-03T00:00:00Z",
+        "bias": "caution",
+    },
+]
+
+
+def list_pit_events(*, as_of: str) -> list[dict[str, Any]]:
+    cutoff = datetime.fromisoformat(as_of.replace("Z", "+00:00"))
+    visible = []
+    for ev in PIT_CRYPTO_EVENTS:
+        avail = datetime.fromisoformat(ev["available_at"].replace("Z", "+00:00"))
+        if avail <= cutoff:
+            visible.append(ev)
+    return visible
+
 
 CRYPTO_SPOT_ASSETS: list[dict[str, Any]] = [
     {
