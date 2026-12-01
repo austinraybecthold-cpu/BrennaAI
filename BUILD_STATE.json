@@ -12,21 +12,20 @@
     "C-01", "C-02", "C-03", "C-04", "C-05", "C-06",
     "H-01", "H-02", "H-04", "H-05", "H-06", "H-07", "H-09"
   ],
-  "last_verified_commit": null,
-  "active_branch": null,
+  "last_verified_commit": "7b8f98c6501f67eecda4d3cbaf8f3e0e18136e53",
+  "active_branch": "main",
   "migration_revision": "0001_g1_platform",
   "pending_tests": [
-    "G1-01 live Compose startup (blocked on Docker Desktop)",
-    "T-05 / H-08 Foundry forge test (blocked on Foundry)",
-    "H-03 live PostgreSQL backup/restore drill (blocked on Docker Desktop)"
+    "G1-01 live Compose startup (run on Brian Linux machine or Docker Desktop)",
+    "T-05 / H-08 Foundry forge test (run on Brian Linux machine or Foundry)",
+    "H-03 live PostgreSQL backup/restore drill (run on Brian Linux machine or Docker Desktop)"
   ],
   "external_blockers": [
-    "git CLI not installed on host (no commit hash)",
-    "Docker Desktop not installed on host (Compose/live PostgreSQL/Redis/Anvil runtime blocked until installed)",
-    "Foundry (forge/anvil) not installed on host (Solidity live execution blocked; contract + invariant tests authored)"
+    "Docker Desktop not installed on Windows host (run Compose/live PostgreSQL/Redis/Anvil on Brian's Linux machine)",
+    "Foundry (forge/anvil) not installed on Windows host (run Solidity forge test on Brian's Linux machine)"
   ],
-  "next_exact_task": "Install Git + Docker Desktop + Foundry on host to close the 3 remaining host-runtime checks (Compose/Postgres RLS+backup drill and Foundry Solidity invariants).",
-  "next_command": "docker compose -f infra/compose.local.yaml up -d",
+  "next_exact_task": "Create a private GitHub repository and push main so Brian can clone and run Compose/Foundry on his Linux machine.",
+  "next_command": "git push -u origin main",
   "notes": "Complete G0-G6 build verified: 43/43 Python tests passing, Next.js typecheck + production build passing, live browser check (dark/light, desktop/mobile, Command Palette, product switcher) passing, secret scan 0 hits.",
   "prep_status": "g6_complete_except_host_docker_foundry",
   "reference_verification": {
