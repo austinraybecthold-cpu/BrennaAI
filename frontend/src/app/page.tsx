@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { BusinessOsWorkspace } from "../components/BusinessOsWorkspace";
 import { MarketWorkspace } from "../components/MarketWorkspace";
+import { ShowcaseLanding } from "../components/ShowcaseLanding";
 import { TreasuryWorkspace } from "../components/TreasuryWorkspace";
 import { publicSiteCopy } from "../content/publicSiteCopy";
 import { apiFetch } from "../lib/api";
@@ -47,6 +48,7 @@ const NAV_ITEMS: { key: ActiveView; label: string; tag: string }[] = [
 
 export default function HomePage() {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [showLanding, setShowLanding] = useState(true);
   const [activeView, setActiveView] = useState<ActiveView>("overview");
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteQuery, setPaletteQuery] = useState("");
@@ -217,11 +219,12 @@ export default function HomePage() {
   }
 
   const paletteActions = [
-    { label: "Go to Executive Overview", run: () => setActiveView("overview") },
-    { label: "Go to Market Intelligence (Crypto Spot)", run: () => setActiveView("market") },
-    { label: "Go to Business Treasury (Segregated Vaults)", run: () => setActiveView("treasury") },
-    { label: "Go to Business OS (OS1–OS7)", run: () => setActiveView("business_os") },
-    { label: "Open Evidence & Memory Vault Drawer", run: () => openEvidenceDrawer() },
+    { label: "View Public Flagship Showcase", run: () => setShowLanding(true) },
+    { label: "Go to Executive Overview", run: () => { setShowLanding(false); setActiveView("overview"); } },
+    { label: "Go to Market Intelligence (Crypto Spot)", run: () => { setShowLanding(false); setActiveView("market"); } },
+    { label: "Go to Business Treasury (Segregated Vaults)", run: () => { setShowLanding(false); setActiveView("treasury"); } },
+    { label: "Go to Business OS (OS1–OS7)", run: () => { setShowLanding(false); setActiveView("business_os"); } },
+    { label: "Open Evidence & Memory Vault Drawer", run: () => { setShowLanding(false); openEvidenceDrawer(); } },
     { label: `Switch Theme (Current: ${theme})`, run: () => setTheme((t) => (t === "dark" ? "light" : "dark")) },
     { label: "Open Account & Session Modal", run: () => setAuthModalOpen(true) },
   ].filter((a) => !paletteQuery.trim() || a.label.toLowerCase().includes(paletteQuery.toLowerCase()));
@@ -231,18 +234,40 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
-      {/* Sticky Top Command Bar */}
-      <header className="sticky top-0 z-30 border-b border-hairline border-line bg-surface/95 px-4 py-2.5 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-4">
-            <button
-              type="button"
-              onClick={() => setActiveView("overview")}
-              className="flex items-center gap-2 font-mono text-type-sm font-semibold tracking-widest text-accent-champagne"
-            >
-              <span className="h-2 w-2 rounded-full bg-accent-emerald" />
-              BRENNAAI
-            </button>
+      {showLanding ? (
+        <ShowcaseLanding
+          theme={theme}
+          onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+          onLaunchApp={(view) => {
+            setActiveView(view);
+            setShowLanding(false);
+          }}
+          onOpenAuth={() => setAuthModalOpen(true)}
+          subs={subs}
+          onToggleSub={toggleSubscription}
+          quote={quote}
+        />
+      ) : (
+        <>
+          {/* Sticky Top Command Bar */}
+          <header className="sticky top-0 z-30 border-b border-hairline border-line bg-surface/95 px-4 py-2.5 backdrop-blur">
+            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowLanding(true)}
+                  className="rounded-full border border-hairline border-control bg-raised px-2.5 py-0.5 text-[11px] font-medium text-muted transition hover:text-ink"
+                >
+                  ← Showcase
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveView("overview")}
+                  className="flex items-center gap-2 font-mono text-type-sm font-semibold tracking-widest text-accent-champagne"
+                >
+                  <span className="h-2 w-2 rounded-full bg-accent-emerald" />
+                  BRENNAAI
+                </button>
             <div className="hidden items-center gap-3 border-l border-hairline border-line pl-4 font-mono text-type-xs text-muted xl:flex tabular-nums">
               <span>
                 BTC-USD <strong className="text-ink">$96,420</strong> <span className="text-accent-emerald">+2.84%</span>
@@ -517,6 +542,8 @@ export default function HomePage() {
           )}
         </main>
       </div>
+        </>
+      )}
 
       {/* Global Slide-Over Evidence & Memory Vault Drawer */}
       {drawerOpen && (
