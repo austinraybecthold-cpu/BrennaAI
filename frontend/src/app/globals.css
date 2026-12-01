@@ -3,3 +3,18 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer utilities {
+  .bg-grid-architectural {
+    background-image:
+      linear-gradient(to right, rgb(var(--color-line) / 0.22) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--color-line) / 0.22) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+
+  .card-specular {
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.07),
+      0 18px 40px -16px rgb(0 0 0 / 0.45);
+  }
+}

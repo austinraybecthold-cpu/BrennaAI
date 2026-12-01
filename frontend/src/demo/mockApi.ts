@@ -412,34 +412,45 @@ export async function mockApiFetch<T>(
 
 export function buildMockWarRoomTurns(endpointPath: string, question: string): { role: string; content: string }[] {
   const url = new URL(endpointPath, "https://brenna.demo");
-  const q = question.trim() || "Assess current risk and recommended next step";
+  const q = question.trim() || "Assess current liquidity regime and recommended allocation";
   if (url.pathname.includes("/market/war-room/stream")) {
-    const baseTopic = url.searchParams.get("topic") ?? "BTC-USD Spot Liquidity";
-    const topic = `${baseTopic} (${q})`;
+    const baseTopic = (url.searchParams.get("topic") ?? "BTC-USD Spot Liquidity").replace(" Spot Liquidity", "");
     return [
-      { role: "bull_analyst", content: `Constructive thesis on ${topic} [sec:13F-TEST-01].` },
-      { role: "bear_analyst", content: `Drawdown and fee-drag risk on ${topic} [sec:13F-TEST-01].` },
-      { role: "risk_officer", content: `Position capped; paper-only and kill-switch armed [sec:13F-TEST-01].` },
-      { role: "synthesis_chair", content: `Balanced paper-test only recommendation for ${topic} [sec:13F-TEST-01].` },
+      {
+        role: "bull_analyst",
+        content: `${baseTopic} spot orderbook shows constructive net inflow (+0.90 OFI) with tight 1.2 bps top-of-book spread and steady institutional custody absorption.`,
+      },
+      {
+        role: "bear_analyst",
+        content: `Round-trip execution drag (5 bps fee + 2 bps slippage) erodes short-horizon churn; size conservatively and avoid chasing intraday spikes regarding "${q}".`,
+      },
+      {
+        role: "risk_officer",
+        content: `VPIN flow toxicity sits at 0.25 (clean regime). Policy gate enforces 1.0x unlevered spot only, $50,000 max notional cap, and armed kill-switch protection.`,
+      },
+      {
+        role: "synthesis_chair",
+        content: `Consensus on ${baseTopic}: Authorized for 1x spot-only paper allocation ($1,000 tranche) with chronological walk-forward validation passed and full audit logging.`,
+      },
     ];
   }
   const mod = url.searchParams.get("module") ?? "OS1";
   return [
     {
       role: "ops_diagnostician",
-      content: `[${mod}] Analyzing '${q}': detected SLA & handoff sensitivity across stale leads, dispatch queue, and unpaid invoices [os1:immune-scan].`,
+      content: `Stage ${mod} telemetry isolated 4 active SLA exceptions (including uncontacted lead queue and dispatcher handoff bottleneck) while suppressing snoozed noise.`,
     },
     {
       role: "financial_controller",
-      content: `Automation vs. headcount model confirms lower 12-month burn and 10% co-op unit savings when batching via OS6 [os2:break-even][os6:coop-tier3].`,
+      content: `12-month Decision Lab model projects $26,000 net savings via workflow automation ($11,000 vs. $37,000 headcount) compounded by $36.00/unit OS6 co-op tier pricing.`,
     },
     {
       role: "governance_auditor",
-      content: `Continuity Twin (OS4) and multi-org consent (OS5) verified: any external dispatch requires an approved ActionRequest digest and OS7 receipt [os7:receipt-gate].`,
+      content: `Continuity Twin (OS4) flagged operations_approver single-point risk; multi-org field redaction (OS5) and declarative allowlist (OS3) remain strictly enforced.`,
     },
     {
       role: "chief_of_staff",
-      content: `Synthesis for '${q}': Run OS1 scan, verify OS4 backup role coverage, and emit an approval-gated ActionRequest in OS7.`,
+      content: `Executive Resolution for "${q}": Stage a policy-hashed ActionRequest with backup approver routing and emit an immutable OS7 cryptographic receipt.`,
     },
   ];
 }

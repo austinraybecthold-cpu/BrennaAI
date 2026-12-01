@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "../lib/api";
 import { DepegStressChart, VaultAllocationChart } from "./Charts";
+import { CopyButton, ShieldCheckIcon, VaultIcon } from "./Icons";
 
 type TreasuryView = "Overview" | "Payments" | "Policy & Approvals" | "Exposure & Scenarios" | "Evidence";
 const VIEWS: TreasuryView[] = ["Overview", "Payments", "Policy & Approvals", "Exposure & Scenarios", "Evidence"];
@@ -21,6 +22,7 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
   const [view, setView] = useState<TreasuryView>("Overview");
   const [scenario, setScenario] = useState<"depeg" | "settlement_delay" | "rpc_outage">("depeg");
   const [twinResult, setTwinResult] = useState<{ total_obligations: number; total_liability: string; metrics: Record<string, unknown> } | null>(null);
+  const [showRawTwin, setShowRawTwin] = useState(false);
   const [intentLog, setIntentLog] = useState<string | null>(null);
   const [lastTxHash, setLastTxHash] = useState<string | null>(null);
   const [ledgerHistory, setLedgerHistory] = useState<{ id: string; amount: string; state: string; txHash: string }[]>([]);
@@ -159,10 +161,10 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
       onLoopStep("independently verify");
       setLastTxHash(settled.data.tx_hash);
       setLedgerHistory((prev) => [
-        { id: created.data!.id.slice(0, 8), amount: "250.000000", state: settled.data!.state, txHash: settled.data!.tx_hash },
+        { id: created.data!.id.slice(0, 8), amount: "$250.00", state: "Verified Settlement", txHash: settled.data!.tx_hash },
         ...prev,
       ]);
-      setIntentLog(`Settled locally (${settled.data.state}) · tx ${settled.data.tx_hash.slice(0, 14)}…`);
+      setIntentLog(`Settled in sandbox · tx ${settled.data.tx_hash.slice(0, 14)}…`);
     } else {
       setIntentLog(`Blocked (HTTP ${settled.status}): ${settled.error}`);
     }
@@ -178,10 +180,10 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
     );
     if (res.ok && res.data) {
       setLedgerHistory((prev) => [
-        { id: "REORG-REV", amount: "-250.000000", state: res.data!.status, txHash: lastTxHash },
+        { id: "REORG-REV", amount: "-$250.00", state: "Compensated Reversal", txHash: lastTxHash },
         ...prev,
       ]);
-      setIntentLog(`Reorg handled: ${res.data.status} (compensating reversal posted without mutating history).`);
+      setIntentLog("Chain reorg handled: compensating reversal posted without mutating historical audit entries.");
     }
   }
 
@@ -208,45 +210,59 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
     }
     setGrantId(g.data.id);
     const rd = await apiFetch<{ permitted_fields: string[] }>(`/api/v1/platform/grants/${g.data.id}/read`, {}, token);
-    setGrantLog(`Grant ${g.data.id.slice(0, 8)}… active · Projected fields: ${rd.data?.permitted_fields.join(", ")}`);
+    setGrantLog(`Scoped Grant ${g.data.id.slice(0, 8)}… active · Permitted fields: ${rd.data?.permitted_fields.join(", ")}`);
   }
 
   async function revokeGrant() {
     if (!grantId) return;
     await apiFetch(`/api/v1/platform/grants/${grantId}/revoke`, { method: "POST" }, token);
     const rd = await apiFetch(`/api/v1/platform/grants/${grantId}/read`, {}, token);
-    setGrantLog(`Grant revoked · Subsequent read denied (HTTP ${rd.status}: ${rd.error})`);
+    setGrantLog(`Scoped Grant revoked · Subsequent read denied (HTTP ${rd.status}: ${rd.error})`);
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline border-line pb-3">
         <div>
-          <p className="text-type-xs font-semibold uppercase tracking-wider text-accent-champagne">
-            Segregated Treasury Controls · Local Anvil Simulation · TEST_USDC_6DEC
+          <p className="inline-flex items-center gap-1.5 text-type-xs font-semibold uppercase tracking-wider text-accent-champagne">
+            <VaultIcon className="h-4 w-4" />
+            Segregated Digital Treasury · 6-Decimal USDC Sandbox
           </p>
           <p className="mt-1 text-type-sm text-muted">
-            Obligation modeling, independent destination verification, cooling-off, and reorg reconciliation.
+            Ring-fenced vaults, independent destination verification, cooling-off locks, and non-destructive reorg recovery.
           </p>
         </div>
-        <span className="rounded border border-hairline border-acknowledged-unverified-border bg-acknowledged-unverified-surface px-2.5 py-1 font-mono text-type-xs text-acknowledged-unverified">
-          Chain ID 31337 · {paused ? "CIRCUIT BREAKER PAUSED" : "Simulation Active"}
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-hairline border-acknowledged-unverified-border bg-acknowledged-unverified-surface px-3 py-1 font-mono text-type-xs text-acknowledged-unverified">
+          <ShieldCheckIcon className="h-3.5 w-3.5" />
+          {paused ? "Circuit Breaker Paused" : "Sandbox Vaults Active"}
         </span>
       </div>
 
-      {/* Balance Separation Bar */}
+      {/* Clean Corporate Segregated Vault Cards */}
       <div className="grid gap-3 md:grid-cols-3">
-        <div className="rounded-xl border border-hairline border-line bg-raised p-4 shadow">
-          <div className="text-type-xs text-muted">Operating Wallet (Simulated)</div>
-          <div className="mt-1 font-mono text-type-sm font-semibold tabular-nums text-ink">1,000.000000 TEST_USDC_6DEC</div>
+        <div className="card-specular rounded-xl border border-hairline border-line bg-raised p-4">
+          <div className="flex items-center justify-between text-type-xs text-muted">
+            <span>Operating Vault</span>
+            <span className="font-mono text-[10px] text-accent-emerald">66.2%</span>
+          </div>
+          <div className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-ink">$1,000.00 USDC</div>
+          <div className="mt-0.5 font-mono text-[11px] text-muted">Simulated · 6-Dec Precision</div>
         </div>
-        <div className="rounded-xl border border-hairline border-line bg-raised p-4 shadow">
-          <div className="text-type-xs text-muted">Milestone Escrow Liability</div>
-          <div className="mt-1 font-mono text-type-sm font-semibold tabular-nums text-accent-champagne">10.000000 TEST_USDC_6DEC</div>
+        <div className="card-specular rounded-xl border border-hairline border-line bg-raised p-4">
+          <div className="flex items-center justify-between text-type-xs text-muted">
+            <span>Reserve Buffer</span>
+            <span className="font-mono text-[10px] text-accent-champagne">33.1%</span>
+          </div>
+          <div className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-accent-champagne">$500.00 USDC</div>
+          <div className="mt-0.5 font-mono text-[11px] text-muted">Ring-Fenced Liquidity Shield</div>
         </div>
-        <div className="rounded-xl border border-hairline border-line bg-raised p-4 shadow">
-          <div className="text-type-xs text-muted">Reserve Buffer</div>
-          <div className="mt-1 font-mono text-type-sm font-semibold tabular-nums text-accent-emerald">500.000000 TEST_USDC_6DEC</div>
+        <div className="card-specular rounded-xl border border-hairline border-line bg-raised p-4">
+          <div className="flex items-center justify-between text-type-xs text-muted">
+            <span>Milestone Escrow Liability</span>
+            <span className="font-mono text-[10px] text-verified">0.7%</span>
+          </div>
+          <div className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-accent-emerald">$10.00 USDC</div>
+          <div className="mt-0.5 font-mono text-[11px] text-muted">Segregated Counterparty Hold</div>
         </div>
       </div>
 
@@ -258,9 +274,9 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
             role="tab"
             aria-selected={view === v}
             onClick={() => setView(v)}
-            className={`rounded border border-hairline px-3 py-1.5 text-type-xs transition ${
+            className={`rounded-full border border-hairline px-4 py-1.5 text-type-xs font-medium transition ${
               view === v
-                ? "border-accent-emerald bg-raised text-ink"
+                ? "border-accent-emerald bg-raised text-ink shadow-sm"
                 : "border-line bg-surface text-muted hover:text-ink"
             }`}
           >
@@ -269,26 +285,26 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
         ))}
       </div>
 
-      <div className="rounded-2xl border border-hairline border-line bg-raised p-5 shadow-lg space-y-4">
+      <div className="card-specular rounded-2xl border border-hairline border-line bg-raised p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-semibold">{view}</h2>
-          <span className="font-mono text-type-xs text-muted">Asset: TEST_USDC_6DEC (6 decimals)</span>
+          <h2 className="font-semibold text-ink">{view}</h2>
+          <span className="font-mono text-type-xs text-muted">6-Decimal USDC · No Mainnet Exposure</span>
         </div>
 
         {view === "Overview" && (
-          <div className="space-y-3">
+          <div className="space-y-4">
             <VaultAllocationChart operating={1000} escrow={10} reserve={500} />
             <div className="grid gap-3 text-type-xs md:grid-cols-2">
-              <div className="rounded-xl border border-hairline border-line bg-surface p-4 shadow">
-                <div className="font-semibold text-ink">Segregation Guarantee</div>
+              <div className="rounded-xl border border-hairline border-line bg-surface p-4">
+                <div className="font-semibold text-ink">Custody Segregation Guarantee</div>
                 <p className="mt-1 text-muted">
-                  Milestone Escrow (10 USDC) and Reserve Buffer (500 USDC) are ring-fenced from Operating outflows and verified independently prior to settlement.
+                  Milestone Escrow ($10.00) and Reserve Buffer ($500.00) are ring-fenced from Operating outflows and verified independently prior to settlement.
                 </p>
               </div>
-              <div className="rounded-xl border border-hairline border-line bg-surface p-4 shadow">
-                <div className="font-semibold text-ink">Obligation Coverage Ratio</div>
+              <div className="rounded-xl border border-hairline border-line bg-surface p-4">
+                <div className="font-semibold text-ink">Scheduled Obligation Coverage</div>
                 <p className="mt-1 font-mono text-accent-emerald">
-                  18.30x Liquidity Coverage ($1,510.00 vs. $82.50 Scheduled Vendor Obligations)
+                  18.30x Coverage ($1,510.00 Vault Liquidity vs. $82.50 Scheduled Payables)
                 </p>
               </div>
             </div>
@@ -296,45 +312,47 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
         )}
 
         {view === "Policy & Approvals" && (
-          <div className="space-y-3 text-type-xs">
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-hairline border-line bg-surface p-4 shadow">
+          <div className="space-y-4 text-type-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-hairline border-line bg-surface p-4">
               <div>
-                <div className="font-semibold text-ink">Emergency Circuit Breaker</div>
+                <div className="font-semibold text-ink">Emergency Treasury Circuit Breaker</div>
                 <div className="text-muted">Halts all new Treasury payment intents and executions immediately.</div>
               </div>
               <button
                 type="button"
                 onClick={togglePause}
-                className={`rounded border border-hairline px-3 py-1.5 font-mono transition ${
+                className={`rounded-full border border-hairline px-4 py-1.5 font-mono transition ${
                   paused
                     ? "border-denied-border bg-denied-surface text-denied"
                     : "border-verified-border bg-verified-surface text-verified"
                 }`}
               >
-                {paused ? "Paused (Click to Resume)" : "Armed · Click to Pause Treasury"}
+                {paused ? "Paused · Click to Resume" : "Armed · Pause Outflows"}
               </button>
             </div>
 
             <div className="grid gap-3 md:grid-cols-2">
-              <div className="rounded-xl border border-hairline border-line bg-surface p-4 shadow space-y-1.5">
-                <div className="font-semibold text-accent-emerald">Allowlisted Destinations</div>
+              <div className="rounded-xl border border-hairline border-line bg-surface p-4 space-y-2">
+                <div className="font-semibold text-accent-emerald">Verified Allowlist Destination</div>
                 {allowlist.map((addr) => (
-                  <div key={addr} className="truncate font-mono text-[11px] text-ink">
-                    {addr}
+                  <div key={addr} className="flex items-center justify-between gap-2 font-mono text-[11px] text-ink">
+                    <span className="truncate">{addr}</span>
+                    <CopyButton value={addr} />
                   </div>
                 ))}
               </div>
-              <div className="rounded-xl border border-hairline border-line bg-surface p-4 shadow space-y-2">
-                <div className="font-semibold text-failed">Blocklisted Destinations (Fail-Closed)</div>
+              <div className="rounded-xl border border-hairline border-line bg-surface p-4 space-y-2">
+                <div className="font-semibold text-failed">Fail-Closed Blocklisted Destination</div>
                 {blocklist.map((addr) => (
-                  <div key={addr} className="truncate font-mono text-[11px] text-muted">
-                    {addr}
+                  <div key={addr} className="flex items-center justify-between gap-2 font-mono text-[11px] text-muted">
+                    <span className="truncate">{addr}</span>
+                    <CopyButton value={addr} />
                   </div>
                 ))}
                 <button
                   type="button"
                   onClick={testBlocklistedAddress}
-                  className="rounded border border-hairline border-failed-border bg-raised px-2.5 py-1 text-failed"
+                  className="rounded-full border border-hairline border-failed-border bg-raised px-3.5 py-1 text-failed"
                 >
                   Verify Blocklist Guardrail
                 </button>
@@ -342,47 +360,88 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
             </div>
 
             {policyLog && (
-              <div className="rounded border border-hairline border-line bg-surface p-2.5 font-mono text-ink">
+              <div className="rounded-xl border border-hairline border-line bg-surface p-3 font-mono text-ink">
                 {policyLog}
               </div>
             )}
 
             {rehearsalSha && (
-              <div className="break-all rounded border border-hairline border-accent-champagne/40 bg-surface p-2.5 font-mono text-[11px] text-muted">
-                Policy Rehearsal Certificate SHA-256: <span className="break-all text-accent-champagne">{rehearsalSha}</span>
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-hairline border-accent-champagne/40 bg-surface p-3 font-mono text-[11px] text-muted">
+                <span className="break-all">
+                  Policy Rehearsal Certificate SHA-256: <strong className="text-accent-champagne">{rehearsalSha}</strong>
+                </span>
+                <CopyButton value={rehearsalSha} label="Copy SHA-256" />
               </div>
             )}
           </div>
         )}
 
         {view === "Exposure & Scenarios" && (
-          <div className="space-y-3">
+          <div className="space-y-4">
             <div className="flex flex-wrap gap-2">
-              {(["depeg", "settlement_delay", "rpc_outage"] as const).map((s) => (
+              {(
+                [
+                  ["depeg", "Stablecoin Depeg Shock"],
+                  ["settlement_delay", "Settlement Latency Spike"],
+                  ["rpc_outage", "Primary RPC Outage"],
+                ] as const
+              ).map(([s, label]) => (
                 <button
                   key={s}
                   type="button"
                   onClick={() => setScenario(s)}
-                  className={`rounded border border-hairline px-3 py-1 font-mono text-type-xs ${
+                  className={`rounded-full border border-hairline px-3.5 py-1.5 text-type-xs font-medium ${
                     scenario === s ? "border-accent-emerald bg-surface text-ink" : "border-line text-muted"
                   }`}
                 >
-                  {s}
+                  {label}
                 </button>
               ))}
               <button
                 type="button"
                 onClick={runTwinScenario}
-                className="rounded-full border border-hairline border-accent-emerald bg-verified-surface px-4 py-1.5 font-semibold shadow-sm text-type-xs text-accent-emerald"
+                className="rounded-full bg-accent-emerald px-4 py-1.5 text-type-xs font-semibold text-canvas shadow"
               >
                 Run Stress Simulation
               </button>
             </div>
+
             <DepegStressChart scenario={scenario} />
+
             {twinResult && (
-              <pre className="overflow-x-auto rounded-xl border border-hairline border-line bg-surface p-4 shadow font-mono text-type-xs text-ink">
-                {JSON.stringify(twinResult, null, 2)}
-              </pre>
+              <div className="space-y-3">
+                <div className="grid gap-3 sm:grid-cols-3 font-mono text-type-xs tabular-nums">
+                  <div className="rounded-xl border border-hairline border-line bg-surface p-3.5">
+                    <div className="font-sans text-muted">Obligations Tested</div>
+                    <div className="mt-1 text-lg font-semibold text-ink">{twinResult.total_obligations} Payables</div>
+                  </div>
+                  <div className="rounded-xl border border-hairline border-line bg-surface p-3.5">
+                    <div className="font-sans text-muted">Modeled Liability</div>
+                    <div className="mt-1 text-lg font-semibold text-accent-champagne">
+                      ${Number(twinResult.total_liability).toFixed(2)} USDC
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-hairline border-line bg-surface p-3.5">
+                    <div className="font-sans text-muted">Twin Outcome</div>
+                    <div className="mt-1 text-type-sm font-semibold text-verified">Zero Duplicate Outflows</div>
+                  </div>
+                </div>
+
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => setShowRawTwin((v) => !v)}
+                    className="text-type-xs font-mono text-muted underline hover:text-ink"
+                  >
+                    {showRawTwin ? "Hide Raw Telemetry JSON" : "Inspect Raw Telemetry JSON"}
+                  </button>
+                  {showRawTwin && (
+                    <pre className="mt-2 overflow-x-auto rounded-xl border border-hairline border-line bg-surface p-3 font-mono text-[11px] text-ink">
+                      {JSON.stringify(twinResult, null, 2)}
+                    </pre>
+                  )}
+                </div>
+              </div>
             )}
           </div>
         )}
@@ -393,7 +452,7 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
               <button
                 type="button"
                 onClick={runPaymentLifecycle}
-                className="rounded-full border border-hairline border-accent-emerald bg-verified-surface px-4 py-1.5 font-semibold shadow-sm text-type-xs text-accent-emerald"
+                className="rounded-full bg-accent-emerald px-4 py-1.5 text-type-xs font-semibold text-canvas shadow"
               >
                 Propose, Verify &amp; Settle Local Intent
               </button>
@@ -401,14 +460,14 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
                 <button
                   type="button"
                   onClick={simulateReorg}
-                  className="rounded border border-hairline border-failed-border bg-surface px-3 py-1 text-type-xs text-failed"
+                  className="rounded-full border border-hairline border-failed-border bg-surface px-4 py-1.5 text-type-xs font-medium text-failed"
                 >
                   Simulate Reorg &amp; Compensate
                 </button>
               )}
             </div>
             {intentLog && (
-              <div className="rounded border border-hairline border-line bg-surface p-2.5 font-mono text-type-xs text-ink">
+              <div className="rounded-xl border border-hairline border-line bg-surface p-3 font-mono text-type-xs text-ink">
                 {intentLog}
               </div>
             )}
@@ -417,19 +476,24 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
                 <table className="w-full text-left font-mono text-type-xs tabular-nums">
                   <thead>
                     <tr className="text-muted">
-                      <th className="py-1 pr-3">Entry</th>
-                      <th className="py-1 pr-3">Amount (USDC)</th>
-                      <th className="py-1 pr-3">State</th>
-                      <th className="py-1">Tx Hash</th>
+                      <th className="py-1.5 pr-3">Entry</th>
+                      <th className="py-1.5 pr-3">Amount</th>
+                      <th className="py-1.5 pr-3">Status</th>
+                      <th className="py-1.5">Transaction Hash</th>
                     </tr>
                   </thead>
                   <tbody>
                     {ledgerHistory.map((row, i) => (
                       <tr key={i} className="border-t border-hairline border-line/50">
-                        <td className="py-1 pr-3 text-accent-champagne">{row.id}</td>
-                        <td className="py-1 pr-3">{row.amount}</td>
-                        <td className="py-1 pr-3 text-verified">{row.state}</td>
-                        <td className="py-1 text-muted">{row.txHash.slice(0, 18)}…</td>
+                        <td className="py-2 pr-3 text-accent-champagne">{row.id}</td>
+                        <td className="py-2 pr-3">{row.amount}</td>
+                        <td className="py-2 pr-3 text-verified">{row.state}</td>
+                        <td className="py-2">
+                          <div className="flex items-center gap-2">
+                            <span className="text-muted">{row.txHash.slice(0, 16)}…</span>
+                            <CopyButton value={row.txHash} />
+                          </div>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -442,13 +506,13 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
         {view === "Evidence" && (
           <div className="space-y-3">
             <p className="text-type-xs text-muted">
-              Cross-Product Scoped Grant: share INV-001 from Business OS to Treasury, then revoke and verify access denial.
+              Cross-Product Scoped Grant: share Invoice #001 amount from Business OS to Treasury, then revoke and confirm immediate access denial.
             </p>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={createAndReadGrant}
-                className="rounded-full border border-hairline border-accent-emerald bg-verified-surface px-4 py-1.5 font-semibold shadow-sm text-type-xs text-accent-emerald"
+                className="rounded-full bg-accent-emerald px-4 py-1.5 text-type-xs font-semibold text-canvas shadow"
               >
                 Create &amp; Read Cross-Product Grant
               </button>
@@ -456,14 +520,14 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
                 <button
                   type="button"
                   onClick={revokeGrant}
-                  className="rounded border border-hairline border-failed-border bg-surface px-3 py-1 text-type-xs text-failed"
+                  className="rounded-full border border-hairline border-failed-border bg-surface px-4 py-1.5 text-type-xs font-medium text-failed"
                 >
                   Revoke Grant &amp; Verify Denial
                 </button>
               )}
             </div>
             {grantLog && (
-              <div className="rounded border border-hairline border-line bg-surface p-2.5 font-mono text-type-xs text-ink">
+              <div className="rounded-xl border border-hairline border-line bg-surface p-3 font-mono text-type-xs text-ink">
                 {grantLog}
               </div>
             )}

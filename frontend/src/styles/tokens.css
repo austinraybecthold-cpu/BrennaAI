@@ -63,8 +63,8 @@
   --color-champagne-reference: 212 175 55; /* #D4AF37 */
   --border-hairline: 1px;
   --focus-ring-width: 2px;
-  --font-sans: "Plus Jakarta Sans", "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, Consolas, monospace;
+  --font-sans: "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", "Cascadia Code", "Segoe UI Mono", ui-monospace, monospace;
   --font-size-xs: 0.75rem;
   --line-height-xs: 1.125rem;
   --font-size-sm: 0.875rem;

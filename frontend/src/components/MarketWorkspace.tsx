@@ -5,6 +5,7 @@ import { publicSiteCopy } from "../content/publicSiteCopy";
 import { apiFetch } from "../lib/api";
 import { AiWarRoom } from "./AiWarRoom";
 import { CryptoTrendChart, EquityCurveChart, MicrostructureBars, SparklineSvg } from "./Charts";
+import { CryptoTokenIcon, ShieldCheckIcon } from "./Icons";
 
 interface Props {
   token: string | null;
@@ -120,6 +121,7 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
   const [timeframe, setTimeframe] = useState<Timeframe>("7D");
   const [trendFilter, setTrendFilter] = useState<TrendFilter>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
+  const [blotterTab, setBlotterTab] = useState<"orders" | "holdings">("orders");
 
   const [killSwitch, setKillSwitch] = useState(false);
   const [orderSide, setOrderSide] = useState<"buy" | "sell">("buy");
@@ -182,6 +184,11 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
 
   const activeAsset =
     assets.find((a) => a.symbol === selectedSymbol) ?? filteredAssets[0] ?? assets[0] ?? FALLBACK_ASSETS[0];
+
+  const parsedNotional = Math.max(0, Number(notionalUsd) || 0);
+  const estFeeUsd = (parsedNotional * 0.0005).toFixed(2);
+  const estSlipUsd = (parsedNotional * 0.0002).toFixed(2);
+  const estUnits = activeAsset.spot_price > 0 ? (parsedNotional / activeAsset.spot_price).toFixed(6) : "0.000000";
 
   async function runReplay() {
     onLoopStep("compare");
@@ -274,82 +281,234 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
     }
   }
 
+  function exportBlotterCsv() {
+    const header = "order_id,symbol,side,notional_usd,mode,status\n";
+    const rows = orders.map((o) => `${o.order_id},${o.symbol},${o.side},${o.notional_usd},${o.mode},${o.status}`).join("\n");
+    const blob = new Blob([header + rows], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "brenna-spot-blotter.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline border-line pb-3">
-        <div>
-          <p className="text-type-xs font-semibold uppercase tracking-wider text-accent-champagne">
-            Institutional Crypto Spot Intelligence · {assets.length} Spot Pairs · 1x Spot-Only Guardrail
-          </p>
-          <p className="mt-1 text-type-sm text-muted">
-            {publicSiteCopy.products.marketIntelligence.description}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-1.5">
-          {(["24H", "7D", "30D", "90D"] as const).map((tf) => (
-            <button
-              key={tf}
-              type="button"
-              onClick={() => setTimeframe(tf)}
-              className={`rounded border border-hairline px-2.5 py-1 font-mono text-type-xs transition ${
-                timeframe === tf
-                  ? "border-accent-champagne bg-raised text-accent-champagne"
-                  : "border-line bg-surface text-muted hover:text-ink"
-              }`}
-            >
-              {tf}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Simulated Spot Portfolio Telemetry */}
+      {/* Portfolio Overview Strip */}
       {portfolio && (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl border border-hairline border-line bg-raised p-4 shadow">
+          <div className="card-specular rounded-xl border border-hairline border-line bg-raised p-4">
             <div className="text-type-xs text-muted">Simulated Account Equity</div>
-            <div className="mt-1 font-mono text-type-sm font-semibold tabular-nums text-ink">
-              ${Number(portfolio.total_equity_usd).toLocaleString()}
+            <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-ink">
+              ${Number(portfolio.total_equity_usd).toLocaleString(undefined, { minimumFractionDigits: 2 })}
             </div>
           </div>
-          <div className="rounded-xl border border-hairline border-line bg-raised p-4 shadow">
+          <div className="card-specular rounded-xl border border-hairline border-line bg-raised p-4">
             <div className="text-type-xs text-muted">USD Cash Reserve</div>
-            <div className="mt-1 font-mono text-type-sm font-semibold tabular-nums text-accent-emerald">
-              ${Number(portfolio.cash_usd).toLocaleString()}
+            <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-accent-emerald">
+              ${Number(portfolio.cash_usd).toLocaleString(undefined, { minimumFractionDigits: 2 })}
             </div>
           </div>
-          <div className="rounded-xl border border-hairline border-line bg-raised p-4 shadow">
+          <div className="card-specular rounded-xl border border-hairline border-line bg-raised p-4">
             <div className="text-type-xs text-muted">Crypto Spot Exposure</div>
-            <div className="mt-1 font-mono text-type-sm font-semibold tabular-nums text-accent-champagne">
-              ${Number(portfolio.spot_market_value_usd).toLocaleString()} ({portfolio.spot_weight_pct}%)
+            <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-accent-champagne">
+              ${Number(portfolio.spot_market_value_usd).toLocaleString(undefined, { minimumFractionDigits: 2 })} ({portfolio.spot_weight_pct}%)
             </div>
           </div>
-          <div className="rounded-xl border border-hairline border-line bg-raised p-4 shadow">
-            <div className="text-type-xs text-muted">Active Spot Positions</div>
-            <div className="mt-1 font-mono text-type-sm font-semibold tabular-nums text-ink">
-              {portfolio.holdings.length} Held · 1x Max
+          <div className="card-specular rounded-xl border border-hairline border-line bg-raised p-4">
+            <div className="text-type-xs text-muted">Leverage &amp; Custody Policy</div>
+            <div className="mt-1 inline-flex items-center gap-1.5 font-mono text-type-sm font-semibold text-verified">
+              <ShieldCheckIcon className="h-4 w-4" />
+              {portfolio.holdings.length} Held · 1.0x Spot Lock
             </div>
           </div>
         </div>
       )}
 
-      {/* Crypto Spot Screener & Filter */}
-      <div className="rounded-2xl border border-hairline border-line bg-raised p-5 shadow-lg space-y-3">
+      {/* Institutional Split Terminal: Left 8-Col Chart/Analytics + Right 4-Col Progressive Order Ticket */}
+      <div className="grid items-start gap-5 xl:grid-cols-12">
+        <div className="space-y-5 xl:col-span-8">
+          {/* Active Pair Telemetry Header */}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-hairline border-line bg-raised p-4">
+            <div className="flex items-center gap-3">
+              <CryptoTokenIcon symbol={activeAsset.symbol} className="h-9 w-9" />
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-lg font-bold text-ink">{activeAsset.symbol}</span>
+                  <span className="text-type-xs text-muted">{activeAsset.name} Spot</span>
+                </div>
+                <div className="flex flex-wrap gap-3 font-mono text-type-xs tabular-nums text-muted">
+                  <span className="font-semibold text-ink">${activeAsset.spot_price.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
+                  <span className={activeAsset.change_24h_pct >= 0 ? "text-accent-emerald" : "text-failed"}>
+                    {activeAsset.change_24h_pct >= 0 ? "+" : ""}
+                    {activeAsset.change_24h_pct.toFixed(2)}% (24h)
+                  </span>
+                  <span>Vol ${(activeAsset.volume_24h_usd / 1e9).toFixed(2)}B</span>
+                  <span>Spread {activeAsset.spread_bps.toFixed(1)} bps</span>
+                </div>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(["24H", "7D", "30D", "90D"] as const).map((tf) => (
+                <button
+                  key={tf}
+                  type="button"
+                  onClick={() => setTimeframe(tf)}
+                  className={`rounded-full border border-hairline px-3 py-1 font-mono text-type-xs transition ${
+                    timeframe === tf
+                      ? "border-accent-champagne bg-surface text-accent-champagne"
+                      : "border-line bg-surface/50 text-muted hover:text-ink"
+                  }`}
+                >
+                  {tf}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <CryptoTrendChart symbol={activeAsset.symbol} timeframe={timeframe} prices={activeAsset.series[timeframe]} />
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <EquityCurveChart strategyPoints={activeAsset.equity} benchmarkPoints={activeAsset.bench} />
+            <MicrostructureBars ofiValues={activeAsset.ofi} vpin={activeAsset.vpin} />
+          </div>
+        </div>
+
+        {/* Dedicated Right-Hand Progressive Spot Order Ticket */}
+        <div className="card-specular rounded-2xl border border-hairline border-line bg-raised p-5 space-y-4 xl:col-span-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="font-semibold text-ink">Spot Paper Ticket</h2>
+              <p className="text-[11px] text-muted">{publicSiteCopy.products.marketIntelligence.scope}</p>
+            </div>
+            <button
+              type="button"
+              onClick={toggleKillSwitch}
+              className={`rounded-full border border-hairline px-3 py-1 font-mono text-[11px] transition ${
+                killSwitch
+                  ? "border-denied-border bg-denied-surface text-denied"
+                  : "border-verified-border bg-verified-surface text-verified"
+              }`}
+            >
+              {killSwitch ? "Kill Switch: ARMED" : "Broker: Armed"}
+            </button>
+          </div>
+
+          {/* Asymmetric Buy / Sell Tabs */}
+          <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-hairline border-line bg-surface p-1">
+            <button
+              type="button"
+              onClick={() => setOrderSide("buy")}
+              className={`rounded-lg py-2 font-mono text-type-xs font-semibold transition ${
+                orderSide === "buy" ? "bg-accent-emerald text-canvas" : "text-muted hover:text-ink"
+              }`}
+            >
+              BUY SPOT
+            </button>
+            <button
+              type="button"
+              onClick={() => setOrderSide("sell")}
+              className={`rounded-lg py-2 font-mono text-type-xs font-semibold transition ${
+                orderSide === "sell" ? "bg-denied-surface text-denied border border-hairline border-denied-border" : "text-muted hover:text-ink"
+              }`}
+            >
+              SELL SPOT
+            </button>
+          </div>
+
+          <div className="space-y-2">
+            <label className="block text-type-xs text-muted">
+              Notional Allocation (USD)
+              <input
+                type="text"
+                value={notionalUsd}
+                onChange={(e) => setNotionalUsd(e.target.value)}
+                aria-label="Notional USD"
+                className="mt-1 w-full rounded-xl border border-hairline border-control bg-surface px-3.5 py-2 font-mono text-type-sm tabular-nums text-ink"
+              />
+            </label>
+            <div className="grid grid-cols-4 gap-1.5 font-mono text-[11px]">
+              {[
+                ["$500", "500.00"],
+                ["$1,000", "1000.00"],
+                ["$5,000", "5000.00"],
+                ["$10,000", "10000.00"],
+              ].map(([lbl, val]) => (
+                <button
+                  key={lbl}
+                  type="button"
+                  onClick={() => setNotionalUsd(val)}
+                  className="rounded-lg border border-hairline border-line bg-surface py-1 text-muted transition hover:border-accent-champagne hover:text-ink"
+                >
+                  {lbl}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Transparent Pre-Trade Cost & Guardrail Sheet */}
+          <div className="rounded-xl border border-hairline border-line bg-surface p-3.5 space-y-1.5 font-mono text-[11px] tabular-nums">
+            <div className="flex justify-between">
+              <span className="text-muted">Est. Spot Quantity</span>
+              <span className="text-ink">{estUnits} {activeAsset.symbol.split("-")[0]}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted">Modeled Fee (5 bps)</span>
+              <span className="text-ink">${estFeeUsd}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted">Modeled Slippage (2 bps)</span>
+              <span className="text-ink">${estSlipUsd}</span>
+            </div>
+            <div className="flex justify-between border-t border-hairline border-line/60 pt-1.5">
+              <span className="text-muted">Leverage Policy Cap</span>
+              <span className="text-verified">1.0x Spot Lock</span>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <button
+              type="button"
+              onClick={() => submitPaperOrder("1")}
+              className="w-full rounded-full bg-accent-emerald px-4 py-2.5 text-type-xs font-semibold text-canvas shadow transition hover:opacity-90"
+            >
+              Submit {orderSide.toUpperCase()} {activeAsset.symbol} Spot Order
+            </button>
+            <button
+              type="button"
+              onClick={() => submitPaperOrder("5")}
+              className="w-full rounded-full border border-hairline border-denied-border bg-denied-surface px-4 py-2 text-type-xs font-medium text-denied transition hover:opacity-90"
+            >
+              Verify 1x Spot-Only Guardrail (5x Test)
+            </button>
+          </div>
+
+          {brokerLog && (
+            <div className="rounded-xl border border-hairline border-line bg-surface p-2.5 font-mono text-[11px] text-ink">
+              {brokerLog}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Multi-Pair Crypto Spot Screener */}
+      <div className="card-specular rounded-2xl border border-hairline border-line bg-raised p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
             {(
               [
-                ["all", "All Pairs"],
-                ["bullish", "Bullish"],
+                ["all", "All Spot Pairs"],
+                ["bullish", "Constructive"],
                 ["consolidating", "Consolidating"],
-                ["elevated_risk", "Elevated Risk"],
+                ["elevated_risk", "Elevated VPIN"],
               ] as const
             ).map(([key, label]) => (
               <button
                 key={key}
                 type="button"
                 onClick={() => setTrendFilter(key)}
-                className={`rounded border border-hairline px-2.5 py-1 text-type-xs transition ${
+                className={`rounded-full border border-hairline px-3 py-1 text-type-xs transition ${
                   trendFilter === key
                     ? "border-accent-emerald bg-verified-surface text-verified"
                     : "border-line bg-surface text-muted hover:text-ink"
@@ -363,9 +522,9 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Filter crypto (e.g. BTC, SOL, ETH)..."
+            placeholder="Filter pair (BTC, SOL, ETH)..."
             aria-label="Filter crypto spot pairs"
-            className="w-full rounded border border-hairline border-control bg-surface px-3 py-1 text-type-xs text-ink sm:w-64"
+            className="w-full rounded-full border border-hairline border-control bg-surface px-3.5 py-1.5 text-type-xs text-ink sm:w-64"
           />
         </div>
 
@@ -373,15 +532,14 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
           <table className="w-full text-left font-mono text-type-xs tabular-nums">
             <thead>
               <tr className="border-b border-hairline border-line text-muted">
-                <th className="py-1.5 pr-3">Pair</th>
-                <th className="py-1.5 pr-3">Spot Price</th>
-                <th className="py-1.5 pr-3">24H</th>
-                <th className="py-1.5 pr-3">7D</th>
-                <th className="py-1.5 pr-3">24H Vol</th>
-                <th className="py-1.5 pr-3">Spread</th>
-                <th className="py-1.5 pr-3">Vol (Ann.)</th>
-                <th className="py-1.5 pr-3">VPIN</th>
-                <th className="py-1.5">Trend</th>
+                <th className="py-2 pr-3">Asset</th>
+                <th className="py-2 pr-3">Spot Price</th>
+                <th className="py-2 pr-3">24H</th>
+                <th className="py-2 pr-3">7D</th>
+                <th className="py-2 pr-3">24H Vol</th>
+                <th className="py-2 pr-3">Spread</th>
+                <th className="py-2 pr-3">VPIN</th>
+                <th className="py-2">Curve</th>
               </tr>
             </thead>
             <tbody>
@@ -398,31 +556,34 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
                       selected ? "bg-surface text-ink" : "text-muted hover:bg-surface/60 hover:text-ink"
                     }`}
                   >
-                    <td className="py-2 pr-3 font-semibold text-ink">
-                      {a.symbol} <span className="font-sans font-normal text-muted">· {a.name}</span>
+                    <td className="py-2.5 pr-3 font-semibold text-ink">
+                      <div className="flex items-center gap-2">
+                        <CryptoTokenIcon symbol={a.symbol} className="h-5 w-5 shrink-0" />
+                        <span>{a.symbol}</span>
+                        <span className="font-sans font-normal text-muted">· {a.name}</span>
+                      </div>
                     </td>
-                    <td className="py-2 pr-3">${a.spot_price.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
-                    <td className={`py-2 pr-3 ${a.change_24h_pct >= 0 ? "text-accent-emerald" : "text-failed"}`}>
+                    <td className="py-2.5 pr-3">${a.spot_price.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
+                    <td className={`py-2.5 pr-3 ${a.change_24h_pct >= 0 ? "text-accent-emerald" : "text-failed"}`}>
                       {a.change_24h_pct >= 0 ? "+" : ""}
                       {a.change_24h_pct.toFixed(2)}%
                     </td>
-                    <td className={`py-2 pr-3 ${a.change_7d_pct >= 0 ? "text-accent-emerald" : "text-failed"}`}>
+                    <td className={`py-2.5 pr-3 ${a.change_7d_pct >= 0 ? "text-accent-emerald" : "text-failed"}`}>
                       {a.change_7d_pct >= 0 ? "+" : ""}
                       {a.change_7d_pct.toFixed(2)}%
                     </td>
-                    <td className="py-2 pr-3">${(a.volume_24h_usd / 1e9).toFixed(2)}B</td>
-                    <td className="py-2 pr-3">{a.spread_bps.toFixed(1)} bps</td>
-                    <td className="py-2 pr-3">{a.realized_vol_pct.toFixed(1)}%</td>
-                    <td className="py-2 pr-3">
+                    <td className="py-2.5 pr-3">${(a.volume_24h_usd / 1e9).toFixed(2)}B</td>
+                    <td className="py-2.5 pr-3">{a.spread_bps.toFixed(1)} bps</td>
+                    <td className="py-2.5 pr-3">
                       <span
-                        className={`rounded px-1.5 py-0.5 ${
+                        className={`rounded-full px-2 py-0.5 ${
                           a.vpin >= 0.5 ? "bg-denied-surface text-denied" : "bg-verified-surface text-verified"
                         }`}
                       >
                         {a.vpin.toFixed(2)}
                       </span>
                     </td>
-                    <td className="py-2">
+                    <td className="py-2.5">
                       <SparklineSvg points={a.series[timeframe]} positive={a.change_7d_pct >= 0} />
                     </td>
                   </tr>
@@ -433,90 +594,79 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
         </div>
       </div>
 
-      {/* Selected Crypto Trend Chart */}
-      <CryptoTrendChart symbol={activeAsset.symbol} timeframe={timeframe} prices={activeAsset.series[timeframe]} />
-
-      {/* Strategy Equity + Microstructure + VPIN Gauge */}
-      <div className="grid gap-4 md:grid-cols-2">
-        <EquityCurveChart strategyPoints={activeAsset.equity} benchmarkPoints={activeAsset.bench} />
-        <MicrostructureBars ofiValues={activeAsset.ofi} vpin={activeAsset.vpin} />
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        {/* Replay + ML Walk-Forward + PIT Forensics */}
-        <div className="space-y-4">
-          <div className="rounded-2xl border border-hairline border-line bg-raised p-5 shadow-lg space-y-3">
+      {/* Research Validation + AI Council */}
+      <div className="grid gap-5 lg:grid-cols-2">
+        <div className="space-y-5">
+          <div className="card-specular rounded-2xl border border-hairline border-line bg-raised p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="font-semibold">Cost-Aware Replay &amp; Walk-Forward</h2>
+              <h2 className="font-semibold text-ink">Cost-Aware Replay &amp; Walk-Forward</h2>
               <span className="font-mono text-type-xs text-muted">5 bps fee · 2 bps slip</span>
             </div>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={runReplay}
-                className="rounded-full border border-hairline border-control bg-surface px-4 py-1.5 shadow-sm text-type-xs font-medium hover:border-accent-emerald"
+                className="rounded-full border border-hairline border-control bg-surface px-4 py-1.5 text-type-xs font-medium transition hover:border-accent-emerald"
               >
                 Run {activeAsset.symbol} Replay
               </button>
               <button
                 type="button"
                 onClick={runWalkForward}
-                className="rounded-full border border-hairline border-control bg-surface px-4 py-1.5 shadow-sm text-type-xs font-medium hover:border-accent-champagne"
+                className="rounded-full border border-hairline border-control bg-surface px-4 py-1.5 text-type-xs font-medium transition hover:border-accent-champagne"
               >
                 Verify ML Walk-Forward
               </button>
             </div>
             {replay && (
-              <div className="rounded border border-hairline border-verified-border bg-verified-surface p-2 font-mono text-type-xs text-verified">
-                Net: {replay.net_return} · MaxDD: {replay.max_drawdown} ·{" "}
-                {replay.beats_baseline ? "Beats Spot Hold" : "Underperforms Spot Hold"}
+              <div className="rounded-xl border border-hairline border-verified-border bg-verified-surface p-3 font-mono text-type-xs text-verified">
+                Net Return: {replay.net_return} · Max Drawdown: {replay.max_drawdown} ·{" "}
+                {replay.beats_baseline ? "Outperforms Spot Hold" : "Trails Spot Hold"}
               </div>
             )}
             {walkForward && (
-              <div className="rounded border border-hairline border-line bg-surface p-2 font-mono text-type-xs text-ink">
-                Walk-Forward: {walkForward.leakage_check} · Model: {walkForward.selected_model}
+              <div className="rounded-xl border border-hairline border-line bg-surface p-3 font-mono text-type-xs text-ink">
+                Anti-Leakage Check: {walkForward.leakage_check} · Selected: {walkForward.selected_model}
               </div>
             )}
           </div>
 
-          {/* Point-in-Time Institutional Signal Feed */}
-          <div className="rounded-2xl border border-hairline border-line bg-raised p-5 shadow-lg space-y-3">
+          <div className="card-specular rounded-2xl border border-hairline border-line bg-raised p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="font-semibold">Point-in-Time (PIT) Institutional Feed</h2>
-                <p className="text-type-xs text-muted">Strict cutoff guarantees zero future data leakage.</p>
+                <h2 className="font-semibold text-ink">Point-in-Time (PIT) Institutional Feed</h2>
+                <p className="text-type-xs text-muted">Chronological cutoff withholds future disclosures.</p>
               </div>
               <select
                 value={pitCutoff}
                 onChange={(e) => setPitCutoff(e.target.value)}
                 aria-label="PIT as-of cutoff"
-                className="rounded border border-hairline border-control bg-surface px-2 py-1 font-mono text-type-xs text-ink"
+                className="rounded-full border border-hairline border-control bg-surface px-3 py-1 font-mono text-type-xs text-ink"
               >
-                <option value="2026-11-30T00:00:00Z">As of Nov 30 (Pre-SOL)</option>
-                <option value="2026-12-01T12:00:00Z">As of Dec 01 (Current)</option>
-                <option value="2026-12-04T00:00:00Z">As of Dec 04 (+Unlock Watch)</option>
+                <option value="2026-11-30T00:00:00Z">As of Nov 30</option>
+                <option value="2026-12-01T12:00:00Z">As of Dec 01</option>
+                <option value="2026-12-04T00:00:00Z">As of Dec 04</option>
               </select>
             </div>
-            <ul className="space-y-1.5 text-type-xs">
+            <ul className="space-y-2 text-type-xs">
               {pitEvents.map((ev) => (
-                <li key={ev.event_id} className="rounded border border-hairline border-line bg-surface p-2">
-                  <div className="flex items-center justify-between font-mono text-muted">
+                <li key={ev.event_id} className="rounded-xl border border-hairline border-line bg-surface p-3">
+                  <div className="flex items-center justify-between font-mono text-[11px] text-muted">
                     <span className="text-accent-champagne">
                       {ev.symbol} · {ev.source}
                     </span>
-                    <span>{ev.available_at}</span>
+                    <span>{ev.available_at.slice(0, 10)}</span>
                   </div>
-                  <div className="mt-0.5 text-ink">{ev.headline}</div>
+                  <div className="mt-1 text-ink">{ev.headline}</div>
                 </li>
               ))}
             </ul>
           </div>
         </div>
 
-        {/* Live Multi-Bot Crypto War Room (SSE) with 1-Click Spot Paper Execution */}
         <AiWarRoom
-          title="Crypto Desk AI War Room (Live SSE)"
-          subtitle={`Ask any question about ${activeAsset.symbol} liquidity, VPIN, or allocation and watch 4 specialist bots debate in real time.`}
+          title="Crypto Desk Specialist Council"
+          subtitle={`Deliberate ${activeAsset.symbol} liquidity, VPIN toxicity, and fee drag across 4 specialists in real time.`}
           endpointPath={`/api/v1/market/war-room/stream?topic=${encodeURIComponent(activeAsset.symbol + " Spot Liquidity")}`}
           quickPrompts={[
             `Assess ${activeAsset.symbol} liquidity & VPIN risk`,
@@ -525,121 +675,98 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
           ]}
           token={token}
           onStart={() => onLoopStep("investigate")}
-          actionButtonLabel={`Stage $1,000 ${activeAsset.symbol} Spot Paper Order from Consensus`}
+          actionButtonLabel={`Stage $1,000 ${activeAsset.symbol} Spot Order from Consensus`}
           onStageAction={() => submitPaperOrder("1", "buy", "1000.00")}
         />
       </div>
 
-      {/* Paper Spot Execution + Holdings + Order Blotter */}
-      <div className="rounded-2xl border border-hairline border-line bg-raised p-5 shadow-lg space-y-3">
+      {/* Tabbed Blotter & Positions Drawer */}
+      <div className="card-specular rounded-2xl border border-hairline border-line bg-raised p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="font-semibold">Institutional Spot Paper Execution &amp; Blotter</h2>
-            <p className="text-type-xs text-muted">
-              Simulated spot-only execution ({activeAsset.symbol}). Leverage above 1x is strictly blocked at policy gate.
-            </p>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setBlotterTab("orders")}
+              className={`rounded-full border border-hairline px-3.5 py-1 text-type-xs font-medium ${
+                blotterTab === "orders" ? "border-accent-emerald bg-surface text-ink" : "border-line text-muted"
+              }`}
+            >
+              Order Blotter ({orders.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setBlotterTab("holdings")}
+              className={`rounded-full border border-hairline px-3.5 py-1 text-type-xs font-medium ${
+                blotterTab === "holdings" ? "border-accent-emerald bg-surface text-ink" : "border-line text-muted"
+              }`}
+            >
+              Active Spot Positions ({portfolio?.holdings.length ?? 0})
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={toggleKillSwitch}
-            className={`rounded border border-hairline px-3 py-1 font-mono text-type-xs transition ${
-              killSwitch
-                ? "border-denied-border bg-denied-surface text-denied"
-                : "border-verified-border bg-verified-surface text-verified"
-            }`}
-          >
-            {killSwitch ? "Kill Switch: ARMED" : "Spot Paper Broker: Ready"}
-          </button>
+          {orders.length > 0 && (
+            <button
+              type="button"
+              onClick={exportBlotterCsv}
+              className="rounded-full border border-hairline border-control bg-surface px-3 py-1 font-mono text-[11px] text-muted hover:text-ink"
+            >
+              Export Blotter CSV
+            </button>
+          )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <select
-            value={orderSide}
-            onChange={(e) => setOrderSide(e.target.value as "buy" | "sell")}
-            aria-label="Order side"
-            className="rounded border border-hairline border-control bg-surface px-2.5 py-1.5 font-mono text-type-xs text-ink"
-          >
-            <option value="buy">BUY SPOT</option>
-            <option value="sell">SELL SPOT</option>
-          </select>
-          <input
-            type="text"
-            value={notionalUsd}
-            onChange={(e) => setNotionalUsd(e.target.value)}
-            aria-label="Notional USD"
-            className="w-32 rounded border border-hairline border-control bg-surface px-2.5 py-1.5 font-mono text-type-xs text-ink"
-          />
-          <button
-            type="button"
-            onClick={() => submitPaperOrder("1")}
-            className="rounded-full border border-hairline border-control bg-surface px-4 py-1.5 shadow-sm text-type-xs font-medium hover:border-accent-emerald"
-          >
-            Submit {activeAsset.symbol} Spot Order
-          </button>
-          <button
-            type="button"
-            onClick={() => submitPaperOrder("5")}
-            className="rounded border border-hairline border-denied-border bg-denied-surface px-3 py-1.5 text-type-xs font-medium text-denied"
-          >
-            Verify 1x Spot-Only Guardrail (5x Leverage)
-          </button>
-        </div>
-
-        {brokerLog && <p className="font-mono text-type-xs text-ink">{brokerLog}</p>}
-
-        {portfolio && portfolio.holdings.length > 0 && (
-          <div className="overflow-x-auto border-t border-hairline border-line pt-2">
-            <div className="mb-1 text-type-xs font-semibold text-muted">Simulated Spot Holdings</div>
+        {blotterTab === "orders" ? (
+          orders.length === 0 ? (
+            <p className="text-type-xs text-muted">No simulated spot fills yet — submit a spot order in the ticket above.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left font-mono text-type-xs tabular-nums">
+                <thead>
+                  <tr className="text-muted">
+                    <th className="py-1.5 pr-3">Order ID</th>
+                    <th className="py-1.5 pr-3">Pair</th>
+                    <th className="py-1.5 pr-3">Side</th>
+                    <th className="py-1.5 pr-3">Notional</th>
+                    <th className="py-1.5">Verification</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {orders.map((o) => (
+                    <tr key={o.order_id} className="border-t border-hairline border-line/50">
+                      <td className="py-1.5 pr-3 text-accent-champagne">{o.order_id}</td>
+                      <td className="py-1.5 pr-3">{o.symbol}</td>
+                      <td className="py-1.5 pr-3 uppercase">{o.side}</td>
+                      <td className="py-1.5 pr-3">${o.notional_usd}</td>
+                      <td className="py-1.5 text-verified">1.0x Spot · Simulated Fill</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )
+        ) : !portfolio || portfolio.holdings.length === 0 ? (
+          <p className="text-type-xs text-muted">No active spot positions held.</p>
+        ) : (
+          <div className="overflow-x-auto">
             <table className="w-full text-left font-mono text-type-xs tabular-nums">
               <thead>
                 <tr className="text-muted">
-                  <th className="py-1 pr-3">Asset</th>
-                  <th className="py-1 pr-3">Units</th>
-                  <th className="py-1 pr-3">Avg Entry</th>
-                  <th className="py-1 pr-3">Mark Price</th>
-                  <th className="py-1 pr-3">Market Value</th>
-                  <th className="py-1">Unrealized P&amp;L</th>
+                  <th className="py-1.5 pr-3">Asset</th>
+                  <th className="py-1.5 pr-3">Units</th>
+                  <th className="py-1.5 pr-3">Avg Entry</th>
+                  <th className="py-1.5 pr-3">Mark Price</th>
+                  <th className="py-1.5 pr-3">Market Value</th>
+                  <th className="py-1.5">Unrealized P&amp;L</th>
                 </tr>
               </thead>
               <tbody>
                 {portfolio.holdings.map((h) => (
                   <tr key={h.symbol} className="border-t border-hairline border-line/50">
-                    <td className="py-1 pr-3 font-semibold text-ink">{h.symbol}</td>
-                    <td className="py-1 pr-3">{h.units}</td>
-                    <td className="py-1 pr-3">${h.avg_entry_usd}</td>
-                    <td className="py-1 pr-3">${h.mark_price_usd}</td>
-                    <td className="py-1 pr-3">${h.market_value_usd}</td>
-                    <td className="py-1 text-accent-emerald">${h.unrealized_pnl_usd}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-
-        {orders.length > 0 && (
-          <div className="overflow-x-auto border-t border-hairline border-line pt-2">
-            <div className="mb-1 text-type-xs font-semibold text-muted">Simulated Order Blotter</div>
-            <table className="w-full text-left font-mono text-type-xs tabular-nums">
-              <thead>
-                <tr className="text-muted">
-                  <th className="py-1 pr-3">Order ID</th>
-                  <th className="py-1 pr-3">Symbol</th>
-                  <th className="py-1 pr-3">Side</th>
-                  <th className="py-1 pr-3">Notional (USD)</th>
-                  <th className="py-1 pr-3">Mode</th>
-                  <th className="py-1">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {orders.map((o) => (
-                  <tr key={o.order_id} className="border-t border-hairline border-line/50">
-                    <td className="py-1 pr-3 text-accent-champagne">{o.order_id}</td>
-                    <td className="py-1 pr-3">{o.symbol}</td>
-                    <td className="py-1 pr-3 uppercase">{o.side}</td>
-                    <td className="py-1 pr-3">${o.notional_usd}</td>
-                    <td className="py-1 pr-3 text-muted">{o.mode}</td>
-                    <td className="py-1 text-verified">{o.status}</td>
+                    <td className="py-1.5 pr-3 font-semibold text-ink">{h.symbol}</td>
+                    <td className="py-1.5 pr-3">{h.units}</td>
+                    <td className="py-1.5 pr-3">${h.avg_entry_usd}</td>
+                    <td className="py-1.5 pr-3">${h.mark_price_usd}</td>
+                    <td className="py-1.5 pr-3">${h.market_value_usd}</td>
+                    <td className="py-1.5 text-accent-emerald">${h.unrealized_pnl_usd}</td>
                   </tr>
                 ))}
               </tbody>
