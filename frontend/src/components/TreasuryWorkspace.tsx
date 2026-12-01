@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "../lib/api";
 import { DepegStressChart, VaultAllocationChart } from "./Charts";
-import { CopyButton, ShieldCheckIcon, VaultIcon } from "./Icons";
+import { CopyButton } from "./Icons";
 
 type TreasuryView = "Overview" | "Payments" | "Policy & Approvals" | "Exposure & Scenarios" | "Evidence";
 const VIEWS: TreasuryView[] = ["Overview", "Payments", "Policy & Approvals", "Exposure & Scenarios", "Evidence"];
@@ -222,47 +222,31 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline border-line pb-3">
-        <div>
-          <p className="inline-flex items-center gap-1.5 text-type-xs font-semibold uppercase tracking-wider text-accent-champagne">
-            <VaultIcon className="h-4 w-4" />
-            Segregated Digital Treasury · 6-Decimal USDC Sandbox
-          </p>
-          <p className="mt-1 text-type-sm text-muted">
-            Ring-fenced vaults, independent destination verification, cooling-off locks, and non-destructive reorg recovery.
-          </p>
-        </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-hairline border-acknowledged-unverified-border bg-acknowledged-unverified-surface px-3 py-1 font-mono text-type-xs text-acknowledged-unverified">
-          <ShieldCheckIcon className="h-3.5 w-3.5" />
-          {paused ? "Circuit Breaker Paused" : "Sandbox Vaults Active"}
-        </span>
-      </div>
-
       {/* Clean Corporate Segregated Vault Cards */}
-      <div className="grid gap-3 md:grid-cols-3">
-        <div className="card-specular rounded-xl border border-hairline border-line bg-raised p-4">
-          <div className="flex items-center justify-between text-type-xs text-muted">
+      <div className="grid gap-4 md:grid-cols-3">
+        <div className="card-specular rounded-2xl border border-hairline border-line bg-surface/95 p-5">
+          <div className="flex items-center justify-between text-type-xs uppercase tracking-wider text-muted">
             <span>Operating Vault</span>
-            <span className="font-mono text-[10px] text-accent-emerald">66.2%</span>
+            <span className="font-mono text-[11px] text-accent-emerald">66.2%</span>
           </div>
-          <div className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-ink">$1,000.00 USDC</div>
-          <div className="mt-0.5 font-mono text-[11px] text-muted">Simulated · 6-Dec Precision</div>
+          <div className="mt-2 font-sans text-2xl font-semibold tracking-tight tabular-nums text-ink">$1,000.00 USDC</div>
+          <div className="mt-1 font-mono text-[11px] text-muted">Simulated · 6-Dec Precision</div>
         </div>
-        <div className="card-specular rounded-xl border border-hairline border-line bg-raised p-4">
-          <div className="flex items-center justify-between text-type-xs text-muted">
+        <div className="card-specular rounded-2xl border border-hairline border-line bg-surface/95 p-5">
+          <div className="flex items-center justify-between text-type-xs uppercase tracking-wider text-muted">
             <span>Reserve Buffer</span>
-            <span className="font-mono text-[10px] text-accent-champagne">33.1%</span>
+            <span className="font-mono text-[11px] text-accent-champagne">33.1%</span>
           </div>
-          <div className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-accent-champagne">$500.00 USDC</div>
-          <div className="mt-0.5 font-mono text-[11px] text-muted">Ring-Fenced Liquidity Shield</div>
+          <div className="mt-2 font-sans text-2xl font-semibold tracking-tight tabular-nums text-accent-champagne">$500.00 USDC</div>
+          <div className="mt-1 font-mono text-[11px] text-muted">Ring-Fenced Liquidity Shield</div>
         </div>
-        <div className="card-specular rounded-xl border border-hairline border-line bg-raised p-4">
-          <div className="flex items-center justify-between text-type-xs text-muted">
-            <span>Milestone Escrow Liability</span>
-            <span className="font-mono text-[10px] text-verified">0.7%</span>
+        <div className="card-specular rounded-2xl border border-hairline border-line bg-surface/95 p-5">
+          <div className="flex items-center justify-between text-type-xs uppercase tracking-wider text-muted">
+            <span>Milestone Escrow</span>
+            <span className="font-mono text-[11px] text-verified">0.7%</span>
           </div>
-          <div className="mt-1.5 font-mono text-xl font-semibold tabular-nums text-accent-emerald">$10.00 USDC</div>
-          <div className="mt-0.5 font-mono text-[11px] text-muted">Segregated Counterparty Hold</div>
+          <div className="mt-2 font-sans text-2xl font-semibold tracking-tight tabular-nums text-accent-emerald">$10.00 USDC</div>
+          <div className="mt-1 font-mono text-[11px] text-muted">Segregated Counterparty Hold</div>
         </div>
       </div>
 

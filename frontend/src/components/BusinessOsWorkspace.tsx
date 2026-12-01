@@ -5,7 +5,7 @@ import { publicSiteCopy } from "../content/publicSiteCopy";
 import { apiFetch } from "../lib/api";
 import { AiWarRoom } from "./AiWarRoom";
 import { BreakEvenChart, ContinuityGraphSvg } from "./Charts";
-import { CheckCircleIcon, CopyButton, LayersIcon, ShieldCheckIcon } from "./Icons";
+import { CheckCircleIcon, CopyButton } from "./Icons";
 
 type OsModuleKey = "OS1" | "OS2" | "OS3" | "OS4" | "OS5" | "OS6" | "OS7";
 
@@ -288,22 +288,8 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline border-line pb-3">
-        <div>
-          <p className="inline-flex items-center gap-1.5 text-type-xs font-semibold uppercase tracking-wider text-accent-champagne">
-            <LayersIcon className="h-4 w-4" />
-            {publicSiteCopy.businessOs.tagline}
-          </p>
-          <p className="mt-1 text-type-sm text-muted">{publicSiteCopy.businessOs.onboarding.description}</p>
-        </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-hairline border-verified-border bg-verified-surface px-3 py-1 font-mono text-type-xs text-verified">
-          <ShieldCheckIcon className="h-3.5 w-3.5" />
-          No Wallet Required
-        </span>
-      </div>
-
       {/* Unified Signature 7-Stage Connected Stepper */}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7" role="tablist" aria-label="Business OS 7-Stage Stepper">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7" role="tablist" aria-label="Business OS 7-Stage Stepper">
         {stageMeta.map(([key, subtitle, done]) => {
           const selected = activeModule === key;
           return (
@@ -313,12 +299,12 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
               role="tab"
               aria-selected={selected}
               onClick={() => setActiveModule(key)}
-              className={`rounded-xl border border-hairline p-3 text-left transition-all duration-200 ${
+              className={`card-specular rounded-2xl border border-hairline p-3.5 text-left transition-all duration-200 ${
                 selected
-                  ? "border-accent-emerald bg-raised text-ink shadow-md"
+                  ? "border-accent-emerald bg-surface/95 text-ink shadow-lg"
                   : done
-                    ? "border-verified-border/60 bg-verified-surface/40 text-verified"
-                    : "border-line bg-surface text-muted hover:text-ink"
+                    ? "border-verified-border/60 bg-verified-surface/50 text-verified"
+                    : "border-line bg-surface/85 text-muted hover:text-ink"
               }`}
             >
               <div className="flex items-center justify-between font-mono text-type-xs font-bold">

@@ -297,49 +297,56 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
     <div className="space-y-5">
       {/* Portfolio Overview Strip */}
       {portfolio && (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="card-specular rounded-xl border border-hairline border-line bg-raised p-4">
-            <div className="text-type-xs text-muted">Simulated Account Equity</div>
-            <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-ink">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="card-specular rounded-2xl border border-hairline border-line bg-surface/95 p-5">
+            <div className="text-type-xs uppercase tracking-wider text-muted">Simulated Account Equity</div>
+            <div className="mt-2 font-sans text-2xl font-semibold tracking-tight tabular-nums text-ink">
               ${Number(portfolio.total_equity_usd).toLocaleString(undefined, { minimumFractionDigits: 2 })}
             </div>
           </div>
-          <div className="card-specular rounded-xl border border-hairline border-line bg-raised p-4">
-            <div className="text-type-xs text-muted">USD Cash Reserve</div>
-            <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-accent-emerald">
+          <div className="card-specular rounded-2xl border border-hairline border-line bg-surface/95 p-5">
+            <div className="text-type-xs uppercase tracking-wider text-muted">USD Cash Reserve</div>
+            <div className="mt-2 font-sans text-2xl font-semibold tracking-tight tabular-nums text-accent-emerald">
               ${Number(portfolio.cash_usd).toLocaleString(undefined, { minimumFractionDigits: 2 })}
             </div>
           </div>
-          <div className="card-specular rounded-xl border border-hairline border-line bg-raised p-4">
-            <div className="text-type-xs text-muted">Crypto Spot Exposure</div>
-            <div className="mt-1 font-mono text-lg font-semibold tabular-nums text-accent-champagne">
-              ${Number(portfolio.spot_market_value_usd).toLocaleString(undefined, { minimumFractionDigits: 2 })} ({portfolio.spot_weight_pct}%)
+          <div className="card-specular rounded-2xl border border-hairline border-line bg-surface/95 p-5">
+            <div className="text-type-xs uppercase tracking-wider text-muted">Crypto Spot Exposure</div>
+            <div className="mt-2 flex items-baseline gap-2 tabular-nums">
+              <span className="font-sans text-2xl font-semibold tracking-tight text-accent-champagne">
+                ${Number(portfolio.spot_market_value_usd).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+              </span>
+              <span className="font-mono text-type-xs text-muted">({portfolio.spot_weight_pct}%)</span>
             </div>
           </div>
-          <div className="card-specular rounded-xl border border-hairline border-line bg-raised p-4">
-            <div className="text-type-xs text-muted">Leverage &amp; Custody Policy</div>
-            <div className="mt-1 inline-flex items-center gap-1.5 font-mono text-type-sm font-semibold text-verified">
-              <ShieldCheckIcon className="h-4 w-4" />
-              {portfolio.holdings.length} Held · 1.0x Spot Lock
+          <div className="card-specular rounded-2xl border border-hairline border-line bg-surface/95 p-5">
+            <div className="text-type-xs uppercase tracking-wider text-muted">Leverage &amp; Custody Policy</div>
+            <div className="mt-2 flex items-center gap-2 font-sans text-lg font-semibold text-verified">
+              <ShieldCheckIcon className="h-5 w-5 shrink-0" />
+              <span>{portfolio.holdings.length} Held · 1.0x Lock</span>
             </div>
           </div>
         </div>
       )}
 
       {/* Institutional Split Terminal: Left 8-Col Chart/Analytics + Right 4-Col Progressive Order Ticket */}
-      <div className="grid items-start gap-5 xl:grid-cols-12">
-        <div className="space-y-5 xl:col-span-8">
+      <div className="grid items-start gap-5 lg:grid-cols-12">
+        <div className="space-y-5 lg:col-span-8">
           {/* Active Pair Telemetry Header */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-hairline border-line bg-raised p-4">
-            <div className="flex items-center gap-3">
-              <CryptoTokenIcon symbol={activeAsset.symbol} className="h-9 w-9" />
+          <div className="card-specular flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-hairline border-line bg-surface/95 p-5">
+            <div className="flex items-center gap-3.5">
+              <CryptoTokenIcon symbol={activeAsset.symbol} className="h-10 w-10" />
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-lg font-bold text-ink">{activeAsset.symbol}</span>
-                  <span className="text-type-xs text-muted">{activeAsset.name} Spot</span>
+                  <span className="font-sans text-xl font-bold tracking-tight text-ink">{activeAsset.symbol}</span>
+                  <span className="rounded-full border border-hairline border-line bg-raised px-2.5 py-0.5 text-[11px] text-muted">
+                    {activeAsset.name} Spot
+                  </span>
                 </div>
-                <div className="flex flex-wrap gap-3 font-mono text-type-xs tabular-nums text-muted">
-                  <span className="font-semibold text-ink">${activeAsset.spot_price.toLocaleString(undefined, { maximumFractionDigits: 2 })}</span>
+                <div className="mt-0.5 flex flex-wrap gap-3 font-mono text-type-xs tabular-nums text-muted">
+                  <span className="font-semibold text-ink">
+                    ${activeAsset.spot_price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </span>
                   <span className={activeAsset.change_24h_pct >= 0 ? "text-accent-emerald" : "text-failed"}>
                     {activeAsset.change_24h_pct >= 0 ? "+" : ""}
                     {activeAsset.change_24h_pct.toFixed(2)}% (24h)
@@ -357,8 +364,8 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
                   onClick={() => setTimeframe(tf)}
                   className={`rounded-full border border-hairline px-3 py-1 font-mono text-type-xs transition ${
                     timeframe === tf
-                      ? "border-accent-champagne bg-surface text-accent-champagne"
-                      : "border-line bg-surface/50 text-muted hover:text-ink"
+                      ? "border-accent-champagne bg-raised text-accent-champagne"
+                      : "border-line bg-raised/40 text-muted hover:text-ink"
                   }`}
                 >
                   {tf}
@@ -376,22 +383,22 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
         </div>
 
         {/* Dedicated Right-Hand Progressive Spot Order Ticket */}
-        <div className="card-specular rounded-2xl border border-hairline border-line bg-raised p-5 space-y-4 xl:col-span-4">
-          <div className="flex items-center justify-between">
+        <div className="card-specular rounded-2xl border border-hairline border-line bg-surface/95 p-5 space-y-4 lg:col-span-4">
+          <div className="flex items-start justify-between gap-2">
             <div>
               <h2 className="font-semibold text-ink">Spot Paper Ticket</h2>
-              <p className="text-[11px] text-muted">{publicSiteCopy.products.marketIntelligence.scope}</p>
+              <p className="text-[11px] text-muted">Unlevered 1.0x execution only</p>
             </div>
             <button
               type="button"
               onClick={toggleKillSwitch}
-              className={`rounded-full border border-hairline px-3 py-1 font-mono text-[11px] transition ${
+              className={`shrink-0 whitespace-nowrap rounded-full border border-hairline px-3 py-1 font-mono text-[11px] transition ${
                 killSwitch
                   ? "border-denied-border bg-denied-surface text-denied"
                   : "border-verified-border bg-verified-surface text-verified"
               }`}
             >
-              {killSwitch ? "Kill Switch: ARMED" : "Broker: Armed"}
+              {killSwitch ? "Kill Switch: ON" : "● Armed"}
             </button>
           </div>
 
