@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { buildMockWarRoomTurns, IS_DEMO_STATIC } from "../demo/mockApi";
 import { API_BASE } from "../lib/api";
 
 interface WarRoomTurn {
@@ -50,6 +51,16 @@ export function AiWarRoom({
     onStart?.();
     setTurns([]);
     setStreaming(true);
+
+    if (IS_DEMO_STATIC) {
+      const mockTurns = buildMockWarRoomTurns(endpointPath, q);
+      for (const t of mockTurns) {
+        await new Promise((r) => setTimeout(r, 220));
+        setTurns((prev) => [...prev, t]);
+      }
+      setStreaming(false);
+      return;
+    }
 
     const sep = endpointPath.includes("?") ? "&" : "?";
     const url = `${API_BASE}${endpointPath}${sep}question=${encodeURIComponent(q)}`;

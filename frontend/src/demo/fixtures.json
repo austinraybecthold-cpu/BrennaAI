@@ -1,0 +1,983 @@
+{
+  "immune_sample": {
+    "issues": [
+      {
+        "tenant_id": "TENANT-TEST-01",
+        "record_id": "LEAD-001",
+        "rule": "stale_lead",
+        "outcome": "alert"
+      },
+      {
+        "tenant_id": "TENANT-TEST-01",
+        "record_id": "TASK-001",
+        "rule": "overdue_task",
+        "outcome": "alert"
+      },
+      {
+        "tenant_id": "TENANT-TEST-01",
+        "record_id": "WO-001",
+        "rule": "unassigned_work_order",
+        "outcome": "alert"
+      },
+      {
+        "tenant_id": "TENANT-TEST-01",
+        "record_id": "INV-001",
+        "rule": "unpaid_invoice_exception",
+        "outcome": "alert"
+      },
+      {
+        "tenant_id": "TENANT-TEST-01",
+        "record_id": "LEAD-002",
+        "rule": "stale_lead",
+        "outcome": "suppressed"
+      }
+    ],
+    "source_health": [
+      {
+        "tenant_id": "TENANT-TEST-01",
+        "record_id": "CRM-STALE-TEST",
+        "rule": "stale_source",
+        "outcome": "source_health_only"
+      }
+    ]
+  },
+  "decision_lab_sample": {
+    "hire_total": "37000.00",
+    "automation_total": "11000.00",
+    "automation_savings": "26000.00",
+    "lower_cost_option": "automate"
+  },
+  "appspec_publish_v1": {
+    "app_id": "estimate_tracker",
+    "version": 1,
+    "appspec": {
+      "app_id": "estimate_tracker",
+      "pages": [
+        {
+          "id": "estimates",
+          "components": [
+            {
+              "type": "Table"
+            },
+            {
+              "type": "Form"
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "id": "publish",
+          "type": "publish_estimate",
+          "approval_required": true
+        }
+      ]
+    },
+    "status": "published"
+  },
+  "appspec_malicious": {
+    "status": 422,
+    "detail": "EXECUTABLE_ACTION_FORBIDDEN"
+  },
+  "continuity": {
+    "graph": {
+      "process_id": "RESTORATION_DISPATCH",
+      "nodes": [
+        {
+          "id": "intake",
+          "owner_role": "intake_coordinator",
+          "backup_owner_roles": [
+            "intake_backup"
+          ],
+          "runbook_ref": "RB-TEST-01"
+        },
+        {
+          "id": "authorize",
+          "owner_role": "operations_approver",
+          "backup_owner_roles": [],
+          "runbook_ref": "RB-TEST-02"
+        },
+        {
+          "id": "dispatch",
+          "owner_role": "dispatcher",
+          "backup_owner_roles": [
+            "dispatch_backup"
+          ],
+          "runbook_ref": "RB-TEST-03"
+        },
+        {
+          "id": "verify",
+          "owner_role": "quality_reviewer",
+          "backup_owner_roles": [
+            "quality_backup"
+          ],
+          "runbook_ref": "RB-TEST-04"
+        }
+      ],
+      "edges": [
+        {
+          "from_node": "intake",
+          "to_node": "authorize"
+        },
+        {
+          "from_node": "authorize",
+          "to_node": "dispatch"
+        },
+        {
+          "from_node": "dispatch",
+          "to_node": "verify"
+        }
+      ]
+    },
+    "single_points_of_failure": [
+      {
+        "node_id": "authorize",
+        "blocked_nodes": [
+          "authorize",
+          "dispatch",
+          "verify"
+        ],
+        "suggested_backup_roles": [
+          "dispatch_backup",
+          "intake_backup",
+          "intake_coordinator",
+          "quality_backup"
+        ]
+      }
+    ]
+  },
+  "replay": {
+    "net_return": "0.018461",
+    "baseline_return": "0.010000",
+    "max_drawdown": "0.005700",
+    "annualized_sharpe": "6.959483",
+    "annualized_sortino": "36.628857",
+    "win_rate": "0.000000",
+    "turnover": "2.000000",
+    "closed_trade_count": 0,
+    "beats_baseline": true
+  },
+  "walk_forward": {
+    "leakage_check": "passed",
+    "selected_model": "ml_candidate",
+    "metrics": {
+      "net_return": "0.031962",
+      "baseline_return": "0.014045",
+      "max_drawdown": "0.000000",
+      "annualized_sharpe": "32.806687",
+      "annualized_sortino": null,
+      "win_rate": "0.000000",
+      "turnover": "1.800000",
+      "closed_trade_count": 0,
+      "beats_baseline": true
+    }
+  },
+  "assets": {
+    "assets": [
+      {
+        "symbol": "BTC-USD",
+        "name": "Bitcoin",
+        "spot_price": 96420.5,
+        "change_24h_pct": 2.84,
+        "change_7d_pct": 6.42,
+        "change_30d_pct": 14.9,
+        "volume_24h_usd": 38400000000,
+        "spread_bps": 1.2,
+        "realized_vol_pct": 42.5,
+        "trend": "bullish",
+        "vpin": 0.25,
+        "ofi": [
+          0.3,
+          0.9,
+          0.45,
+          1.1
+        ],
+        "equity": [
+          1.0,
+          1.008,
+          1.014,
+          1.021,
+          1.0185
+        ],
+        "bench": [
+          1.0,
+          1.004,
+          1.007,
+          1.009,
+          1.01
+        ],
+        "series": {
+          "24H": [
+            93750,
+            94210,
+            94890,
+            94520,
+            95380,
+            95910,
+            96420.5
+          ],
+          "7D": [
+            90600,
+            91450,
+            92300,
+            91800,
+            93600,
+            95120,
+            96420.5
+          ],
+          "30D": [
+            83900,
+            85800,
+            88100,
+            87400,
+            90800,
+            93900,
+            96420.5
+          ],
+          "90D": [
+            68500,
+            73200,
+            78900,
+            82400,
+            87600,
+            92100,
+            96420.5
+          ]
+        }
+      },
+      {
+        "symbol": "ETH-USD",
+        "name": "Ethereum",
+        "spot_price": 3485.2,
+        "change_24h_pct": 1.62,
+        "change_7d_pct": 4.18,
+        "change_30d_pct": 11.4,
+        "volume_24h_usd": 19200000000,
+        "spread_bps": 1.8,
+        "realized_vol_pct": 51.2,
+        "trend": "bullish",
+        "vpin": 0.34,
+        "ofi": [
+          0.15,
+          0.55,
+          -0.2,
+          0.65
+        ],
+        "equity": [
+          1.0,
+          0.996,
+          1.004,
+          1.011,
+          1.015
+        ],
+        "bench": [
+          1.0,
+          0.995,
+          0.999,
+          1.003,
+          1.004
+        ],
+        "series": {
+          "24H": [
+            3428,
+            3440,
+            3415,
+            3452,
+            3468,
+            3474,
+            3485.2
+          ],
+          "7D": [
+            3345,
+            3360,
+            3392,
+            3375,
+            3418,
+            3460,
+            3485.2
+          ],
+          "30D": [
+            3128,
+            3190,
+            3260,
+            3225,
+            3340,
+            3410,
+            3485.2
+          ],
+          "90D": [
+            2540,
+            2710,
+            2890,
+            3040,
+            3180,
+            3350,
+            3485.2
+          ]
+        }
+      },
+      {
+        "symbol": "SOL-USD",
+        "name": "Solana",
+        "spot_price": 218.4,
+        "change_24h_pct": 4.15,
+        "change_7d_pct": 9.75,
+        "change_30d_pct": 22.8,
+        "volume_24h_usd": 6850000000,
+        "spread_bps": 2.9,
+        "realized_vol_pct": 68.4,
+        "trend": "bullish",
+        "vpin": 0.31,
+        "ofi": [
+          0.65,
+          1.25,
+          0.8,
+          1.4
+        ],
+        "equity": [
+          1.0,
+          1.012,
+          1.019,
+          1.028,
+          1.034
+        ],
+        "bench": [
+          1.0,
+          1.006,
+          1.011,
+          1.015,
+          1.02
+        ],
+        "series": {
+          "24H": [
+            209.7,
+            211.2,
+            213.4,
+            212.8,
+            215.1,
+            216.9,
+            218.4
+          ],
+          "7D": [
+            199.0,
+            202.5,
+            206.1,
+            204.3,
+            210.4,
+            214.8,
+            218.4
+          ],
+          "30D": [
+            177.8,
+            184.0,
+            191.5,
+            189.2,
+            201.0,
+            211.2,
+            218.4
+          ],
+          "90D": [
+            138.0,
+            152.0,
+            166.5,
+            179.0,
+            193.0,
+            206.0,
+            218.4
+          ]
+        }
+      },
+      {
+        "symbol": "AVAX-USD",
+        "name": "Avalanche",
+        "spot_price": 42.15,
+        "change_24h_pct": -0.85,
+        "change_7d_pct": 1.12,
+        "change_30d_pct": 5.4,
+        "volume_24h_usd": 790000000,
+        "spread_bps": 4.5,
+        "realized_vol_pct": 64.0,
+        "trend": "consolidating",
+        "vpin": 0.42,
+        "ofi": [
+          -0.35,
+          0.25,
+          -0.15,
+          0.1
+        ],
+        "equity": [
+          1.0,
+          0.998,
+          1.001,
+          1.004,
+          1.006
+        ],
+        "bench": [
+          1.0,
+          0.997,
+          0.996,
+          0.999,
+          1.0
+        ],
+        "series": {
+          "24H": [
+            42.51,
+            42.65,
+            42.3,
+            42.4,
+            42.05,
+            42.22,
+            42.15
+          ],
+          "7D": [
+            41.68,
+            41.9,
+            42.4,
+            42.1,
+            42.55,
+            42.3,
+            42.15
+          ],
+          "30D": [
+            39.99,
+            40.5,
+            41.1,
+            40.8,
+            41.6,
+            42.4,
+            42.15
+          ],
+          "90D": [
+            29.4,
+            32.1,
+            35.8,
+            37.9,
+            39.6,
+            41.2,
+            42.15
+          ]
+        }
+      },
+      {
+        "symbol": "LINK-USD",
+        "name": "Chainlink",
+        "spot_price": 24.6,
+        "change_24h_pct": 3.1,
+        "change_7d_pct": 7.85,
+        "change_30d_pct": 16.2,
+        "volume_24h_usd": 1180000000,
+        "spread_bps": 3.4,
+        "realized_vol_pct": 58.7,
+        "trend": "bullish",
+        "vpin": 0.28,
+        "ofi": [
+          0.4,
+          0.75,
+          0.5,
+          0.95
+        ],
+        "equity": [
+          1.0,
+          1.006,
+          1.013,
+          1.018,
+          1.024
+        ],
+        "bench": [
+          1.0,
+          1.003,
+          1.006,
+          1.01,
+          1.012
+        ],
+        "series": {
+          "24H": [
+            23.86,
+            23.95,
+            24.1,
+            24.02,
+            24.28,
+            24.44,
+            24.6
+          ],
+          "7D": [
+            22.81,
+            23.1,
+            23.45,
+            23.3,
+            23.85,
+            24.22,
+            24.6
+          ],
+          "30D": [
+            21.17,
+            21.6,
+            22.15,
+            22.0,
+            23.05,
+            23.9,
+            24.6
+          ],
+          "90D": [
+            14.2,
+            16.4,
+            18.1,
+            19.8,
+            21.4,
+            23.1,
+            24.6
+          ]
+        }
+      },
+      {
+        "symbol": "SUI-USD",
+        "name": "Sui",
+        "spot_price": 3.84,
+        "change_24h_pct": -2.45,
+        "change_7d_pct": -1.8,
+        "change_30d_pct": 8.9,
+        "volume_24h_usd": 1420000000,
+        "spread_bps": 5.8,
+        "realized_vol_pct": 79.5,
+        "trend": "elevated_risk",
+        "vpin": 0.64,
+        "ofi": [
+          -1.4,
+          -2.1,
+          0.55,
+          -0.95
+        ],
+        "equity": [
+          1.0,
+          0.994,
+          0.999,
+          1.003,
+          1.007
+        ],
+        "bench": [
+          1.0,
+          0.991,
+          0.988,
+          0.992,
+          0.99
+        ],
+        "series": {
+          "24H": [
+            3.94,
+            3.91,
+            3.88,
+            3.92,
+            3.87,
+            3.85,
+            3.84
+          ],
+          "7D": [
+            3.91,
+            3.95,
+            3.89,
+            3.86,
+            3.9,
+            3.86,
+            3.84
+          ],
+          "30D": [
+            3.53,
+            3.62,
+            3.74,
+            3.81,
+            3.88,
+            3.89,
+            3.84
+          ],
+          "90D": [
+            1.95,
+            2.35,
+            2.8,
+            3.15,
+            3.48,
+            3.72,
+            3.84
+          ]
+        }
+      }
+    ],
+    "count": 6,
+    "mode": "spot_simulation"
+  },
+  "pit_events": {
+    "2026-11-30T00:00:00Z": {
+      "as_of": "2026-11-30T00:00:00Z",
+      "events": [
+        {
+          "event_id": "PIT-BTC-001",
+          "symbol": "BTC-USD",
+          "source": "Institutional Custody Flow",
+          "headline": "Spot ETF net inflows +$412M across regulated custodians",
+          "available_at": "2026-11-28T14:00:00Z",
+          "bias": "constructive"
+        },
+        {
+          "event_id": "PIT-ETH-002",
+          "symbol": "ETH-USD",
+          "source": "Validator Queue Telemetry",
+          "headline": "Staked ETH exit queue drops below 4 hours; L2 settlement fees steady",
+          "available_at": "2026-11-29T18:30:00Z",
+          "bias": "constructive"
+        }
+      ],
+      "count": 2
+    },
+    "2026-12-01T12:00:00Z": {
+      "as_of": "2026-12-01T12:00:00Z",
+      "events": [
+        {
+          "event_id": "PIT-BTC-001",
+          "symbol": "BTC-USD",
+          "source": "Institutional Custody Flow",
+          "headline": "Spot ETF net inflows +$412M across regulated custodians",
+          "available_at": "2026-11-28T14:00:00Z",
+          "bias": "constructive"
+        },
+        {
+          "event_id": "PIT-ETH-002",
+          "symbol": "ETH-USD",
+          "source": "Validator Queue Telemetry",
+          "headline": "Staked ETH exit queue drops below 4 hours; L2 settlement fees steady",
+          "available_at": "2026-11-29T18:30:00Z",
+          "bias": "constructive"
+        },
+        {
+          "event_id": "PIT-SOL-003",
+          "symbol": "SOL-USD",
+          "source": "DEX Spot Microstructure",
+          "headline": "Spot-to-perp volume ratio rises to 1.42x on major spot venues",
+          "available_at": "2026-12-01T09:15:00Z",
+          "bias": "constructive"
+        }
+      ],
+      "count": 3
+    },
+    "2026-12-04T00:00:00Z": {
+      "as_of": "2026-12-04T00:00:00Z",
+      "events": [
+        {
+          "event_id": "PIT-BTC-001",
+          "symbol": "BTC-USD",
+          "source": "Institutional Custody Flow",
+          "headline": "Spot ETF net inflows +$412M across regulated custodians",
+          "available_at": "2026-11-28T14:00:00Z",
+          "bias": "constructive"
+        },
+        {
+          "event_id": "PIT-ETH-002",
+          "symbol": "ETH-USD",
+          "source": "Validator Queue Telemetry",
+          "headline": "Staked ETH exit queue drops below 4 hours; L2 settlement fees steady",
+          "available_at": "2026-11-29T18:30:00Z",
+          "bias": "constructive"
+        },
+        {
+          "event_id": "PIT-SOL-003",
+          "symbol": "SOL-USD",
+          "source": "DEX Spot Microstructure",
+          "headline": "Spot-to-perp volume ratio rises to 1.42x on major spot venues",
+          "available_at": "2026-12-01T09:15:00Z",
+          "bias": "constructive"
+        },
+        {
+          "event_id": "PIT-SUI-004",
+          "symbol": "SUI-USD",
+          "source": "Token Unlock Schedule",
+          "headline": "Scheduled foundation unlock watch; elevated VPIN toxicity alert",
+          "available_at": "2026-12-03T00:00:00Z",
+          "bias": "caution"
+        }
+      ],
+      "count": 4
+    }
+  },
+  "billing_quotes": {
+    "market": {
+      "invoices": [
+        {
+          "product": "market",
+          "base_usd": "149.00",
+          "discount_usd": "0.00",
+          "net_usd": "149.00",
+          "separate_invoice": true
+        }
+      ],
+      "total_usd": "149.00",
+      "all_three_discount_applied": false
+    },
+    "treasury": {
+      "invoices": [
+        {
+          "product": "treasury",
+          "base_usd": "299.00",
+          "discount_usd": "0.00",
+          "net_usd": "299.00",
+          "separate_invoice": true
+        }
+      ],
+      "total_usd": "299.00",
+      "all_three_discount_applied": false
+    },
+    "business_os": {
+      "invoices": [
+        {
+          "product": "business_os",
+          "base_usd": "349.00",
+          "discount_usd": "0.00",
+          "net_usd": "349.00",
+          "separate_invoice": true
+        }
+      ],
+      "total_usd": "349.00",
+      "all_three_discount_applied": false
+    },
+    "market,treasury": {
+      "invoices": [
+        {
+          "product": "market",
+          "base_usd": "149.00",
+          "discount_usd": "0.00",
+          "net_usd": "149.00",
+          "separate_invoice": true
+        },
+        {
+          "product": "treasury",
+          "base_usd": "299.00",
+          "discount_usd": "0.00",
+          "net_usd": "299.00",
+          "separate_invoice": true
+        }
+      ],
+      "total_usd": "448.00",
+      "all_three_discount_applied": false
+    },
+    "business_os,market": {
+      "invoices": [
+        {
+          "product": "business_os",
+          "base_usd": "349.00",
+          "discount_usd": "0.00",
+          "net_usd": "349.00",
+          "separate_invoice": true
+        },
+        {
+          "product": "market",
+          "base_usd": "149.00",
+          "discount_usd": "0.00",
+          "net_usd": "149.00",
+          "separate_invoice": true
+        }
+      ],
+      "total_usd": "498.00",
+      "all_three_discount_applied": false
+    },
+    "business_os,treasury": {
+      "invoices": [
+        {
+          "product": "business_os",
+          "base_usd": "349.00",
+          "discount_usd": "0.00",
+          "net_usd": "349.00",
+          "separate_invoice": true
+        },
+        {
+          "product": "treasury",
+          "base_usd": "299.00",
+          "discount_usd": "0.00",
+          "net_usd": "299.00",
+          "separate_invoice": true
+        }
+      ],
+      "total_usd": "648.00",
+      "all_three_discount_applied": false
+    },
+    "business_os,market,treasury": {
+      "invoices": [
+        {
+          "product": "business_os",
+          "base_usd": "349.00",
+          "discount_usd": "34.90",
+          "net_usd": "314.10",
+          "separate_invoice": true
+        },
+        {
+          "product": "market",
+          "base_usd": "149.00",
+          "discount_usd": "14.90",
+          "net_usd": "134.10",
+          "separate_invoice": true
+        },
+        {
+          "product": "treasury",
+          "base_usd": "299.00",
+          "discount_usd": "29.90",
+          "net_usd": "269.10",
+          "separate_invoice": true
+        }
+      ],
+      "total_usd": "717.30",
+      "all_three_discount_applied": true
+    }
+  },
+  "twin": {
+    "depeg": {
+      "total_obligations": 3,
+      "total_liability": "82.500222",
+      "metrics": {
+        "price_drawdown_bps": 1300,
+        "settlement_policy_during_shock": "hold",
+        "settlement_policy_after_recovery": "resume"
+      }
+    },
+    "settlement_delay": {
+      "total_obligations": 3,
+      "total_liability": "82.500222",
+      "metrics": {
+        "state_at_observation_deadline": "pending_confirmation",
+        "state_at_stressed_confirmation": "settled",
+        "duplicate_settlements": 0
+      }
+    },
+    "rpc_outage": {
+      "total_obligations": 3,
+      "total_liability": "82.500222",
+      "metrics": {
+        "primary_failures_before_fallback": 2,
+        "fallback_start_offset_seconds": 12,
+        "settled_at_offset_seconds": 42,
+        "duplicate_settlements": 0
+      }
+    }
+  },
+  "rehearsal_report": {
+    "network": "local_anvil",
+    "asset": "TEST_USDC_6DEC",
+    "intent_count": 0,
+    "paused": false,
+    "bundle_sha256": "dc49e99098eb60b30987fb9ae4ebcd34749d1d407c82597da819a04298e51463"
+  },
+  "ledger_entries": {
+    "paused": false,
+    "allowlisted_destinations": [
+      "0x1002000000000000000000000000000000001002"
+    ],
+    "blocklisted_destinations": [
+      "0xdead00000000000000000000000000000000dead"
+    ],
+    "vaults": {
+      "operating_usdc": "1000.000000",
+      "milestone_escrow_usdc": "10.000000",
+      "reserve_usdc": "500.000000"
+    },
+    "intents": []
+  },
+  "os5_views": {
+    "case_id": "RESTORE-TEST-01",
+    "observer_active": true,
+    "views": {
+      "customer": {
+        "allowed": true,
+        "fields": {
+          "property_address": "742 Evergreen Terrace, Des Moines IA",
+          "scope_summary": "HVAC compressor & roof flashing mitigation",
+          "estimate_total_usd": "4,850.00",
+          "customer_phone": "515-555-0194"
+        }
+      },
+      "contractor": {
+        "allowed": true,
+        "fields": {
+          "property_address": "742 Evergreen Terrace, Des Moines IA",
+          "scope_summary": "HVAC compressor & roof flashing mitigation",
+          "estimate_total_usd": "4,850.00"
+        }
+      },
+      "observer": {
+        "allowed": true,
+        "fields": {
+          "scope_summary": "HVAC compressor & roof flashing mitigation",
+          "estimate_total_usd": "4,850.00"
+        }
+      }
+    }
+  },
+  "os5_views_revoked": {
+    "case_id": "RESTORE-TEST-01",
+    "observer_active": false,
+    "views": {
+      "customer": {
+        "allowed": true,
+        "fields": {
+          "property_address": "742 Evergreen Terrace, Des Moines IA",
+          "scope_summary": "HVAC compressor & roof flashing mitigation",
+          "estimate_total_usd": "4,850.00",
+          "customer_phone": "515-555-0194"
+        }
+      },
+      "contractor": {
+        "allowed": true,
+        "fields": {
+          "property_address": "742 Evergreen Terrace, Des Moines IA",
+          "scope_summary": "HVAC compressor & roof flashing mitigation",
+          "estimate_total_usd": "4,850.00"
+        }
+      },
+      "observer": {
+        "allowed": false,
+        "status_code": 403,
+        "detail": "Role consent missing or revoked",
+        "fields": {}
+      }
+    }
+  },
+  "action_sample": {
+    "propose": {
+      "id": "ba2dee03-0ddb-4372-9e22-6d564ba1beb3",
+      "state": "awaiting_approval",
+      "payload_hash": "a603b9944740fb8429a2bc4cbb5bf532cd4b184cf3ba1f2454d2331ec34ef1c8"
+    },
+    "approve": {
+      "action_id": "ba2dee03-0ddb-4372-9e22-6d564ba1beb3",
+      "state": "queued",
+      "approval_id": "33214710-7dfa-4cc9-8f33-ec3580be47a1",
+      "outbox_id": "9a51dbb3-0b21-4255-8251-1208635a1bd8"
+    }
+  },
+  "os7_receipts_sample": {
+    "items": [
+      {
+        "action_id": "8a266f67-8bd0-42b0-9aa1-930b9f79831f",
+        "target": "issue:LEAD-001",
+        "state": "queued",
+        "receipt_id": null,
+        "bundle_hash": null,
+        "evidence_result": null,
+        "recovery_suggestion": "No recovery needed."
+      },
+      {
+        "action_id": "1ec13e20-9a73-4103-bffc-e0f4eea265cc",
+        "target": "issue:WAR-ROOM-OS6",
+        "state": "queued",
+        "receipt_id": null,
+        "bundle_hash": null,
+        "evidence_result": null,
+        "recovery_suggestion": "No recovery needed."
+      },
+      {
+        "action_id": "ba2dee03-0ddb-4372-9e22-6d564ba1beb3",
+        "target": "issue:LEAD-001",
+        "state": "queued",
+        "receipt_id": null,
+        "bundle_hash": null,
+        "evidence_result": null,
+        "recovery_suggestion": "No recovery needed."
+      }
+    ],
+    "recovery_queue": []
+  }
+}

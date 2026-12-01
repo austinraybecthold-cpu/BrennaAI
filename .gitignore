@@ -16,11 +16,12 @@ __pycache__/
 .venv/
 .pytest_cache/
 
-# Node / Next.js
+# Node / Next.js / Firebase
 node_modules/
 .next/
 out/
 dist/
+.firebase/
 
 # Solidity / Foundry
 contracts/out/

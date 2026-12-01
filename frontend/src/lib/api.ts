@@ -1,3 +1,5 @@
+import { IS_DEMO_STATIC, mockApiFetch } from "../demo/mockApi";
+
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 
 export async function apiFetch<T>(
@@ -5,6 +7,9 @@ export async function apiFetch<T>(
   options: RequestInit = {},
   token?: string | null,
 ): Promise<{ ok: boolean; status: number; data: T | null; error: string | null }> {
+  if (IS_DEMO_STATIC) {
+    return mockApiFetch<T>(path, options);
+  }
   const headers = new Headers(options.headers);
   if (!headers.has("Content-Type") && options.body) {
     headers.set("Content-Type", "application/json");
