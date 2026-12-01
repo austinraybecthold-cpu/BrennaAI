@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -79,6 +80,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     engine = make_engine(cfg.database_url)
     session_factory = make_session_factory(engine)
     app = FastAPI(title="BrennaAI Platform", version="0.1.0")
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["http://127.0.0.1:3000", "http://localhost:3000"],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
     app.state.settings = cfg
     app.state.engine = engine
     app.state.session_factory = session_factory

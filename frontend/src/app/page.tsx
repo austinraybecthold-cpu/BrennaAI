@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { BusinessOsWorkspace } from "../components/BusinessOsWorkspace";
+import { MarketWorkspace } from "../components/MarketWorkspace";
+import { TreasuryWorkspace } from "../components/TreasuryWorkspace";
 import { publicSiteCopy } from "../content/publicSiteCopy";
 
 type ActiveProduct = "market" | "treasury" | "business_os";
@@ -39,7 +42,7 @@ export default function HomePage() {
     <div className="min-h-screen bg-canvas text-ink">
       <header className="border-b border-hairline border-line bg-surface px-4 py-3">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
             <span className="font-mono text-type-sm font-semibold tracking-wider text-accent-champagne">
               BRENNAAI
             </span>
@@ -81,13 +84,15 @@ export default function HomePage() {
 
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-8">
         <section className="rounded border border-hairline border-line bg-surface p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h1 className="text-title font-semibold">{current.label}</h1>
             <span className="rounded border border-hairline border-pending-border bg-pending-surface px-2 py-0.5 text-type-xs text-pending">
               {publicSiteCopy.statusLabels.pending} · Local Sandbox
             </span>
           </div>
-          <p className="mt-2 text-type-sm text-muted">{current.scope}</p>
+          {product === "business_os" && <BusinessOsWorkspace />}
+          {product === "market" && <MarketWorkspace />}
+          {product === "treasury" && <TreasuryWorkspace />}
         </section>
 
         <section className="grid gap-4 md:grid-cols-3">
