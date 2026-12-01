@@ -395,7 +395,7 @@ export async function mockApiFetch<T>(
   }
   if (p.startsWith("/api/v1/treasury/payments/intents/") && p.endsWith("/execute") && method === "POST") {
     if (state.treasuryPaused) return fail(409, "Treasury payments paused");
-    const id = p.split("/")[5];
+    const id = p.split("/")[6];
     const rec = state.intents.get(id);
     if (!rec) return fail(404, "Payment intent not found");
     rec.state = "settled_local";
@@ -403,7 +403,7 @@ export async function mockApiFetch<T>(
     return ok(rec as unknown as T);
   }
   if (p.startsWith("/api/v1/treasury/ledger/reorg/") && method === "POST") {
-    const txHash = p.split("/")[5];
+    const txHash = p.split("/")[6];
     return ok({ tx_hash: txHash, status: "compensated" } as unknown as T);
   }
 
