@@ -31,7 +31,7 @@ export function BreakEvenChart({
   const activeAuto = 5000 + autoMonthly * activeM;
 
   return (
-    <div className="relative rounded border border-hairline border-line bg-surface p-3 transition-all duration-200">
+    <div className="relative rounded-2xl border border-hairline border-line bg-surface p-4 shadow-lg transition-all duration-200">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-type-xs">
         <span className="font-medium text-ink">Cumulative Cost Curve (Mo {activeM}/{horizon})</span>
         <div className="flex gap-3 font-mono tabular-nums">
@@ -107,7 +107,7 @@ export function EquityCurveChart({
   const benchRet = ((benchmarkPoints[activeIdx] - 1) * 100).toFixed(2);
 
   return (
-    <div className="relative rounded border border-hairline border-line bg-surface p-3 transition-all duration-200">
+    <div className="relative rounded-2xl border border-hairline border-line bg-surface p-4 shadow-lg transition-all duration-200">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-type-xs">
         <span className="font-medium text-ink">Net Equity Curve vs. Spot Hold (T{activeIdx + 1})</span>
         <div className="flex gap-3 font-mono tabular-nums">
@@ -205,7 +205,7 @@ export function CryptoTrendChart({
   const positive = deltaPct >= 0;
 
   return (
-    <div className="relative rounded border border-hairline border-line bg-surface p-4 transition-all duration-200">
+    <div className="relative rounded-2xl border border-hairline border-line bg-surface p-5 shadow-lg transition-all duration-200">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-type-xs">
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="font-semibold text-ink">
@@ -343,7 +343,7 @@ export function VaultAllocationChart({
   ];
 
   return (
-    <div className="rounded border border-hairline border-line bg-surface p-4 space-y-3">
+    <div className="rounded-2xl border border-hairline border-line bg-surface p-4 shadow-lg space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2 text-type-xs">
         <span className="font-semibold text-ink">Segregated Vault Capital Distribution</span>
         <span className="font-mono text-muted tabular-nums">Total: {total.toLocaleString()} TEST_USDC_6DEC</span>
@@ -467,7 +467,7 @@ export function MicrostructureBars({
 }) {
   const maxAbs = Math.max(1, ...ofiValues.map((v) => Math.abs(v)));
   return (
-    <div className="rounded border border-hairline border-line bg-surface p-3 space-y-2.5">
+    <div className="rounded-2xl border border-hairline border-line bg-surface p-4 shadow-lg space-y-2.5">
       <div className="flex items-center justify-between text-type-xs">
         <span className="font-medium text-ink">Order Flow Imbalance (OFI)</span>
         <span className="font-mono text-accent-champagne">VPIN: {vpin.toFixed(2)}</span>

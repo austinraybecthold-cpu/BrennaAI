@@ -97,14 +97,14 @@ export function AiWarRoom({
   const finalTurn = turns.length === 4 ? turns[3] : null;
 
   return (
-    <div className="rounded border border-hairline border-line bg-raised p-4 space-y-3 transition-all duration-200">
+    <div className="rounded-2xl border border-hairline border-line bg-raised p-5 shadow-lg space-y-4 transition-all duration-200">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-semibold text-ink">{title}</h2>
           <p className="text-type-xs text-muted">{subtitle}</p>
         </div>
         <span
-          className={`rounded border border-hairline px-2 py-0.5 font-mono text-type-xs ${
+          className={`rounded-full border border-hairline px-3 py-1 font-mono text-type-xs ${
             streaming
               ? "border-accent-champagne bg-surface text-accent-champagne"
               : "border-line bg-surface text-muted"
@@ -120,7 +120,7 @@ export function AiWarRoom({
             key={p}
             type="button"
             onClick={() => runStream(p)}
-            className="rounded border border-hairline border-line bg-surface px-2.5 py-1 text-type-xs text-muted transition hover:border-accent-champagne hover:text-ink"
+            className="rounded-full border border-hairline border-line bg-surface px-3 py-1 text-type-xs text-muted transition hover:border-accent-champagne hover:text-ink"
           >
             {p}
           </button>
@@ -140,24 +140,24 @@ export function AiWarRoom({
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="Ask the AI War Room a question..."
           aria-label="Ask AI War Room"
-          className="min-w-0 flex-1 rounded border border-hairline border-control bg-surface px-3 py-1.5 text-type-xs text-ink"
+          className="min-w-0 flex-1 rounded-full border border-hairline border-control bg-surface px-4 py-2 text-type-xs text-ink"
         />
         <button
           type="submit"
           disabled={streaming}
-          className="rounded border border-hairline border-accent-emerald bg-verified-surface px-3 py-1.5 text-type-xs font-medium text-verified transition hover:opacity-90 disabled:opacity-50"
+          className="rounded-full bg-accent-emerald px-4 py-2 text-type-xs font-semibold text-canvas shadow transition hover:opacity-90 disabled:opacity-50"
         >
           {streaming ? "Streaming..." : "Ask AI War Room"}
         </button>
       </form>
 
       {turns.length > 0 && (
-        <ul className="space-y-2 border-t border-hairline border-line pt-3 text-type-xs">
+        <ul className="space-y-2.5 border-t border-hairline border-line pt-3 text-type-xs">
           {turns.map((turn, idx) => (
-            <li key={idx} className="rounded border border-hairline border-line bg-surface p-2.5 space-y-1">
+            <li key={idx} className="rounded-xl border border-hairline border-line bg-surface p-3 space-y-1.5">
               <div className="flex items-center justify-between">
                 <span
-                  className={`rounded border border-hairline px-2 py-0.5 font-mono text-type-xs font-semibold ${
+                  className={`rounded-full border border-hairline px-2.5 py-0.5 font-mono text-type-xs font-semibold ${
                     ROLE_BADGE[turn.role] ?? "border-line bg-raised text-ink"
                   }`}
                 >
@@ -172,11 +172,11 @@ export function AiWarRoom({
       )}
 
       {finalTurn && actionButtonLabel && onStageAction && !streaming && (
-        <div className="flex items-center justify-end border-t border-hairline border-line pt-2.5">
+        <div className="flex items-center justify-end border-t border-hairline border-line pt-3">
           <button
             type="button"
             onClick={() => onStageAction(finalTurn.content)}
-            className="rounded border border-hairline border-accent-champagne bg-surface px-3 py-1.5 text-type-xs font-medium text-accent-champagne transition hover:bg-canvas"
+            className="rounded-full border border-hairline border-accent-champagne bg-surface px-4 py-2 text-type-xs font-semibold text-accent-champagne transition hover:bg-canvas"
           >
             {actionButtonLabel}
           </button>

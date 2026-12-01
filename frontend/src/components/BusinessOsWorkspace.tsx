@@ -312,7 +312,7 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
         ))}
       </div>
 
-      <div className="rounded border border-hairline border-line bg-raised p-4">
+      <div className="rounded-2xl border border-hairline border-line bg-raised p-5 shadow-lg">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold">
             {activeModule}: {current.name}
@@ -327,20 +327,20 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
               <button
                 type="button"
                 onClick={runOs1Scan}
-                className="rounded border border-hairline border-accent-emerald bg-surface px-3 py-1.5 text-type-xs font-medium text-accent-emerald hover:bg-canvas"
+                className="rounded-full border border-hairline border-accent-emerald bg-verified-surface px-4 py-1.5 font-semibold shadow-sm text-type-xs font-medium text-accent-emerald hover:bg-canvas"
               >
                 Scan Operations Ledger
               </button>
               <button
                 type="button"
                 onClick={() => setShowCsvEditor((s) => !s)}
-                className="rounded border border-hairline border-control bg-surface px-3 py-1.5 text-type-xs text-muted hover:text-ink"
+                className="rounded-full border border-hairline border-control bg-surface px-4 py-1.5 shadow-sm text-type-xs text-muted hover:text-ink"
               >
                 {showCsvEditor ? "Hide CSV Editor" : "Paste / Edit Custom CSV"}
               </button>
             </div>
             {showCsvEditor && (
-              <div className="space-y-2 rounded border border-hairline border-line bg-surface p-3">
+              <div className="space-y-2 rounded-xl border border-hairline border-line bg-surface p-4 shadow">
                 <textarea
                   value={os1Csv}
                   onChange={(e) => setOs1Csv(e.target.value)}
@@ -449,7 +449,7 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
               <button
                 type="button"
                 onClick={runOs2}
-                className="rounded border border-hairline border-accent-emerald bg-surface px-3 py-1.5 text-type-xs font-medium text-accent-emerald"
+                className="rounded-full border border-hairline border-accent-emerald bg-verified-surface px-4 py-1.5 font-semibold shadow-sm text-type-xs font-medium text-accent-emerald"
               >
                 Run Break-Even Model
               </button>
@@ -468,14 +468,14 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
               <button
                 type="button"
                 onClick={() => runOs3("publish")}
-                className="rounded border border-hairline border-accent-emerald bg-surface px-3 py-1.5 text-type-xs text-accent-emerald"
+                className="rounded-full border border-hairline border-accent-emerald bg-verified-surface px-4 py-1.5 font-semibold shadow-sm text-type-xs text-accent-emerald"
               >
                 Publish Estimate Tracker
               </button>
               <button
                 type="button"
                 onClick={() => runOs3("rollback")}
-                className="rounded border border-hairline border-control bg-surface px-3 py-1.5 text-type-xs text-ink"
+                className="rounded-full border border-hairline border-control bg-surface px-4 py-1.5 shadow-sm text-type-xs text-ink"
               >
                 Rollback Version
               </button>
@@ -493,7 +493,7 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
               </div>
             )}
             {os3Published && (
-              <div className="rounded border border-hairline border-line bg-surface p-3 space-y-2">
+              <div className="rounded-xl border border-hairline border-line bg-surface p-4 shadow space-y-2">
                 <div className="text-type-xs font-semibold text-accent-champagne">Live Declarative AppSpec Preview (estimate_tracker)</div>
                 <div className="grid gap-2 text-type-xs md:grid-cols-2">
                   <div className="rounded border border-hairline border-line bg-raised p-2">
@@ -514,12 +514,12 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
             <button
               type="button"
               onClick={runOs4}
-              className="rounded border border-hairline border-accent-emerald bg-surface px-3 py-1.5 text-type-xs text-accent-emerald"
+              className="rounded-full border border-hairline border-accent-emerald bg-verified-surface px-4 py-1.5 font-semibold shadow-sm text-type-xs text-accent-emerald"
             >
               Simulate Absence &amp; Detect SPOF
             </button>
             {os4Spof && (
-              <div className="rounded border border-hairline border-line bg-surface p-3 text-type-xs">
+              <div className="rounded-xl border border-hairline border-line bg-surface p-4 shadow text-type-xs">
                 <div>
                   <span className="font-semibold text-failed">SPOF Detected:</span>{" "}
                   <span className="font-mono">{os4Spof.node_id}</span> · Blocked:{" "}
@@ -535,7 +535,7 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
 
         {activeModule === "OS5" && (
           <div className="mt-4 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-hairline border-line bg-surface p-3 text-type-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-hairline border-line bg-surface p-4 shadow text-type-xs">
               <div>
                 <span className="font-mono font-semibold">Case RESTORE-TEST-01</span> · 3-Org Field-Scoped Matrix (Customer, Contractor, Observer)
               </div>
@@ -591,7 +591,7 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
         )}
 
         {activeModule === "OS6" && (
-          <div className="mt-4 space-y-3 rounded border border-hairline border-line bg-surface p-3 text-type-xs">
+          <div className="mt-4 space-y-3 rounded-xl border border-hairline border-line bg-surface p-4 shadow text-type-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div className="font-semibold text-ink">Buying Cooperative · Private Pool Offer</div>
@@ -644,7 +644,7 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
             <button
               type="button"
               onClick={loadOs7}
-              className="rounded border border-hairline border-accent-emerald bg-surface px-3 py-1.5 text-type-xs text-accent-emerald"
+              className="rounded-full border border-hairline border-accent-emerald bg-verified-surface px-4 py-1.5 font-semibold shadow-sm text-type-xs text-accent-emerald"
             >
               Refresh Proof-of-Results Ledger
             </button>
@@ -693,7 +693,7 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
       </div>
 
       {/* 7-Stage Progress & Pipeline Banner */}
-      <div className="rounded border border-hairline border-line bg-surface p-3">
+      <div className="rounded-xl border border-hairline border-line bg-surface p-4 shadow">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-type-xs">
           <span className="font-semibold uppercase tracking-wider text-muted">7-Stage Business OS Pipeline</span>
           <span className="font-mono text-accent-emerald">

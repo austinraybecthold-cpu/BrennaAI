@@ -236,15 +236,15 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
 
       {/* Balance Separation Bar */}
       <div className="grid gap-3 md:grid-cols-3">
-        <div className="rounded border border-hairline border-line bg-raised p-3">
+        <div className="rounded-xl border border-hairline border-line bg-raised p-4 shadow">
           <div className="text-type-xs text-muted">Operating Wallet (Simulated)</div>
           <div className="mt-1 font-mono text-type-sm font-semibold tabular-nums text-ink">1,000.000000 TEST_USDC_6DEC</div>
         </div>
-        <div className="rounded border border-hairline border-line bg-raised p-3">
+        <div className="rounded-xl border border-hairline border-line bg-raised p-4 shadow">
           <div className="text-type-xs text-muted">Milestone Escrow Liability</div>
           <div className="mt-1 font-mono text-type-sm font-semibold tabular-nums text-accent-champagne">10.000000 TEST_USDC_6DEC</div>
         </div>
-        <div className="rounded border border-hairline border-line bg-raised p-3">
+        <div className="rounded-xl border border-hairline border-line bg-raised p-4 shadow">
           <div className="text-type-xs text-muted">Reserve Buffer</div>
           <div className="mt-1 font-mono text-type-sm font-semibold tabular-nums text-accent-emerald">500.000000 TEST_USDC_6DEC</div>
         </div>
@@ -269,7 +269,7 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
         ))}
       </div>
 
-      <div className="rounded border border-hairline border-line bg-raised p-4 space-y-4">
+      <div className="rounded-2xl border border-hairline border-line bg-raised p-5 shadow-lg space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold">{view}</h2>
           <span className="font-mono text-type-xs text-muted">Asset: TEST_USDC_6DEC (6 decimals)</span>
@@ -279,13 +279,13 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
           <div className="space-y-3">
             <VaultAllocationChart operating={1000} escrow={10} reserve={500} />
             <div className="grid gap-3 text-type-xs md:grid-cols-2">
-              <div className="rounded border border-hairline border-line bg-surface p-3">
+              <div className="rounded-xl border border-hairline border-line bg-surface p-4 shadow">
                 <div className="font-semibold text-ink">Segregation Guarantee</div>
                 <p className="mt-1 text-muted">
                   Milestone Escrow (10 USDC) and Reserve Buffer (500 USDC) are ring-fenced from Operating outflows and verified independently prior to settlement.
                 </p>
               </div>
-              <div className="rounded border border-hairline border-line bg-surface p-3">
+              <div className="rounded-xl border border-hairline border-line bg-surface p-4 shadow">
                 <div className="font-semibold text-ink">Obligation Coverage Ratio</div>
                 <p className="mt-1 font-mono text-accent-emerald">
                   18.30x Liquidity Coverage ($1,510.00 vs. $82.50 Scheduled Vendor Obligations)
@@ -297,7 +297,7 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
 
         {view === "Policy & Approvals" && (
           <div className="space-y-3 text-type-xs">
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-hairline border-line bg-surface p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-hairline border-line bg-surface p-4 shadow">
               <div>
                 <div className="font-semibold text-ink">Emergency Circuit Breaker</div>
                 <div className="text-muted">Halts all new Treasury payment intents and executions immediately.</div>
@@ -316,7 +316,7 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
             </div>
 
             <div className="grid gap-3 md:grid-cols-2">
-              <div className="rounded border border-hairline border-line bg-surface p-3 space-y-1.5">
+              <div className="rounded-xl border border-hairline border-line bg-surface p-4 shadow space-y-1.5">
                 <div className="font-semibold text-accent-emerald">Allowlisted Destinations</div>
                 {allowlist.map((addr) => (
                   <div key={addr} className="truncate font-mono text-[11px] text-ink">
@@ -324,7 +324,7 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
                   </div>
                 ))}
               </div>
-              <div className="rounded border border-hairline border-line bg-surface p-3 space-y-2">
+              <div className="rounded-xl border border-hairline border-line bg-surface p-4 shadow space-y-2">
                 <div className="font-semibold text-failed">Blocklisted Destinations (Fail-Closed)</div>
                 {blocklist.map((addr) => (
                   <div key={addr} className="truncate font-mono text-[11px] text-muted">
@@ -373,14 +373,14 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
               <button
                 type="button"
                 onClick={runTwinScenario}
-                className="rounded border border-hairline border-accent-emerald bg-surface px-3 py-1 text-type-xs text-accent-emerald"
+                className="rounded-full border border-hairline border-accent-emerald bg-verified-surface px-4 py-1.5 font-semibold shadow-sm text-type-xs text-accent-emerald"
               >
                 Run Stress Simulation
               </button>
             </div>
             <DepegStressChart scenario={scenario} />
             {twinResult && (
-              <pre className="overflow-x-auto rounded border border-hairline border-line bg-surface p-3 font-mono text-type-xs text-ink">
+              <pre className="overflow-x-auto rounded-xl border border-hairline border-line bg-surface p-4 shadow font-mono text-type-xs text-ink">
                 {JSON.stringify(twinResult, null, 2)}
               </pre>
             )}
@@ -393,7 +393,7 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
               <button
                 type="button"
                 onClick={runPaymentLifecycle}
-                className="rounded border border-hairline border-accent-emerald bg-surface px-3 py-1 text-type-xs text-accent-emerald"
+                className="rounded-full border border-hairline border-accent-emerald bg-verified-surface px-4 py-1.5 font-semibold shadow-sm text-type-xs text-accent-emerald"
               >
                 Propose, Verify &amp; Settle Local Intent
               </button>
@@ -448,7 +448,7 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
               <button
                 type="button"
                 onClick={createAndReadGrant}
-                className="rounded border border-hairline border-accent-emerald bg-surface px-3 py-1 text-type-xs text-accent-emerald"
+                className="rounded-full border border-hairline border-accent-emerald bg-verified-surface px-4 py-1.5 font-semibold shadow-sm text-type-xs text-accent-emerald"
               >
                 Create &amp; Read Cross-Product Grant
               </button>

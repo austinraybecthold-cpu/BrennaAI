@@ -306,25 +306,25 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
       {/* Simulated Spot Portfolio Telemetry */}
       {portfolio && (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded border border-hairline border-line bg-raised p-3">
+          <div className="rounded-xl border border-hairline border-line bg-raised p-4 shadow">
             <div className="text-type-xs text-muted">Simulated Account Equity</div>
             <div className="mt-1 font-mono text-type-sm font-semibold tabular-nums text-ink">
               ${Number(portfolio.total_equity_usd).toLocaleString()}
             </div>
           </div>
-          <div className="rounded border border-hairline border-line bg-raised p-3">
+          <div className="rounded-xl border border-hairline border-line bg-raised p-4 shadow">
             <div className="text-type-xs text-muted">USD Cash Reserve</div>
             <div className="mt-1 font-mono text-type-sm font-semibold tabular-nums text-accent-emerald">
               ${Number(portfolio.cash_usd).toLocaleString()}
             </div>
           </div>
-          <div className="rounded border border-hairline border-line bg-raised p-3">
+          <div className="rounded-xl border border-hairline border-line bg-raised p-4 shadow">
             <div className="text-type-xs text-muted">Crypto Spot Exposure</div>
             <div className="mt-1 font-mono text-type-sm font-semibold tabular-nums text-accent-champagne">
               ${Number(portfolio.spot_market_value_usd).toLocaleString()} ({portfolio.spot_weight_pct}%)
             </div>
           </div>
-          <div className="rounded border border-hairline border-line bg-raised p-3">
+          <div className="rounded-xl border border-hairline border-line bg-raised p-4 shadow">
             <div className="text-type-xs text-muted">Active Spot Positions</div>
             <div className="mt-1 font-mono text-type-sm font-semibold tabular-nums text-ink">
               {portfolio.holdings.length} Held · 1x Max
@@ -334,7 +334,7 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
       )}
 
       {/* Crypto Spot Screener & Filter */}
-      <div className="rounded border border-hairline border-line bg-raised p-4 space-y-3">
+      <div className="rounded-2xl border border-hairline border-line bg-raised p-5 shadow-lg space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
             {(
@@ -445,7 +445,7 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
       <div className="grid gap-4 lg:grid-cols-2">
         {/* Replay + ML Walk-Forward + PIT Forensics */}
         <div className="space-y-4">
-          <div className="rounded border border-hairline border-line bg-raised p-4 space-y-3">
+          <div className="rounded-2xl border border-hairline border-line bg-raised p-5 shadow-lg space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="font-semibold">Cost-Aware Replay &amp; Walk-Forward</h2>
               <span className="font-mono text-type-xs text-muted">5 bps fee · 2 bps slip</span>
@@ -454,14 +454,14 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
               <button
                 type="button"
                 onClick={runReplay}
-                className="rounded border border-hairline border-control bg-surface px-3 py-1.5 text-type-xs font-medium hover:border-accent-emerald"
+                className="rounded-full border border-hairline border-control bg-surface px-4 py-1.5 shadow-sm text-type-xs font-medium hover:border-accent-emerald"
               >
                 Run {activeAsset.symbol} Replay
               </button>
               <button
                 type="button"
                 onClick={runWalkForward}
-                className="rounded border border-hairline border-control bg-surface px-3 py-1.5 text-type-xs font-medium hover:border-accent-champagne"
+                className="rounded-full border border-hairline border-control bg-surface px-4 py-1.5 shadow-sm text-type-xs font-medium hover:border-accent-champagne"
               >
                 Verify ML Walk-Forward
               </button>
@@ -480,7 +480,7 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
           </div>
 
           {/* Point-in-Time Institutional Signal Feed */}
-          <div className="rounded border border-hairline border-line bg-raised p-4 space-y-3">
+          <div className="rounded-2xl border border-hairline border-line bg-raised p-5 shadow-lg space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="font-semibold">Point-in-Time (PIT) Institutional Feed</h2>
@@ -531,7 +531,7 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
       </div>
 
       {/* Paper Spot Execution + Holdings + Order Blotter */}
-      <div className="rounded border border-hairline border-line bg-raised p-4 space-y-3">
+      <div className="rounded-2xl border border-hairline border-line bg-raised p-5 shadow-lg space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-semibold">Institutional Spot Paper Execution &amp; Blotter</h2>
@@ -572,7 +572,7 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
           <button
             type="button"
             onClick={() => submitPaperOrder("1")}
-            className="rounded border border-hairline border-control bg-surface px-3 py-1.5 text-type-xs font-medium hover:border-accent-emerald"
+            className="rounded-full border border-hairline border-control bg-surface px-4 py-1.5 shadow-sm text-type-xs font-medium hover:border-accent-emerald"
           >
             Submit {activeAsset.symbol} Spot Order
           </button>

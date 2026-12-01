@@ -354,7 +354,7 @@ export default function HomePage() {
             })}
           </nav>
 
-          <div className="hidden rounded border border-hairline border-line bg-surface p-3 text-type-xs space-y-2 lg:block">
+          <div className="hidden rounded-xl border border-hairline border-line bg-surface p-4 shadow text-type-xs space-y-2 lg:block">
             <div className="font-semibold uppercase tracking-wider text-muted">Closed-Loop Authority</div>
             <div className="space-y-1 font-mono text-[11px]">
               {publicSiteCopy.closedLoop.steps.map((step) => (
@@ -394,7 +394,7 @@ export default function HomePage() {
             <div className="space-y-6">
               {/* Flagship Institutional Hero */}
               <section
-                className="rounded border border-hairline border-line bg-surface p-6 space-y-4"
+                className="rounded-2xl border border-hairline border-line bg-surface p-6 shadow-xl space-y-4"
                 style={{
                   backgroundImage:
                     "radial-gradient(circle at top right, rgb(var(--color-emerald) / 0.10), transparent 55%)",
@@ -439,28 +439,28 @@ export default function HomePage() {
 
               {/* Institutional Telemetry Grid */}
               <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                <div className="rounded border border-hairline border-line bg-surface p-4">
+                <div className="rounded-2xl border border-hairline border-line bg-surface p-5 shadow-lg">
                   <div className="text-type-xs uppercase tracking-wider text-muted">Entitled Suite</div>
                   <div className="mt-1 flex items-baseline justify-between font-mono tabular-nums">
                     <span className="text-title font-semibold text-ink">{activeCount} / 3</span>
                     <span className="text-type-xs text-accent-emerald">Modular</span>
                   </div>
                 </div>
-                <div className="rounded border border-hairline border-line bg-surface p-4">
+                <div className="rounded-2xl border border-hairline border-line bg-surface p-5 shadow-lg">
                   <div className="text-type-xs uppercase tracking-wider text-muted">Crypto Coverage</div>
                   <div className="mt-1 flex items-baseline justify-between font-mono tabular-nums">
                     <span className="text-title font-semibold text-ink">6 Spot Pairs</span>
                     <span className="text-type-xs text-accent-champagne">1x Spot Only</span>
                   </div>
                 </div>
-                <div className="rounded border border-hairline border-line bg-surface p-4">
+                <div className="rounded-2xl border border-hairline border-line bg-surface p-5 shadow-lg">
                   <div className="text-type-xs uppercase tracking-wider text-muted">Treasury Capital</div>
                   <div className="mt-1 flex items-baseline justify-between font-mono tabular-nums">
                     <span className="text-title font-semibold text-ink">1,510 USDC</span>
                     <span className="text-type-xs text-verified">3 Segregated</span>
                   </div>
                 </div>
-                <div className="rounded border border-hairline border-line bg-surface p-4">
+                <div className="rounded-2xl border border-hairline border-line bg-surface p-5 shadow-lg">
                   <div className="text-type-xs uppercase tracking-wider text-muted">Verification Spine</div>
                   <div className="mt-1 flex items-baseline justify-between font-mono tabular-nums">
                     <span className="text-title font-semibold text-ink">9-Stage Loop</span>
@@ -470,7 +470,7 @@ export default function HomePage() {
               </section>
 
               {/* Live 3-Product Bundle Configurator */}
-              <section className="rounded border border-hairline border-line bg-surface p-5 space-y-4">
+              <section className="rounded-2xl border border-hairline border-line bg-surface p-6 shadow-xl space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline border-line pb-3">
                   <div>
                     <h2 className="font-semibold text-ink">Modular Enterprise Licensing &amp; Live Bundle Quote</h2>
@@ -494,7 +494,7 @@ export default function HomePage() {
                       ["business_os", publicSiteCopy.products.businessOs],
                     ] as const
                   ).map(([key, card]) => (
-                    <div key={key} className="flex flex-col justify-between rounded border border-hairline border-line bg-raised p-4">
+                    <div key={key} className="flex flex-col justify-between rounded-2xl border border-hairline border-line bg-raised p-5 shadow-lg">
                       <div>
                         <div className="flex items-baseline justify-between gap-2">
                           <h3 className="font-semibold text-ink">{card.name}</h3>
@@ -522,7 +522,7 @@ export default function HomePage() {
           )}
 
           {activeView !== "overview" && (
-            <section className="rounded border border-hairline border-line bg-surface p-6">
+            <section className="rounded-2xl border border-hairline border-line bg-surface p-6 shadow-xl">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <h1 className="text-title font-semibold">{activeNav.label}</h1>
                 <span
@@ -559,7 +559,7 @@ export default function HomePage() {
               </button>
             </div>
 
-            <div className="space-y-2 rounded border border-hairline border-line bg-raised p-3 text-type-xs">
+            <div className="space-y-2 rounded-xl border border-hairline border-line bg-raised p-4 shadow text-type-xs">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-accent-champagne">Audit Pack &amp; Rehearsal Proof</span>
                 <button
@@ -584,7 +584,7 @@ export default function HomePage() {
               ))}
             </div>
 
-            <div className="space-y-2.5 rounded border border-hairline border-line bg-raised p-3 text-type-xs">
+            <div className="space-y-2.5 rounded-xl border border-hairline border-line bg-raised p-4 shadow text-type-xs">
               <div className="font-semibold text-ink">Versioned Institutional Memory (ACL: owner, admin)</div>
               <input
                 type="text"
@@ -621,7 +621,7 @@ export default function HomePage() {
       {/* Searchable Command Palette */}
       {paletteOpen && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 pt-24">
-          <div className="w-full max-w-lg rounded border border-hairline border-line bg-surface p-4 shadow-xl space-y-3">
+          <div className="w-full max-w-lg rounded-2xl border border-hairline border-line bg-surface p-5 shadow-lg shadow-xl space-y-3">
             <div className="flex items-center justify-between border-b border-hairline border-line pb-2">
               <span className="text-type-sm font-medium">Executive Command Palette</span>
               <button type="button" onClick={() => setPaletteOpen(false)} className="text-type-xs text-muted">
@@ -659,7 +659,7 @@ export default function HomePage() {
       {/* Account & Sign-In Modal */}
       {authModalOpen && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 pt-24">
-          <div className="w-full max-w-md rounded border border-hairline border-line bg-surface p-5 shadow-xl space-y-4">
+          <div className="w-full max-w-md rounded-2xl border border-hairline border-line bg-surface p-6 shadow-xl shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-hairline border-line pb-2">
               <span className="text-type-sm font-semibold">Account &amp; Session</span>
               <button type="button" onClick={() => setAuthModalOpen(false)} className="text-type-xs text-muted">
@@ -667,7 +667,7 @@ export default function HomePage() {
               </button>
             </div>
             {sessionInfo && (
-              <div className="rounded border border-hairline border-line bg-raised p-3 font-mono text-type-xs space-y-1">
+              <div className="rounded-xl border border-hairline border-line bg-raised p-4 shadow font-mono text-type-xs space-y-1">
                 <div>User: {sessionInfo.email}</div>
                 <div>Role: {sessionInfo.role}</div>
                 <div className="truncate">Tenant: {sessionInfo.tenant_id}</div>
