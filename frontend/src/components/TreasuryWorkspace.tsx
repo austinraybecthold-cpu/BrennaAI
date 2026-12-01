@@ -22,6 +22,7 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
   const [twinResult, setTwinResult] = useState<{ total_obligations: number; total_liability: string; metrics: Record<string, unknown> } | null>(null);
   const [intentLog, setIntentLog] = useState<string | null>(null);
   const [lastTxHash, setLastTxHash] = useState<string | null>(null);
+  const [ledgerHistory, setLedgerHistory] = useState<{ id: string; amount: string; state: string; txHash: string }[]>([]);
   const [grantLog, setGrantLog] = useState<string | null>(null);
   const [grantId, setGrantId] = useState<string | null>(null);
 
@@ -97,6 +98,10 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
     if (settled.ok && settled.data) {
       onLoopStep("independently verify");
       setLastTxHash(settled.data.tx_hash);
+      setLedgerHistory((prev) => [
+        { id: created.data!.id.slice(0, 8), amount: "250.000000", state: settled.data!.state, txHash: settled.data!.tx_hash },
+        ...prev,
+      ]);
       setIntentLog(`Settled locally (${settled.data.state}) · tx ${settled.data.tx_hash.slice(0, 14)}…`);
     } else {
       setIntentLog(`Blocked (HTTP ${settled.status}): ${settled.error}`);
@@ -112,6 +117,10 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
       token,
     );
     if (res.ok && res.data) {
+      setLedgerHistory((prev) => [
+        { id: "REORG-REV", amount: "-250.000000", state: res.data!.status, txHash: lastTxHash },
+        ...prev,
+      ]);
       setIntentLog(`Reorg handled: ${res.data.status} (compensating reversal posted without mutating history).`);
     }
   }
@@ -259,6 +268,30 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
             {intentLog && (
               <div className="rounded border border-hairline border-line bg-surface p-2.5 font-mono text-type-xs text-ink">
                 {intentLog}
+              </div>
+            )}
+            {ledgerHistory.length > 0 && (
+              <div className="overflow-x-auto border-t border-hairline border-line pt-2">
+                <table className="w-full text-left font-mono text-type-xs">
+                  <thead>
+                    <tr className="text-muted">
+                      <th className="py-1 pr-3">Entry</th>
+                      <th className="py-1 pr-3">Amount (USDC)</th>
+                      <th className="py-1 pr-3">State</th>
+                      <th className="py-1">Tx Hash</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {ledgerHistory.map((row, i) => (
+                      <tr key={i} className="border-t border-hairline border-line/50">
+                        <td className="py-1 pr-3 text-accent-champagne">{row.id}</td>
+                        <td className="py-1 pr-3">{row.amount}</td>
+                        <td className="py-1 pr-3 text-verified">{row.state}</td>
+                        <td className="py-1 text-muted">{row.txHash.slice(0, 18)}…</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )}
           </div>

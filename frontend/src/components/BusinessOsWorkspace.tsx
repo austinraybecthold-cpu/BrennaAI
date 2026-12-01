@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { publicSiteCopy } from "../content/publicSiteCopy";
 import { apiFetch } from "../lib/api";
+import { AiWarRoom } from "./AiWarRoom";
 import { BreakEvenChart, ContinuityGraphSvg } from "./Charts";
 
 type OsModuleKey = "OS1" | "OS2" | "OS3" | "OS4" | "OS5" | "OS6" | "OS7";
@@ -37,9 +38,12 @@ interface Props {
 
 export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
   const [activeModule, setActiveModule] = useState<OsModuleKey>("OS1");
+  const [os1Csv, setOs1Csv] = useState<string>(SAMPLE_OS1_CSV);
+  const [showCsvEditor, setShowCsvEditor] = useState(false);
   const [os1Result, setOs1Result] = useState<ImmuneResult | null>(null);
   const [os1Error, setOs1Error] = useState<string | null>(null);
   const [os1Receipt, setOs1Receipt] = useState<string | null>(null);
+  const [os6Decision, setOs6Decision] = useState<"pending" | "opted_in" | "declined" | "reversed">("pending");
 
   const [hireMonthly, setHireMonthly] = useState("3000");
   const [autoMonthly, setAutoMonthly] = useState("500");
@@ -64,7 +68,7 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
     setOs1Error(null);
     const res = await apiFetch<ImmuneResult>(
       "/api/v1/business-os/immune/ingest",
-      { method: "POST", body: JSON.stringify({ csv_text: SAMPLE_OS1_CSV, as_of: "2026-12-01T12:00:00Z" }) },
+      { method: "POST", body: JSON.stringify({ csv_text: os1Csv, as_of: "2026-12-01T12:00:00Z" }) },
       token,
     );
     if (res.ok && res.data) {
@@ -268,13 +272,40 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
 
         {activeModule === "OS1" && (
           <div className="mt-4 space-y-3">
-            <button
-              type="button"
-              onClick={runOs1Scan}
-              className="rounded border border-hairline border-accent-emerald bg-surface px-3 py-1.5 text-type-xs font-medium text-accent-emerald hover:bg-canvas"
-            >
-              Run PrairieLink Scan (CSV)
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={runOs1Scan}
+                className="rounded border border-hairline border-accent-emerald bg-surface px-3 py-1.5 text-type-xs font-medium text-accent-emerald hover:bg-canvas"
+              >
+                Run PrairieLink Scan (CSV)
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowCsvEditor((s) => !s)}
+                className="rounded border border-hairline border-control bg-surface px-3 py-1.5 text-type-xs text-muted hover:text-ink"
+              >
+                {showCsvEditor ? "Hide CSV Editor" : "Paste / Edit Custom CSV"}
+              </button>
+            </div>
+            {showCsvEditor && (
+              <div className="space-y-2 rounded border border-hairline border-line bg-surface p-3">
+                <textarea
+                  value={os1Csv}
+                  onChange={(e) => setOs1Csv(e.target.value)}
+                  rows={5}
+                  aria-label="Custom OS1 CSV input"
+                  className="w-full rounded border border-hairline border-control bg-raised p-2 font-mono text-type-xs text-ink"
+                />
+                <button
+                  type="button"
+                  onClick={() => setOs1Csv(SAMPLE_OS1_CSV)}
+                  className="text-type-xs text-accent-champagne underline"
+                >
+                  Reset to PrairieLink Sample CSV
+                </button>
+              </div>
+            )}
             {os1Error && (
               <div className="rounded border border-hairline border-denied-border bg-denied-surface p-2.5 text-type-xs text-denied">
                 {os1Error}
@@ -473,8 +504,47 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
         )}
 
         {activeModule === "OS6" && (
-          <div className="mt-4 rounded border border-hairline border-line bg-surface p-3 text-type-xs text-muted">
-            Buying Cooperative: 3 supplier offers (`$40.00`, `$38.50`, `$36.00`), opt-in/decline/reversal audited; tenant private views never expose competitor prices or pool counts.
+          <div className="mt-4 space-y-3 rounded border border-hairline border-line bg-surface p-3 text-type-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="font-semibold text-ink">Buying Cooperative · Private Pool Offer</div>
+                <div className="text-muted">
+                  3 supplier tiers (`$40.00` base → `$38.50` → `$36.00` volume tier). Competitor prices &amp; pool counts remain strictly hidden.
+                </div>
+              </div>
+              <span className="rounded border border-hairline border-accent-champagne px-2 py-0.5 font-mono text-accent-champagne">
+                Status: {os6Decision}
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setOs6Decision("opted_in");
+                  onLoopStep("authorize");
+                }}
+                className="rounded border border-hairline border-verified-border bg-verified-surface px-3 py-1 text-verified"
+              >
+                Opt In ($36.00 Tier)
+              </button>
+              <button
+                type="button"
+                onClick={() => setOs6Decision("declined")}
+                className="rounded border border-hairline border-control bg-raised px-3 py-1 text-ink"
+              >
+                Decline Offer
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setOs6Decision("reversed");
+                  onLoopStep("recover");
+                }}
+                className="rounded border border-hairline border-denied-border bg-denied-surface px-3 py-1 text-denied"
+              >
+                Reverse Opt-In (Audited)
+              </button>
+            </div>
           </div>
         )}
 
@@ -530,6 +600,66 @@ export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
           </div>
         )}
       </div>
+
+      {/* 7-Stage Progress & Pipeline Banner */}
+      <div className="rounded border border-hairline border-line bg-surface p-3">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-type-xs">
+          <span className="font-semibold uppercase tracking-wider text-muted">7-Stage Business OS Pipeline</span>
+          <span className="font-mono text-accent-emerald">
+            {[
+              Boolean(os1Result),
+              Boolean(os2Result),
+              os3Published,
+              Boolean(os4Spof),
+              true,
+              os6Decision !== "pending",
+              Boolean(os7Receipts?.length),
+            ].filter(Boolean).length}{" "}
+            / 7 Stages Active
+          </span>
+        </div>
+        <div className="grid grid-cols-2 gap-1.5 font-mono text-type-xs sm:grid-cols-4 lg:grid-cols-7">
+          {(
+            [
+              ["OS1", "Scanned", Boolean(os1Result)],
+              ["OS2", "Modeled", Boolean(os2Result)],
+              ["OS3", "Published", os3Published],
+              ["OS4", "SPOF Checked", Boolean(os4Spof)],
+              ["OS5", os5ObserverConsent ? "3-Org Active" : "Revoked (403)", true],
+              ["OS6", os6Decision === "pending" ? "Pending" : os6Decision, os6Decision !== "pending"],
+              ["OS7", os7Receipts?.length ? `${os7Receipts.length} Receipts` : "Ready", Boolean(os7Receipts?.length)],
+            ] as const
+          ).map(([stageKey, statusLabel, done]) => (
+            <button
+              key={stageKey}
+              type="button"
+              onClick={() => setActiveModule(stageKey as OsModuleKey)}
+              className={`rounded border border-hairline p-2 text-left transition ${
+                done
+                  ? "border-verified-border bg-verified-surface text-verified"
+                  : "border-line bg-raised text-muted hover:text-ink"
+              }`}
+            >
+              <div className="font-semibold">{stageKey}</div>
+              <div className="truncate text-[11px]">{statusLabel}</div>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Live Multi-Bot Business OS AI War Room */}
+      <AiWarRoom
+        title="Business OS AI War Room (Live SSE)"
+        subtitle="Ask any operational, financial, or governance question and watch 4 AI specialists collaborate across OS1–OS7 in real time."
+        endpointPath={`/api/v1/business-os/war-room/stream?module=${activeModule}`}
+        quickPrompts={[
+          "Solve stale leads & billing bottlenecks across OS1",
+          "Evaluate hire vs. automate ROI and SPOF risk",
+          "Check governance & OS7 receipt readiness for dispatch",
+        ]}
+        token={token}
+        onStart={() => onLoopStep("investigate")}
+      />
     </div>
   );
 }

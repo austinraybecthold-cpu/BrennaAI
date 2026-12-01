@@ -1,0 +1,164 @@
+"use client";
+
+import { useState } from "react";
+import { API_BASE } from "../lib/api";
+
+interface WarRoomTurn {
+  role: string;
+  content: string;
+}
+
+interface Props {
+  title: string;
+  subtitle: string;
+  endpointPath: string;
+  quickPrompts: string[];
+  token: string | null;
+  onStart?: () => void;
+}
+
+const ROLE_BADGE: Record<string, string> = {
+  bull_analyst: "border-verified-border bg-verified-surface text-verified",
+  bear_analyst: "border-denied-border bg-denied-surface text-denied",
+  risk_officer: "border-pending-border bg-pending-surface text-pending",
+  synthesis_chair: "border-accent-champagne bg-raised text-accent-champagne",
+  ops_diagnostician: "border-pending-border bg-pending-surface text-pending",
+  financial_controller: "border-verified-border bg-verified-surface text-verified",
+  governance_auditor: "border-denied-border bg-denied-surface text-denied",
+  chief_of_staff: "border-accent-champagne bg-raised text-accent-champagne",
+};
+
+export function AiWarRoom({ title, subtitle, endpointPath, quickPrompts, token, onStart }: Props) {
+  const [question, setQuestion] = useState(quickPrompts[0] ?? "");
+  const [turns, setTurns] = useState<WarRoomTurn[]>([]);
+  const [streaming, setStreaming] = useState(false);
+
+  async function runStream(promptText?: string) {
+    const q = (promptText ?? question).trim();
+    if (promptText) setQuestion(promptText);
+    onStart?.();
+    setTurns([]);
+    setStreaming(true);
+
+    const sep = endpointPath.includes("?") ? "&" : "?";
+    const url = `${API_BASE}${endpointPath}${sep}question=${encodeURIComponent(q)}`;
+
+    try {
+      const res = await fetch(url, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        credentials: "include",
+      });
+
+      if (!res.body) {
+        const text = await res.text();
+        const parsed = text
+          .split("\n")
+          .filter((l) => l.startsWith("data: "))
+          .map((l) => JSON.parse(l.slice(6)) as WarRoomTurn);
+        setTurns(parsed);
+        setStreaming(false);
+        return;
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const events = buffer.split("\n\n");
+        buffer = events.pop() ?? "";
+        for (const ev of events) {
+          const line = ev
+            .split("\n")
+            .find((l) => l.startsWith("data: "));
+          if (line) {
+            const turn = JSON.parse(line.slice(6)) as WarRoomTurn;
+            setTurns((prev) => [...prev, turn]);
+          }
+        }
+      }
+    } finally {
+      setStreaming(false);
+    }
+  }
+
+  return (
+    <div className="rounded border border-hairline border-line bg-raised p-4 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="font-semibold text-ink">{title}</h2>
+          <p className="text-type-xs text-muted">{subtitle}</p>
+        </div>
+        <span
+          className={`rounded border border-hairline px-2 py-0.5 font-mono text-type-xs ${
+            streaming
+              ? "border-accent-champagne bg-surface text-accent-champagne"
+              : "border-line bg-surface text-muted"
+          }`}
+        >
+          {streaming ? "● Live Multi-Bot Stream" : "4 AI Specialists · Cited"}
+        </span>
+      </div>
+
+      <div className="flex flex-wrap gap-1.5">
+        {quickPrompts.map((p) => (
+          <button
+            key={p}
+            type="button"
+            onClick={() => runStream(p)}
+            className="rounded border border-hairline border-line bg-surface px-2.5 py-1 text-type-xs text-muted hover:border-accent-champagne hover:text-ink"
+          >
+            {p}
+          </button>
+        ))}
+      </div>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          runStream();
+        }}
+        className="flex flex-wrap gap-2"
+      >
+        <input
+          type="text"
+          value={question}
+          onChange={(e) => setQuestion(e.target.value)}
+          placeholder="Ask the AI War Room a question..."
+          aria-label="Ask AI War Room"
+          className="min-w-0 flex-1 rounded border border-hairline border-control bg-surface px-3 py-1.5 text-type-xs text-ink"
+        />
+        <button
+          type="submit"
+          disabled={streaming}
+          className="rounded border border-hairline border-accent-emerald bg-verified-surface px-3 py-1.5 text-type-xs font-medium text-verified disabled:opacity-50"
+        >
+          {streaming ? "Streaming..." : "Ask AI War Room"}
+        </button>
+      </form>
+
+      {turns.length > 0 && (
+        <ul className="space-y-2 border-t border-hairline border-line pt-3 text-type-xs">
+          {turns.map((turn, idx) => (
+            <li key={idx} className="rounded border border-hairline border-line bg-surface p-2.5 space-y-1">
+              <div className="flex items-center justify-between">
+                <span
+                  className={`rounded border border-hairline px-2 py-0.5 font-mono text-type-xs font-semibold ${
+                    ROLE_BADGE[turn.role] ?? "border-line bg-raised text-ink"
+                  }`}
+                >
+                  {turn.role}
+                </span>
+                <span className="font-mono text-type-xs text-muted">Turn {idx + 1}/4</span>
+              </div>
+              <p className="text-ink">{turn.content}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

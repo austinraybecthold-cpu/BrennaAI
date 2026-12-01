@@ -126,3 +126,152 @@ class PaperBroker:
         }
         self.orders.append(order)
         return order
+
+    def list_orders(self, *, tenant_id: str) -> list[dict[str, Any]]:
+        return [o for o in self.orders if o["tenant_id"] == tenant_id]
+
+
+CRYPTO_SPOT_ASSETS: list[dict[str, Any]] = [
+    {
+        "symbol": "BTC-USD",
+        "name": "Bitcoin",
+        "spot_price": 96420.50,
+        "change_24h_pct": 2.84,
+        "change_7d_pct": 6.42,
+        "change_30d_pct": 14.90,
+        "volume_24h_usd": 38400000000,
+        "spread_bps": 1.2,
+        "realized_vol_pct": 42.5,
+        "trend": "bullish",
+        "vpin": 0.25,
+        "ofi": [0.30, 0.90, 0.45, 1.10],
+        "equity": [1.0, 1.008, 1.014, 1.021, 1.0185],
+        "bench": [1.0, 1.004, 1.007, 1.009, 1.010],
+        "series": {
+            "24H": [93750, 94210, 94890, 94520, 95380, 95910, 96420.5],
+            "7D": [90600, 91450, 92300, 91800, 93600, 95120, 96420.5],
+            "30D": [83900, 85800, 88100, 87400, 90800, 93900, 96420.5],
+            "90D": [68500, 73200, 78900, 82400, 87600, 92100, 96420.5],
+        },
+    },
+    {
+        "symbol": "ETH-USD",
+        "name": "Ethereum",
+        "spot_price": 3485.20,
+        "change_24h_pct": 1.62,
+        "change_7d_pct": 4.18,
+        "change_30d_pct": 11.40,
+        "volume_24h_usd": 19200000000,
+        "spread_bps": 1.8,
+        "realized_vol_pct": 51.2,
+        "trend": "bullish",
+        "vpin": 0.34,
+        "ofi": [0.15, 0.55, -0.20, 0.65],
+        "equity": [1.0, 0.996, 1.004, 1.011, 1.015],
+        "bench": [1.0, 0.995, 0.999, 1.003, 1.004],
+        "series": {
+            "24H": [3428, 3440, 3415, 3452, 3468, 3474, 3485.2],
+            "7D": [3345, 3360, 3392, 3375, 3418, 3460, 3485.2],
+            "30D": [3128, 3190, 3260, 3225, 3340, 3410, 3485.2],
+            "90D": [2540, 2710, 2890, 3040, 3180, 3350, 3485.2],
+        },
+    },
+    {
+        "symbol": "SOL-USD",
+        "name": "Solana",
+        "spot_price": 218.40,
+        "change_24h_pct": 4.15,
+        "change_7d_pct": 9.75,
+        "change_30d_pct": 22.80,
+        "volume_24h_usd": 6850000000,
+        "spread_bps": 2.9,
+        "realized_vol_pct": 68.4,
+        "trend": "bullish",
+        "vpin": 0.31,
+        "ofi": [0.65, 1.25, 0.80, 1.40],
+        "equity": [1.0, 1.012, 1.019, 1.028, 1.034],
+        "bench": [1.0, 1.006, 1.011, 1.015, 1.020],
+        "series": {
+            "24H": [209.7, 211.2, 213.4, 212.8, 215.1, 216.9, 218.4],
+            "7D": [199.0, 202.5, 206.1, 204.3, 210.4, 214.8, 218.4],
+            "30D": [177.8, 184.0, 191.5, 189.2, 201.0, 211.2, 218.4],
+            "90D": [138.0, 152.0, 166.5, 179.0, 193.0, 206.0, 218.4],
+        },
+    },
+    {
+        "symbol": "AVAX-USD",
+        "name": "Avalanche",
+        "spot_price": 42.15,
+        "change_24h_pct": -0.85,
+        "change_7d_pct": 1.12,
+        "change_30d_pct": 5.40,
+        "volume_24h_usd": 790000000,
+        "spread_bps": 4.5,
+        "realized_vol_pct": 64.0,
+        "trend": "consolidating",
+        "vpin": 0.42,
+        "ofi": [-0.35, 0.25, -0.15, 0.10],
+        "equity": [1.0, 0.998, 1.001, 1.004, 1.006],
+        "bench": [1.0, 0.997, 0.996, 0.999, 1.000],
+        "series": {
+            "24H": [42.51, 42.65, 42.30, 42.40, 42.05, 42.22, 42.15],
+            "7D": [41.68, 41.90, 42.40, 42.10, 42.55, 42.30, 42.15],
+            "30D": [39.99, 40.50, 41.10, 40.80, 41.60, 42.40, 42.15],
+            "90D": [29.40, 32.10, 35.80, 37.90, 39.60, 41.20, 42.15],
+        },
+    },
+    {
+        "symbol": "LINK-USD",
+        "name": "Chainlink",
+        "spot_price": 24.60,
+        "change_24h_pct": 3.10,
+        "change_7d_pct": 7.85,
+        "change_30d_pct": 16.20,
+        "volume_24h_usd": 1180000000,
+        "spread_bps": 3.4,
+        "realized_vol_pct": 58.7,
+        "trend": "bullish",
+        "vpin": 0.28,
+        "ofi": [0.40, 0.75, 0.50, 0.95],
+        "equity": [1.0, 1.006, 1.013, 1.018, 1.024],
+        "bench": [1.0, 1.003, 1.006, 1.010, 1.012],
+        "series": {
+            "24H": [23.86, 23.95, 24.10, 24.02, 24.28, 24.44, 24.6],
+            "7D": [22.81, 23.10, 23.45, 23.30, 23.85, 24.22, 24.6],
+            "30D": [21.17, 21.60, 22.15, 22.00, 23.05, 23.90, 24.6],
+            "90D": [14.20, 16.40, 18.10, 19.80, 21.40, 23.10, 24.6],
+        },
+    },
+    {
+        "symbol": "SUI-USD",
+        "name": "Sui",
+        "spot_price": 3.84,
+        "change_24h_pct": -2.45,
+        "change_7d_pct": -1.80,
+        "change_30d_pct": 8.90,
+        "volume_24h_usd": 1420000000,
+        "spread_bps": 5.8,
+        "realized_vol_pct": 79.5,
+        "trend": "elevated_risk",
+        "vpin": 0.64,
+        "ofi": [-1.40, -2.10, 0.55, -0.95],
+        "equity": [1.0, 0.994, 0.999, 1.003, 1.007],
+        "bench": [1.0, 0.991, 0.988, 0.992, 0.990],
+        "series": {
+            "24H": [3.94, 3.91, 3.88, 3.92, 3.87, 3.85, 3.84],
+            "7D": [3.91, 3.95, 3.89, 3.86, 3.90, 3.86, 3.84],
+            "30D": [3.53, 3.62, 3.74, 3.81, 3.88, 3.89, 3.84],
+            "90D": [1.95, 2.35, 2.80, 3.15, 3.48, 3.72, 3.84],
+        },
+    },
+]
+
+
+def list_crypto_spot_assets(*, trend: str | None = None, query: str | None = None) -> list[dict[str, Any]]:
+    items = CRYPTO_SPOT_ASSETS
+    if trend and trend != "all":
+        items = [a for a in items if a["trend"] == trend]
+    if query:
+        q = query.strip().lower()
+        items = [a for a in items if q in a["symbol"].lower() or q in a["name"].lower()]
+    return items

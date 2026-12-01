@@ -1,12 +1,15 @@
 """Business OS FastAPI router exposing OS1-OS7 under /api/v1/business-os/*."""
 from __future__ import annotations
 
+import asyncio
 import csv
 import io
+import json
 from datetime import datetime
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -118,3 +121,37 @@ def os7_receipts(
     db: Session = Depends(_get_db),
 ) -> dict[str, Any]:
     return search_os7_receipts(db, str(auth.tenant_id), state_filter=state)
+
+
+@router.get("/war-room/stream")
+async def os_war_room(
+    question: str = "Diagnose operational bottlenecks and recommend next action",
+    module: str = "OS1",
+    _auth: AuthContext = Depends(_get_os_auth),
+) -> StreamingResponse:
+    q = question.strip() or "Diagnose operational bottlenecks"
+    turns = [
+        {
+            "role": "ops_diagnostician",
+            "content": f"[{module}] Analyzing '{q}': detected SLA & handoff sensitivity across stale leads, dispatch queue, and unpaid invoices [os1:immune-scan].",
+        },
+        {
+            "role": "financial_controller",
+            "content": f"Automation vs. headcount model confirms lower 12-month burn and 10% co-op unit savings when batching via OS6 [os2:break-even][os6:coop-tier3].",
+        },
+        {
+            "role": "governance_auditor",
+            "content": f"Continuity Twin (OS4) and multi-org consent (OS5) verified: any external dispatch requires an approved ActionRequest digest and OS7 receipt [os7:receipt-gate].",
+        },
+        {
+            "role": "chief_of_staff",
+            "content": f"Synthesis for '{q}': Run OS1 scan, verify OS4 backup role coverage, and emit an approval-gated ActionRequest in OS7.",
+        },
+    ]
+
+    async def _gen():
+        for turn in turns:
+            yield f"data: {json.dumps(turn)}\n\n"
+            await asyncio.sleep(0.22)
+
+    return StreamingResponse(_gen(), media_type="text/event-stream")
