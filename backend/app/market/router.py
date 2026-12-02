@@ -256,3 +256,15 @@ def m09_multi_feed_telemetry(
             "postmortem_24h": pm,
         },
     }
+
+
+@router.get("/live-feed-probe")
+def m10_live_feed_probe(
+    symbol: str = "BTC-USD",
+    allow_network: bool = True,
+    _auth: AuthContext = Depends(_get_market_auth),
+) -> dict[str, Any]:
+    """Probe public Coinbase, Polymarket, and Deribit schemas with deterministic offline fallback."""
+    from backend.app.market.live_connectors import probe_public_feeds
+
+    return probe_public_feeds(symbol=symbol, allow_network=allow_network)

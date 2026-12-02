@@ -23,6 +23,7 @@ from backend.app.platform.models import (
     SubscriptionRecord,
     Tenant,
     User,
+    UserMfaRecord,
     UserSession,
 )
 
@@ -164,3 +165,83 @@ def enforce_product_access(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=f"Capability {capability_id} is not legally activated",
             )
+
+
+def compute_totp_code(secret_b32: str, *, for_time: datetime | None = None, step_seconds: int = 30) -> str:
+    """Pure-Python RFC 6238 6-digit TOTP generator (HMAC-SHA1, 30-second window)."""
+    import base64
+    import struct
+
+    ts = int((for_time or datetime.now(UTC)).timestamp())
+    counter = ts // step_seconds
+    padded = secret_b32.upper() + "=" * ((8 - len(secret_b32) % 8) % 8)
+    key = base64.b32decode(padded.encode("ascii"))
+    digest = hmac.new(key, struct.pack(">Q", counter), hashlib.sha1).digest()
+    offset = digest[-1] & 0x0F
+    code_int = (struct.unpack(">I", digest[offset : offset + 4])[0] & 0x7FFFFFFF) % 1_000_000
+    return f"{code_int:06d}"
+
+
+def enroll_totp_mfa(db: Session, user: User) -> dict[str, object]:
+    """Generate Base32 TOTP secret, otpauth URI, and 8 single-use recovery codes."""
+    import base64
+
+    secret_b32 = base64.b32encode(secrets.token_bytes(20)).decode("ascii").rstrip("=")
+    recovery_codes = [f"BRNA-{secrets.token_hex(2).upper()}-{secrets.token_hex(2).upper()}" for _ in range(8)]
+    code_hashes = [hashlib.sha256(c.encode("utf-8")).hexdigest() for c in recovery_codes]
+
+    rec = db.execute(select(UserMfaRecord).where(UserMfaRecord.user_id == user.id)).scalar_one_or_none()
+    if rec is None:
+        rec = UserMfaRecord(user_id=user.id, totp_secret=secret_b32, recovery_code_hashes=code_hashes)
+        db.add(rec)
+    else:
+        rec.totp_secret = secret_b32
+        rec.recovery_code_hashes = code_hashes
+        rec.verified_at = None
+    db.flush()
+    uri = f"otpauth://totp/BrennaAI:{user.email}?secret={secret_b32}&issuer=BrennaAI"
+    return {
+        "totp_secret": secret_b32,
+        "otpauth_uri": uri,
+        "recovery_codes": recovery_codes,
+        "current_demo_code": compute_totp_code(secret_b32),
+    }
+
+
+def verify_totp_or_recovery(db: Session, user: User, session_token_hash: str | None, code: str) -> dict[str, object]:
+    """Verify 6-digit TOTP (allowing +/- 1 window drift) or consume one single-use recovery code."""
+    rec = db.execute(select(UserMfaRecord).where(UserMfaRecord.user_id == user.id)).scalar_one_or_none()
+    if rec is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="MFA not enrolled for user")
+
+    cleaned = code.strip().upper()
+    now = datetime.now(UTC)
+    matched_method: str | None = None
+
+    valid_totps = {
+        compute_totp_code(rec.totp_secret, for_time=now + timedelta(seconds=delta))
+        for delta in (-30, 0, 30)
+    }
+    if cleaned in valid_totps:
+        matched_method = "totp"
+    else:
+        cand_hash = hashlib.sha256(cleaned.encode("utf-8")).hexdigest()
+        if cand_hash in rec.recovery_code_hashes:
+            rec.recovery_code_hashes = [h for h in rec.recovery_code_hashes if h != cand_hash]
+            matched_method = "recovery_code"
+
+    if matched_method is None:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid TOTP or recovery code")
+
+    user.mfa_enabled = True
+    rec.verified_at = now
+    if session_token_hash:
+        sess = db.execute(select(UserSession).where(UserSession.token_hash == session_token_hash)).scalar_one_or_none()
+        if sess is not None:
+            sess.mfa_verified_at = now
+    db.flush()
+    return {
+        "mfa_verified": True,
+        "method": matched_method,
+        "remaining_recovery_codes": len(rec.recovery_code_hashes),
+    }

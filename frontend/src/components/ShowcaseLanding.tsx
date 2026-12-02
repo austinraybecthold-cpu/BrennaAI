@@ -27,12 +27,15 @@ interface QuoteData {
   monthly_total_usd?: string;
 }
 
+import type { LegalTab } from "./LegalDisclosuresModal";
+
 interface Props {
   theme: "dark" | "light";
   onToggleTheme: () => void;
   onLaunchApp: (view: ActiveView) => void;
   onStartTour: () => void;
   onOpenAuth: () => void;
+  onOpenLegal?: (tab?: LegalTab) => void;
   subs: Record<ProductKey, boolean>;
   onToggleSub: (key: ProductKey) => void;
   quote: QuoteData | null;
@@ -93,6 +96,7 @@ export function ShowcaseLanding({
   onLaunchApp,
   onStartTour,
   onOpenAuth,
+  onOpenLegal,
   subs,
   onToggleSub,
   quote,
@@ -722,12 +726,12 @@ export function ShowcaseLanding({
           </div>
 
           <div className="space-y-2">
-            <div className="font-semibold uppercase tracking-wider text-ink">Governance</div>
+            <div className="font-semibold uppercase tracking-wider text-ink">Governance &amp; Legal</div>
             <ul className="space-y-1.5 text-muted">
-              <li><button type="button" onClick={onOpenAuth} className="hover:text-ink">Role &amp; Session Access</button></li>
-              <li><button type="button" onClick={() => setStatusModalOpen(true)} className="hover:text-ink">Safety &amp; Sandbox Spec</button></li>
-              <li><button type="button" onClick={() => onLaunchApp("treasury")} className="hover:text-ink">Vault Segregation</button></li>
-              <li><button type="button" onClick={() => onLaunchApp("business_os")} className="hover:text-ink">OS7 Proof Receipts</button></li>
+              <li><button type="button" onClick={onOpenAuth} className="hover:text-ink">Role, MFA &amp; Session Access</button></li>
+              <li><button type="button" onClick={() => onOpenLegal?.("disclosures")} className="hover:text-ink">Non-Advisory Risk Notice</button></li>
+              <li><button type="button" onClick={() => onOpenLegal?.("terms")} className="hover:text-ink">Terms, Privacy &amp; Tenant RLS</button></li>
+              <li><button type="button" onClick={() => onOpenLegal?.("refunds")} className="hover:text-ink">$0 ACH, BTCPay &amp; Refund Policy</button></li>
             </ul>
           </div>
         </div>

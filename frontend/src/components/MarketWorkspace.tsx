@@ -148,6 +148,25 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
       postmortem_24h: { status: string; reference_price?: string; observed_open?: string; spot_change?: string; notice?: string };
     };
   } | null>(null);
+  const [probeSummary, setProbeSummary] = useState<string | null>(null);
+
+  async function runFeedSchemaProbe() {
+    onLoopStep("detect");
+    const res = await apiFetch<{
+      overall_mode: string;
+      connectors: {
+        coinbase: { bid: string; ask: string; spread_bps: string };
+        polymarket: { markets_sampled: number };
+        deribit: { active_option_contracts: number; skew_25d_demo_iv_pts: string };
+      };
+    }>(`/api/v1/market/live-feed-probe?symbol=${encodeURIComponent(activeAsset.symbol)}`, {}, token);
+    if (res.ok && res.data) {
+      const c = res.data.connectors;
+      setProbeSummary(
+        `Mode: ${res.data.overall_mode} · Coinbase ${c.coinbase.bid}/${c.coinbase.ask} (${c.coinbase.spread_bps} bps) · Polymarket ${c.polymarket.markets_sampled} mkts · Deribit ${c.deribit.active_option_contracts} opts (25Δ ${c.deribit.skew_25d_demo_iv_pts})`,
+      );
+    }
+  }
 
   const refreshPortfolioAndOrders = useCallback(async () => {
     if (!token) return;
@@ -405,8 +424,8 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
         </div>
 
         {/* Dedicated Right-Hand Progressive Spot Order Ticket */}
-        <div className="card-specular rounded-2xl border border-hairline border-line bg-surface/95 p-5 space-y-4 lg:col-span-4">
-          <div className="flex items-start justify-between gap-2">
+        <div id="spine-propose" className="scroll-mt-24 card-specular rounded-2xl border border-hairline border-line bg-surface/95 p-5 space-y-4 lg:col-span-4">
+          <div id="spine-recover" className="flex items-start justify-between gap-2">
             <div>
               <h2 className="font-semibold text-ink">Spot Paper Ticket</h2>
               <p className="text-[11px] text-muted">Unlevered 1.0x execution only</p>
@@ -625,8 +644,8 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
 
       {/* Multi-Venue Institutional Feed Matrix + 24h Post-Mortem Chain (Crypto Master Engine) */}
       {multiFeed && (
-        <div className="card-specular rounded-2xl border border-hairline border-line bg-raised p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <div id="spine-measure" className="scroll-mt-24 card-specular rounded-2xl border border-hairline border-line bg-raised p-5 space-y-4">
+          <div id="spine-detect" className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-accent-champagne">
                 Multi-Venue Microstructure · {multiFeed.engine_scope_pair}
@@ -635,10 +654,24 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
                 4-Feed Institutional Telemetry &amp; Genesis SHA-256 Post-Mortem Chain
               </h2>
             </div>
-            <span className="rounded-full border border-hairline border-verified-border bg-verified-surface px-3 py-1 font-mono text-[11px] text-verified">
-              Provenance: {multiFeed.data_provenance}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={runFeedSchemaProbe}
+                className="rounded-full border border-hairline border-control bg-surface px-3 py-1 font-mono text-[11px] text-ink transition hover:border-accent-emerald"
+              >
+                Probe Public Feed Schemas
+              </button>
+              <span className="rounded-full border border-hairline border-verified-border bg-verified-surface px-3 py-1 font-mono text-[11px] text-verified">
+                Provenance: {multiFeed.data_provenance}
+              </span>
+            </div>
           </div>
+          {probeSummary && (
+            <div className="rounded-xl border border-hairline border-accent-emerald/50 bg-verified-surface px-3.5 py-2 font-mono text-[11px] text-verified">
+              ✓ {probeSummary}
+            </div>
+          )}
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-xl border border-hairline border-line bg-surface p-3.5">
@@ -713,8 +746,8 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
       )}
 
       {/* Research Validation + AI Council */}
-      <div className="grid gap-5 lg:grid-cols-2">
-        <div className="space-y-5">
+      <div id="spine-investigate" className="scroll-mt-24 grid gap-5 lg:grid-cols-2">
+        <div id="spine-compare" className="scroll-mt-24 space-y-5">
           <div className="card-specular rounded-2xl border border-hairline border-line bg-raised p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="font-semibold text-ink">Cost-Aware Replay &amp; Walk-Forward</h2>
@@ -799,7 +832,7 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
       </div>
 
       {/* Tabbed Blotter & Positions Drawer */}
-      <div className="card-specular rounded-2xl border border-hairline border-line bg-raised p-5 space-y-3">
+      <div id="spine-act" className="scroll-mt-24 card-specular rounded-2xl border border-hairline border-line bg-raised p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <button

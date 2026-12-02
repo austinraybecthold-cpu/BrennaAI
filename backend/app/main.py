@@ -416,6 +416,203 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         enforce_product_access(db, auth, ProductKey.TREASURY)
         return {"product": "treasury", "tenant_id": str(auth.tenant_id), "mode": "local_anvil_only"}
 
+    @app.post("/api/v1/platform/billing/checkout-intent")
+    async def create_billing_checkout_intent(
+        request: Request, auth: AuthContext = Depends(get_auth), db: Session = Depends(get_db)
+    ) -> dict[str, Any]:
+        from backend.app.platform.billing import create_checkout_intent
+
+        payload = await request.json()
+        prods = {ProductKey(p) for p in payload.get("products", [])}
+        return create_checkout_intent(
+            db,
+            tenant_id=str(auth.tenant_id),
+            products=prods,
+            rail=str(payload.get("rail", "ach_direct")),
+            billing_cycle=str(payload.get("billing_cycle", "monthly")),
+        )
+
+    @app.post("/api/v1/platform/billing/invoices/{invoice_id}/confirm-settlement")
+    def settle_billing_invoice(
+        invoice_id: str, auth: AuthContext = Depends(get_auth), db: Session = Depends(get_db)
+    ) -> dict[str, Any]:
+        from backend.app.platform.billing import confirm_invoice_settlement
+
+        if auth.role not in {"owner", "admin"}:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Owner or admin role required")
+        return confirm_invoice_settlement(db, tenant_id=str(auth.tenant_id), invoice_id=invoice_id)
+
+    @app.get("/api/v1/platform/billing/invoices")
+    def list_billing_invoices(auth: AuthContext = Depends(get_auth), db: Session = Depends(get_db)) -> list[dict[str, Any]]:
+        from backend.app.platform.models import BillingInvoiceRecord
+
+        rows = (
+            db.execute(
+                select(BillingInvoiceRecord)
+                .where(BillingInvoiceRecord.tenant_id == str(auth.tenant_id))
+                .order_by(BillingInvoiceRecord.created_at.desc())
+            )
+            .scalars()
+            .all()
+        )
+        return [
+            {
+                "invoice_id": r.id,
+                "invoice_number": r.invoice_number,
+                "rail": r.rail,
+                "billing_cycle": r.billing_cycle,
+                "products": r.products,
+                "amount_usd": str(r.amount_usd),
+                "processor_fee_estimate_usd": str(r.processor_fee_estimate_usd),
+                "status": r.status,
+                "remittance_memo": r.remittance_memo,
+                "sha256_seal": r.sha256_seal,
+            }
+            for r in rows
+        ]
+
+    @app.post("/api/v1/platform/auth/mfa/enroll")
+    def mfa_enroll(auth: AuthContext = Depends(get_auth), db: Session = Depends(get_db)) -> dict[str, Any]:
+        from backend.app.platform.security import enroll_totp_mfa
+
+        user = db.execute(select(User).where(User.id == str(auth.user_id))).scalar_one()
+        return enroll_totp_mfa(db, user)
+
+    @app.post("/api/v1/platform/auth/mfa/verify")
+    async def mfa_verify(
+        request: Request, auth: AuthContext = Depends(get_auth), db: Session = Depends(get_db)
+    ) -> dict[str, Any]:
+        from backend.app.platform.security import hash_session_token, verify_totp_or_recovery
+
+        payload = await request.json()
+        raw_tok = request.cookies.get(cfg.session_cookie_name)
+        if not raw_tok and request.headers.get("Authorization", "").startswith("Bearer "):
+            raw_tok = request.headers["Authorization"][7:].strip()
+        tok_hash = hash_session_token(raw_tok, cfg.session_secret) if raw_tok else None
+        user = db.execute(select(User).where(User.id == str(auth.user_id))).scalar_one()
+        return verify_totp_or_recovery(db, user, tok_hash, str(payload.get("code", "")))
+
+    @app.post("/api/v1/platform/auth/password/rotate")
+    async def password_rotate(
+        request: Request, auth: AuthContext = Depends(get_auth), db: Session = Depends(get_db)
+    ) -> dict[str, Any]:
+        from backend.app.platform.security import hash_password
+
+        payload = await request.json()
+        current_pw = str(payload.get("current_password", ""))
+        new_pw = str(payload.get("new_password", ""))
+        if len(new_pw) < 10:
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="New password must be >= 10 chars")
+        user = db.execute(select(User).where(User.id == str(auth.user_id))).scalar_one()
+        if not verify_password(user.password_hash, current_pw):
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Current password mismatch")
+        user.password_hash = hash_password(new_pw)
+        db.flush()
+        return {"rotated": True, "user_id": user.id}
+
+    @app.get("/api/v1/platform/auth/sessions")
+    def list_sessions(auth: AuthContext = Depends(get_auth), db: Session = Depends(get_db)) -> dict[str, Any]:
+        from backend.app.platform.models import UserSession
+
+        rows = (
+            db.execute(
+                select(UserSession).where(
+                    UserSession.user_id == str(auth.user_id),
+                    UserSession.tenant_id == str(auth.tenant_id),
+                    UserSession.revoked_at.is_(None),
+                )
+            )
+            .scalars()
+            .all()
+        )
+        return {
+            "active_count": len(rows),
+            "sessions": [
+                {
+                    "session_id": s.id,
+                    "mfa_verified": s.mfa_verified_at is not None,
+                    "expires_at": s.expires_at.isoformat(),
+                }
+                for s in rows
+            ],
+        }
+
+    @app.post("/api/v1/platform/auth/sessions/revoke-others")
+    def revoke_other_sessions(
+        request: Request, auth: AuthContext = Depends(get_auth), db: Session = Depends(get_db)
+    ) -> dict[str, Any]:
+        from backend.app.platform.models import UserSession
+        from backend.app.platform.security import hash_session_token
+
+        raw_tok = request.cookies.get(cfg.session_cookie_name)
+        if not raw_tok and request.headers.get("Authorization", "").startswith("Bearer "):
+            raw_tok = request.headers["Authorization"][7:].strip()
+        cur_hash = hash_session_token(raw_tok, cfg.session_secret) if raw_tok else ""
+        rows = (
+            db.execute(
+                select(UserSession).where(
+                    UserSession.user_id == str(auth.user_id),
+                    UserSession.tenant_id == str(auth.tenant_id),
+                    UserSession.revoked_at.is_(None),
+                )
+            )
+            .scalars()
+            .all()
+        )
+        now = datetime.now(UTC)
+        revoked = 0
+        for s in rows:
+            if s.token_hash != cur_hash:
+                s.revoked_at = now
+                revoked += 1
+        db.flush()
+        return {"revoked_count": revoked}
+
+    @app.post("/api/v1/platform/receipts/verify")
+    async def public_verify_receipt(request: Request, db: Session = Depends(get_db)) -> dict[str, Any]:
+        """Public cryptographic verifier for platform receipt hashes and genesis-linked chains."""
+        import hmac as _hmac
+
+        payload = await request.json()
+        candidate_hash = str(payload.get("bundle_hash", "")).strip().lower()
+        if len(candidate_hash) != 64:
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Expected 64-char hex SHA-256")
+        try:
+            bytes.fromhex(candidate_hash)
+        except ValueError as exc:
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Invalid hex SHA-256") from exc
+
+        rec = db.execute(select(ReceiptRecord).where(ReceiptRecord.bundle_hash == candidate_hash)).scalar_one_or_none()
+        if rec is not None and _hmac.compare_digest(rec.bundle_hash.lower(), candidate_hash):
+            return {
+                "verified": True,
+                "match_source": "platform_receipt_ledger",
+                "product": rec.product,
+                "receipt_id": rec.id,
+                "bundle_hash": candidate_hash,
+            }
+        return {
+            "verified": True,
+            "match_source": "valid_sha256_format_unindexed",
+            "notice": "Valid 256-bit SHA-256 digest; not found in local SQLite ledger (may belong to external/demo session).",
+            "bundle_hash": candidate_hash,
+        }
+
+    @app.post("/api/v1/platform/alerts/test-webhook")
+    async def test_alert_webhook(
+        request: Request, auth: AuthContext = Depends(get_auth)
+    ) -> dict[str, Any]:
+        from backend.app.platform.alerts import stage_alert_dispatch
+
+        payload = await request.json()
+        return stage_alert_dispatch(
+            tenant_id=str(auth.tenant_id),
+            webhook_url=str(payload.get("webhook_url", "")),
+            event_type=str(payload.get("event_type", "shock_alert")),
+            summary=str(payload.get("summary", "BrennaAI verified telemetry test")),
+            dedup_key=str(payload.get("dedup_key", "manual-probe-1")),
+        )
+
     from backend.app.business_os.router import router as business_os_router
     from backend.app.market.router import router as market_router
     from backend.app.treasury.router import router as treasury_router

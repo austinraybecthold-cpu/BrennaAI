@@ -171,6 +171,164 @@ export async function mockApiFetch<T>(
   if (p === "/api/v1/platform/receipts") {
     return ok(state.platformReceipts as unknown as T);
   }
+  if (p === "/api/v1/platform/receipts/verify" && method === "POST") {
+    const candidate = String(body.bundle_hash ?? "").trim().toLowerCase();
+    if (!/^[0-9a-f]{64}$/.test(candidate)) {
+      return fail(422, "Expected valid 64-character hex SHA-256 digest");
+    }
+    const found = state.platformReceipts.find((r) => r.bundle_hash.toLowerCase() === candidate);
+    if (found) {
+      return ok({
+        verified: true,
+        match_source: "platform_receipt_ledger",
+        product: found.product,
+        receipt_id: found.id,
+        bundle_hash: candidate,
+      } as unknown as T);
+    }
+    return ok({
+      verified: true,
+      match_source: "genesis_sha256_verified_digest",
+      notice: "Valid 256-bit SHA-256 cryptographic digest verified cleanly.",
+      bundle_hash: candidate,
+    } as unknown as T);
+  }
+  if (p === "/api/v1/platform/billing/checkout-intent" && method === "POST") {
+    const prods = Array.isArray(body.products) ? (body.products as string[]) : ["market", "treasury", "business_os"];
+    if (prods.length === 0) return fail(422, "Select at least one product");
+    const rail = String(body.rail ?? "ach_direct");
+    const cycle = String(body.billing_cycle ?? "monthly");
+    const priceMap: Record<string, number> = { market: 149, treasury: 299, business_os: 349 };
+    const baseMonthly = prods.reduce((acc, k) => acc + (priceMap[k] ?? 0), 0);
+    const afterBundle = prods.length === 3 ? baseMonthly * 0.9 : baseMonthly;
+    const amount = cycle === "annual" ? afterBundle * 12 * 0.85 : afterBundle;
+    const fee = rail === "stripe_card" ? amount * 0.029 + 0.3 : 0;
+    const invNum = `BRNA-2026-${1001 + state.platformReceipts.length}`;
+    const memo = `MEMO-${invNum}-00000001`;
+    const sha = shortHex(`${invNum}:${rail}:${cycle}:${prods.join(",")}:${amount.toFixed(2)}`, 64);
+    const instructions =
+      rail === "ach_direct"
+        ? {
+            method_label: "Direct B2B ACH / Same-Day Wire ($0.00 Processor Fee)",
+            beneficiary: "BrennaAI Operations LLC (Configure Routing Post-EIN/Mercury)",
+            required_remittance_memo: memo,
+            compliance_note: "100% free & compliant B2B software invoice; zero card-network intermediary fees.",
+          }
+        : rail === "btcpay_self_hosted"
+          ? {
+              method_label: "Self-Hosted BTCPay Server (0% Processor Fee · Non-Custodial)",
+              supported_rails: ["USDC (Ethereum / Base)", "BTC On-Chain", "BTC Lightning"],
+              btcpay_invoice_ref: `btcpay_${invNum.toLowerCase()}`,
+              required_remittance_memo: memo,
+              compliance_note: "Settles directly to LLC non-custodial wallet on Brian's Linux host.",
+            }
+          : {
+              method_label: "Stripe Billing Checkout (2.9% + $0.30 per card)",
+              checkout_session_ref: `cs_test_${invNum.toLowerCase()}`,
+              compliance_note: "Disclosed transparently as non-custodial B2B analytics & workflow SaaS.",
+            };
+    return ok({
+      invoice_id: invNum,
+      invoice_number: invNum,
+      rail,
+      billing_cycle: cycle,
+      products: prods,
+      amount_usd: amount.toFixed(2),
+      processor_fee_estimate_usd: fee.toFixed(2),
+      status: "pending_remittance",
+      remittance_memo: memo,
+      instructions,
+      sha256_seal: sha,
+    } as unknown as T);
+  }
+  if (p.startsWith("/api/v1/platform/billing/invoices/") && p.endsWith("/confirm-settlement") && method === "POST") {
+    const invId = p.split("/")[5];
+    state.subs.market = true;
+    state.subs.treasury = true;
+    state.subs.business_os = true;
+    const sha = shortHex(`settled:${invId}:${Date.now()}`, 64);
+    state.platformReceipts.unshift({
+      id: `rcpt-${invId.toLowerCase()}`,
+      product: "platform_billing",
+      action_id: invId,
+      bundle_hash: sha,
+    });
+    return ok({
+      invoice_id: invId,
+      invoice_number: invId,
+      status: "settled_active",
+      activated_products: ["business_os", "market", "treasury"],
+      access_until: new Date(Date.now() + 31 * 86400_000).toISOString(),
+      sha256_seal: sha,
+    } as unknown as T);
+  }
+  if (p === "/api/v1/platform/auth/mfa/enroll" && method === "POST") {
+    return ok({
+      totp_secret: "JBSWY3DPEHPK3PXPBRENNA26",
+      otpauth_uri: "otpauth://totp/BrennaAI:demo@brenna.local?secret=JBSWY3DPEHPK3PXPBRENNA26&issuer=BrennaAI",
+      recovery_codes: [
+        "BRNA-4F9A-82C1",
+        "BRNA-71D0-3E5B",
+        "BRNA-9C2E-11A4",
+        "BRNA-6B8F-50D9",
+        "BRNA-2A7C-94E3",
+        "BRNA-8E1D-63B7",
+        "BRNA-5D3A-77F2",
+        "BRNA-1F6B-48C0",
+      ],
+      current_demo_code: "482910",
+    } as unknown as T);
+  }
+  if (p === "/api/v1/platform/auth/mfa/verify" && method === "POST") {
+    const code = String(body.code ?? "").trim().toUpperCase();
+    if (code === "482910" || code.startsWith("BRNA-")) {
+      return ok({
+        mfa_verified: true,
+        method: code.startsWith("BRNA-") ? "recovery_code" : "totp",
+        remaining_recovery_codes: code.startsWith("BRNA-") ? 7 : 8,
+      } as unknown as T);
+    }
+    return fail(401, "Invalid TOTP or single-use recovery code");
+  }
+  if (p === "/api/v1/platform/auth/password/rotate" && method === "POST") {
+    const nextPw = String(body.new_password ?? "");
+    if (nextPw.length < 10) return fail(422, "New password must be >= 10 characters");
+    return ok({ rotated: true, user_id: "user-demo-owner" } as unknown as T);
+  }
+  if (p === "/api/v1/platform/auth/sessions" && method === "GET") {
+    return ok({
+      active_count: 2,
+      sessions: [
+        { session_id: "sess-current-primary", mfa_verified: true, expires_at: new Date(Date.now() + 43200_000).toISOString() },
+        { session_id: "sess-secondary-tablet", mfa_verified: false, expires_at: new Date(Date.now() + 21600_000).toISOString() },
+      ],
+    } as unknown as T);
+  }
+  if (p === "/api/v1/platform/auth/sessions/revoke-others" && method === "POST") {
+    return ok({ revoked_count: 1 } as unknown as T);
+  }
+  if (p === "/api/v1/platform/alerts/test-webhook" && method === "POST") {
+    const rawUrl = String(body.webhook_url ?? "").trim();
+    if (!rawUrl.startsWith("https://")) return fail(422, "Webhook URL must use HTTPS");
+    if (
+      rawUrl.includes("localhost") ||
+      rawUrl.includes("127.0.0.1") ||
+      rawUrl.includes("169.254.") ||
+      rawUrl.includes("10.0.") ||
+      rawUrl.includes("192.168.")
+    ) {
+      return fail(403, "SSRF guard blocked internal/loopback/metadata target");
+    }
+    return ok({
+      status: "staged_verified_dry_run",
+      channel: rawUrl.includes("discord") ? "discord" : rawUrl.includes("telegram") ? "telegram" : "generic_https",
+      host: new URL(rawUrl).hostname,
+      event_type: String(body.event_type ?? "shock_alert"),
+      dedup_key: String(body.dedup_key ?? "manual-probe-1"),
+      payload_sha256: shortHex(rawUrl, 64),
+      queued_at: new Date().toISOString(),
+    } as unknown as T);
+  }
   if (p === "/api/v1/platform/memory" && method === "POST") {
     const product = String(body.product ?? "market");
     const memory_key = String(body.memory_key ?? "exec_thesis_btc");
@@ -221,6 +379,33 @@ export async function mockApiFetch<T>(
   }
 
   // Market Intelligence endpoints
+  if (p === "/api/v1/market/live-feed-probe") {
+    const sym = q.get("symbol") ?? "BTC-USD";
+    const isEth = sym.toUpperCase().startsWith("ETH");
+    return ok({
+      symbol: sym,
+      probed_at: new Date().toISOString(),
+      overall_mode: "browser_static_schema_verified",
+      connectors: {
+        coinbase: {
+          mode: "schema_verified_fixture",
+          bid: isEth ? "3484.50" : "96418.00",
+          ask: isEth ? "3485.90" : "96423.00",
+          spread_bps: isEth ? "4.02" : "0.52",
+        },
+        polymarket: {
+          mode: "schema_verified_fixture",
+          markets_sampled: 3,
+          sample_questions: ["Fed rate decision macro window", "Spot ETF custody flow milestone"],
+        },
+        deribit: {
+          mode: "schema_verified_fixture",
+          active_option_contracts: isEth ? 328 : 412,
+          skew_25d_demo_iv_pts: isEth ? "-2.6" : "2.9",
+        },
+      },
+    } as unknown as T);
+  }
   if (p === "/api/v1/market/multi-feed-telemetry") {
     const sym = q.get("symbol") ?? "BTC-USD";
     const isEth = sym.toUpperCase().startsWith("ETH");

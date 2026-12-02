@@ -248,3 +248,36 @@ class ModelUsageRecord(Base):
     completion_tokens: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     cost_usd: Mapped[Decimal] = mapped_column(Numeric(12, 6), nullable=False, default=Decimal("0"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
+
+
+class BillingInvoiceRecord(Base):
+    """Provider-agnostic invoice ledger supporting zero-fee Direct ACH, self-hosted BTCPay, and Stripe."""
+
+    __tablename__ = "billing_invoices"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    invoice_number: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, index=True)
+    tenant_id: Mapped[str] = mapped_column(String(36), ForeignKey("tenants.id", ondelete="CASCADE"), nullable=False, index=True)
+    rail: Mapped[str] = mapped_column(String(32), nullable=False)  # ach_direct | btcpay_self_hosted | stripe_card
+    billing_cycle: Mapped[str] = mapped_column(String(16), nullable=False, default="monthly")
+    products: Mapped[list] = mapped_column(JSON, nullable=False)
+    amount_usd: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
+    processor_fee_estimate_usd: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False, default=Decimal("0.00"))
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="pending_remittance")
+    remittance_memo: Mapped[str] = mapped_column(String(96), nullable=False)
+    instructions: Mapped[dict] = mapped_column(JSON, nullable=False)
+    sha256_seal: Mapped[str] = mapped_column(String(64), nullable=False)
+    settled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
+
+
+class UserMfaRecord(Base):
+    """TOTP secret and single-use hashed recovery codes per user."""
+
+    __tablename__ = "user_mfa"
+
+    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    totp_secret: Mapped[str] = mapped_column(String(64), nullable=False)
+    recovery_code_hashes: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+    enrolled_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

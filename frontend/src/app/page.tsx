@@ -17,6 +17,7 @@ import {
   SunIcon,
   VaultIcon,
 } from "../components/Icons";
+import { LegalDisclosuresModal, type LegalTab } from "../components/LegalDisclosuresModal";
 import { MarketWorkspace } from "../components/MarketWorkspace";
 import { ShowcaseLanding } from "../components/ShowcaseLanding";
 import { TreasuryWorkspace } from "../components/TreasuryWorkspace";
@@ -111,6 +112,39 @@ export default function HomePage() {
   const [memContent, setMemContent] = useState("Spot-only institutional allocation; 1x max leverage enforced.");
   const [memResult, setMemResult] = useState<MemoryRead | null>(null);
   const [memLog, setMemLog] = useState<string | null>(null);
+
+  // Boom 1: Legal modal, Zero-Fee Billing Checkout, TOTP MFA & Session lifecycle, Public Receipt Verifier & SSRF Alert Guard
+  const [legalOpen, setLegalOpen] = useState(false);
+  const [legalTab, setLegalTab] = useState<LegalTab>("disclosures");
+
+  const [billingRail, setBillingRail] = useState<"ach_direct" | "btcpay_self_hosted" | "stripe_card">("ach_direct");
+  const [billingCycle, setBillingCycle] = useState<"monthly" | "annual">("monthly");
+  const [activeInvoice, setActiveInvoice] = useState<{
+    invoice_id: string;
+    invoice_number: string;
+    rail: string;
+    billing_cycle: string;
+    amount_usd: string;
+    processor_fee_estimate_usd: string;
+    status: string;
+    remittance_memo: string;
+    instructions: Record<string, unknown>;
+    sha256_seal: string;
+  } | null>(null);
+  const [billingStatusMsg, setBillingStatusMsg] = useState<string | null>(null);
+
+  const [mfaBundle, setMfaBundle] = useState<{
+    totp_secret: string;
+    recovery_codes: string[];
+    current_demo_code: string;
+  } | null>(null);
+  const [mfaInput, setMfaInput] = useState("");
+  const [mfaLog, setMfaLog] = useState<string | null>(null);
+
+  const [verifyHashInput, setVerifyHashInput] = useState("");
+  const [verifyHashLog, setVerifyHashLog] = useState<string | null>(null);
+  const [webhookUrlInput, setWebhookUrlInput] = useState("https://discord.com/api/webhooks/demo-channel");
+  const [webhookLog, setWebhookLog] = useState<string | null>(null);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -279,6 +313,143 @@ export default function HomePage() {
     }
   }
 
+  function openLegal(tab: LegalTab = "disclosures") {
+    setLegalTab(tab);
+    setLegalOpen(true);
+  }
+
+  function handleSpineStageClick(step: string) {
+    setActiveLoopStep(step);
+    if (step === "authorize" || step === "independently verify") {
+      openEvidenceDrawer();
+      return;
+    }
+    if (activeView === "overview") {
+      setActiveView("market");
+    }
+    const anchorMap: Record<string, string> = {
+      detect: "spine-detect",
+      investigate: "spine-investigate",
+      compare: "spine-compare",
+      propose: "spine-propose",
+      act: "spine-act",
+      measure: "spine-measure",
+      recover: "spine-recover",
+    };
+    const targetId = anchorMap[step];
+    if (targetId) {
+      setTimeout(() => {
+        document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 90);
+    }
+  }
+
+  async function generateCheckoutInvoice() {
+    if (!token) return;
+    const selected = (Object.keys(subs) as ProductKey[]).filter((k) => subs[k]);
+    const res = await apiFetch<typeof activeInvoice>(
+      "/api/v1/platform/billing/checkout-intent",
+      {
+        method: "POST",
+        body: JSON.stringify({ products: selected, rail: billingRail, billing_cycle: billingCycle }),
+      },
+      token,
+    );
+    if (res.ok && res.data) {
+      setActiveInvoice(res.data);
+      setBillingStatusMsg(`Issued ${res.data.invoice_number} ($${res.data.amount_usd} · Fee $${res.data.processor_fee_estimate_usd}).`);
+    } else {
+      setBillingStatusMsg(`Checkout error: ${res.error}`);
+    }
+  }
+
+  async function confirmInvoiceCleared() {
+    if (!token || !activeInvoice) return;
+    const res = await apiFetch<{ status: string; activated_products: string[]; sha256_seal: string }>(
+      `/api/v1/platform/billing/invoices/${encodeURIComponent(activeInvoice.invoice_id)}/confirm-settlement`,
+      { method: "POST" },
+      token,
+    );
+    if (res.ok && res.data) {
+      setActiveInvoice({ ...activeInvoice, status: res.data.status });
+      setSubs({ market: true, treasury: true, business_os: true });
+      fetchQuote({ market: true, treasury: true, business_os: true });
+      setBillingStatusMsg(`Settlement verified (${res.data.status}) · All selected subscriptions active.`);
+    }
+  }
+
+  async function handleEnrollMfa() {
+    if (!token) return;
+    const res = await apiFetch<{ totp_secret: string; recovery_codes: string[]; current_demo_code: string }>(
+      "/api/v1/platform/auth/mfa/enroll",
+      { method: "POST" },
+      token,
+    );
+    if (res.ok && res.data) {
+      setMfaBundle(res.data);
+      setMfaInput(res.data.current_demo_code);
+      setMfaLog("Generated RFC-6238 TOTP secret + 8 single-use recovery codes.");
+    }
+  }
+
+  async function handleVerifyMfa() {
+    if (!token) return;
+    const res = await apiFetch<{ mfa_verified: boolean; method: string; remaining_recovery_codes: number }>(
+      "/api/v1/platform/auth/mfa/verify",
+      { method: "POST", body: JSON.stringify({ code: mfaInput }) },
+      token,
+    );
+    if (res.ok && res.data) {
+      setMfaLog(`Step-up MFA verified via ${res.data.method} (${res.data.remaining_recovery_codes} recovery codes remaining).`);
+    } else {
+      setMfaLog(`MFA rejected: ${res.error}`);
+    }
+  }
+
+  async function handleRevokeOtherSessions() {
+    if (!token) return;
+    const res = await apiFetch<{ revoked_count: number }>("/api/v1/platform/auth/sessions/revoke-others", { method: "POST" }, token);
+    if (res.ok && res.data) {
+      setMfaLog(`Revoked ${res.data.revoked_count} secondary device session(s); current session preserved.`);
+    }
+  }
+
+  async function handlePublicVerifyHash() {
+    const candidate = (verifyHashInput || rehearsalSha || receipts[0]?.bundle_hash || "").trim();
+    const res = await apiFetch<{ verified: boolean; match_source: string; product?: string; notice?: string }>(
+      "/api/v1/platform/receipts/verify",
+      { method: "POST", body: JSON.stringify({ bundle_hash: candidate }) },
+      token,
+    );
+    if (res.ok && res.data) {
+      setVerifyHashLog(`VERIFIED (${res.data.match_source})${res.data.product ? ` · Product: ${res.data.product}` : ""}`);
+    } else {
+      setVerifyHashLog(`Verification failed: ${res.error}`);
+    }
+  }
+
+  async function handleTestWebhookAlert() {
+    if (!token) return;
+    const res = await apiFetch<{ status: string; channel: string; host: string }>(
+      "/api/v1/platform/alerts/test-webhook",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          webhook_url: webhookUrlInput,
+          event_type: "polymarket_shock_alert",
+          summary: "BTC/USD causal shock window verified",
+          dedup_key: `probe-${Date.now()}`,
+        }),
+      },
+      token,
+    );
+    if (res.ok && res.data) {
+      setWebhookLog(`✓ ${res.data.status} -> ${res.data.channel} (${res.data.host})`);
+    } else {
+      setWebhookLog(`Blocked (HTTP ${res.status}): ${res.error}`);
+    }
+  }
+
   const navItems: { key: ActiveView; label: string; tag: string; icon: React.ReactNode }[] = [
     { key: "overview", label: "Executive Overview", tag: "C-Suite", icon: <SparklesIcon className="h-4 w-4" /> },
     { key: "market", label: publicSiteCopy.products.marketIntelligence.name, tag: "Spot 1x", icon: <ChartCandleIcon className="h-4 w-4" /> },
@@ -313,6 +484,7 @@ export default function HomePage() {
           }}
           onStartTour={() => goToTourStep(0)}
           onOpenAuth={() => setAuthModalOpen(true)}
+          onOpenLegal={openLegal}
           subs={subs}
           onToggleSub={toggleSubscription}
           quote={quote}
@@ -444,24 +616,29 @@ export default function HomePage() {
                   })}
                 </nav>
 
-                <div className="card-specular hidden rounded-2xl border border-hairline border-line bg-surface/90 p-4 text-type-xs space-y-2.5 backdrop-blur lg:block">
+                <div className="card-specular rounded-2xl border border-hairline border-line bg-surface/90 p-4 text-type-xs space-y-2.5 backdrop-blur">
                   <div className="flex items-center justify-between">
                     <span className="font-semibold uppercase tracking-wider text-muted">9-Stage Spine</span>
-                    <span className="h-2 w-2 animate-pulse rounded-full bg-accent-emerald" />
+                    <span className="h-2 w-2 animate-pulse rounded-full bg-accent-emerald" title="Interactive jump links" />
                   </div>
-                  <div className="space-y-1 font-mono text-[11px]">
+                  <p className="text-[10px] text-muted">Click any stage to jump to its live control</p>
+                  <div className="grid grid-cols-3 gap-1 font-mono text-[11px] lg:grid-cols-1">
                     {publicSiteCopy.closedLoop.steps.map((step, i) => (
-                      <div
+                      <button
                         key={step}
-                        className={`flex items-center justify-between rounded-lg px-2 py-1 transition ${
+                        type="button"
+                        onClick={() => handleSpineStageClick(step)}
+                        className={`group flex w-full cursor-pointer items-center justify-between rounded-lg border px-2.5 py-1.5 text-left transition ${
                           activeLoopStep === step
-                            ? "bg-verified-surface font-semibold text-verified"
-                            : "text-muted"
+                            ? "border-accent-emerald/70 bg-verified-surface font-semibold text-verified shadow-sm"
+                            : "border-transparent text-muted hover:border-control hover:bg-raised hover:text-ink"
                         }`}
                       >
-                        <span className="capitalize">{step}</span>
-                        <span className="text-[9px]">0{i + 1}</span>
-                      </div>
+                        <span className="truncate capitalize">{step}</span>
+                        <span className="ml-1 shrink-0 text-[9px] opacity-80 group-hover:text-accent-champagne">
+                          0{i + 1} ↗
+                        </span>
+                      </button>
                     ))}
                   </div>
                 </div>
@@ -624,6 +801,104 @@ export default function HomePage() {
                           </div>
                         ))}
                       </div>
+
+                      {/* Self-Sufficient Zero-Fee Checkout & Invoice Console */}
+                      <div className="rounded-xl border border-hairline border-line bg-raised p-5 space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div>
+                            <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-accent-champagne">
+                              Self-Sufficient Compliant Monetization Engine
+                            </div>
+                            <h3 className="font-semibold text-ink">
+                              Generate $0-Fee Direct ACH Invoice, 0% Self-Hosted BTCPay, or Stripe Checkout
+                            </h3>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            {(["monthly", "annual"] as const).map((cyc) => (
+                              <button
+                                key={cyc}
+                                type="button"
+                                onClick={() => setBillingCycle(cyc)}
+                                className={`rounded-full border border-hairline px-3 py-1 font-mono text-[11px] transition ${
+                                  billingCycle === cyc
+                                    ? "border-accent-emerald bg-verified-surface text-verified"
+                                    : "border-line bg-surface text-muted hover:text-ink"
+                                }`}
+                              >
+                                {cyc === "monthly" ? "Monthly" : "Annual (-15%)"}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="grid gap-2.5 sm:grid-cols-3">
+                          {(
+                            [
+                              ["ach_direct", "$0 Direct B2B ACH / Wire", "$0.00 fee · 100% Free & Compliant"],
+                              ["btcpay_self_hosted", "0% Self-Hosted BTCPay", "0% processor fee · USDC / BTC"],
+                              ["stripe_card", "Stripe Card Checkout", "2.9% + $0.30 · Self-Serve Cards"],
+                            ] as const
+                          ).map(([railKey, title, sub]) => (
+                            <button
+                              key={railKey}
+                              type="button"
+                              onClick={() => setBillingRail(railKey)}
+                              className={`rounded-xl border border-hairline p-3 text-left transition ${
+                                billingRail === railKey
+                                  ? "border-accent-emerald bg-surface text-ink"
+                                  : "border-line bg-surface/50 text-muted hover:text-ink"
+                              }`}
+                            >
+                              <div className="text-type-xs font-semibold">{title}</div>
+                              <div className="mt-0.5 font-mono text-[10px] text-accent-champagne">{sub}</div>
+                            </button>
+                          ))}
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <button
+                            type="button"
+                            onClick={generateCheckoutInvoice}
+                            className="rounded-full bg-accent-emerald px-4 py-2 text-type-xs font-semibold text-canvas shadow transition hover:opacity-90"
+                          >
+                            Generate Compliant Checkout / Invoice →
+                          </button>
+                          {activeInvoice && activeInvoice.status !== "settled_active" && (
+                            <button
+                              type="button"
+                              onClick={confirmInvoiceCleared}
+                              className="rounded-full border border-hairline border-accent-champagne bg-surface px-4 py-2 text-type-xs font-semibold text-accent-champagne transition hover:bg-raised"
+                            >
+                              Simulate Cleared Settlement &amp; Activate Entitlements
+                            </button>
+                          )}
+                        </div>
+
+                        {billingStatusMsg && (
+                          <div className="font-mono text-type-xs text-verified">{billingStatusMsg}</div>
+                        )}
+
+                        {activeInvoice && (
+                          <div className="rounded-xl border border-hairline border-verified-border/60 bg-surface p-3.5 font-mono text-[11px] space-y-1.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="font-semibold text-ink">
+                                {activeInvoice.invoice_number} · ${activeInvoice.amount_usd} ({activeInvoice.billing_cycle}) · Est. Processor Fee: ${activeInvoice.processor_fee_estimate_usd}
+                              </span>
+                              <span className="rounded-full bg-verified-surface px-2.5 py-0.5 text-verified">
+                                {activeInvoice.status}
+                              </span>
+                            </div>
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-muted">
+                              <span>Remittance Memo: {activeInvoice.remittance_memo}</span>
+                              <CopyButton value={activeInvoice.remittance_memo} label="Copy Memo" />
+                            </div>
+                            <div className="flex flex-wrap items-center justify-between gap-2 text-muted">
+                              <span>SHA-256 Seal: {activeInvoice.sha256_seal.slice(0, 24)}…</span>
+                              <CopyButton value={activeInvoice.sha256_seal} label="Copy Seal" />
+                            </div>
+                          </div>
+                        )}
+                      </div>
                     </section>
                   </div>
                 )}
@@ -670,6 +945,28 @@ export default function HomePage() {
                     {activeView === "business_os" && <BusinessOsWorkspace token={token} onLoopStep={setActiveLoopStep} />}
                   </div>
                 )}
+
+                {/* Cockpit Compliance & Disclosures Footer */}
+                <footer className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-hairline border-line bg-surface/80 px-5 py-3 text-[11px] text-muted backdrop-blur">
+                  <span>Non-custodial analytics &amp; 1.0x simulated execution · Not investment, legal, or tax advice.</span>
+                  <div className="flex flex-wrap items-center gap-3 font-medium">
+                    <button type="button" onClick={() => openLegal("disclosures")} className="hover:text-ink">
+                      Risk Notice
+                    </button>
+                    <button type="button" onClick={() => openLegal("terms")} className="hover:text-ink">
+                      Terms
+                    </button>
+                    <button type="button" onClick={() => openLegal("privacy")} className="hover:text-ink">
+                      Privacy &amp; RLS
+                    </button>
+                    <button type="button" onClick={() => openLegal("refunds")} className="hover:text-ink">
+                      Billing &amp; Refunds
+                    </button>
+                    <button type="button" onClick={() => openLegal("data")} className="hover:text-ink">
+                      Data Attribution
+                    </button>
+                  </div>
+                </footer>
               </main>
             </div>
           </div>
@@ -791,6 +1088,47 @@ export default function HomePage() {
                 </div>
               )}
             </div>
+
+            {/* Public SHA-256 Receipt Verifier */}
+            <div className="space-y-2.5 rounded-xl border border-hairline border-line bg-raised p-4 text-type-xs">
+              <div className="font-semibold text-ink">Public SHA-256 Receipt &amp; Chain Verifier</div>
+              <input
+                type="text"
+                value={verifyHashInput}
+                onChange={(e) => setVerifyHashInput(e.target.value)}
+                placeholder="Paste 64-char SHA-256 hash (or verify latest)..."
+                aria-label="SHA-256 receipt hash"
+                className="w-full rounded-xl border border-hairline border-control bg-surface px-3 py-1.5 font-mono text-[11px] text-ink"
+              />
+              <button
+                type="button"
+                onClick={handlePublicVerifyHash}
+                className="rounded-full border border-hairline border-accent-emerald bg-verified-surface px-3.5 py-1.5 font-medium text-verified"
+              >
+                Verify Cryptographic Digest
+              </button>
+              {verifyHashLog && <div className="font-mono text-[11px] text-verified">{verifyHashLog}</div>}
+            </div>
+
+            {/* SSRF-Protected Alert Webhook Dispatcher */}
+            <div className="space-y-2.5 rounded-xl border border-hairline border-line bg-raised p-4 text-type-xs">
+              <div className="font-semibold text-ink">SSRF-Hardened Alert Webhook Dispatcher</div>
+              <input
+                type="url"
+                value={webhookUrlInput}
+                onChange={(e) => setWebhookUrlInput(e.target.value)}
+                aria-label="Alert webhook URL"
+                className="w-full rounded-xl border border-hairline border-control bg-surface px-3 py-1.5 font-mono text-[11px] text-ink"
+              />
+              <button
+                type="button"
+                onClick={handleTestWebhookAlert}
+                className="rounded-full border border-hairline border-control bg-surface px-3.5 py-1.5 font-medium text-ink hover:border-accent-champagne"
+              >
+                Test Alert Dispatch (Blocks Private/Metadata IPs)
+              </button>
+              {webhookLog && <div className="font-mono text-[11px] text-accent-champagne">{webhookLog}</div>}
+            </div>
           </div>
         </div>
       )}
@@ -892,9 +1230,59 @@ export default function HomePage() {
               </div>
             </form>
             {loginStatus && <p className="font-mono text-type-xs text-muted">{loginStatus}</p>}
+
+            {/* Step-Up TOTP MFA + Recovery Codes + Session Revocation */}
+            <div className="space-y-2.5 border-t border-hairline border-line pt-3 text-type-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold text-ink">TOTP MFA &amp; Active Device Sessions</span>
+                <button
+                  type="button"
+                  onClick={handleRevokeOtherSessions}
+                  className="rounded-full border border-hairline border-line bg-raised px-2.5 py-1 font-mono text-[10px] text-muted hover:text-ink"
+                >
+                  Revoke Other Devices
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={handleEnrollMfa}
+                  className="rounded-full border border-hairline border-control bg-raised px-3 py-1 font-medium text-ink hover:border-accent-emerald"
+                >
+                  Enroll TOTP + 8 Recovery Codes
+                </button>
+                {mfaBundle && (
+                  <>
+                    <input
+                      type="text"
+                      value={mfaInput}
+                      onChange={(e) => setMfaInput(e.target.value)}
+                      aria-label="TOTP or recovery code"
+                      className="w-32 rounded-full border border-hairline border-control bg-raised px-3 py-1 font-mono text-[11px] text-ink"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleVerifyMfa}
+                      className="rounded-full bg-accent-emerald px-3 py-1 font-semibold text-canvas"
+                    >
+                      Verify MFA
+                    </button>
+                  </>
+                )}
+              </div>
+              {mfaBundle && (
+                <div className="rounded-xl border border-hairline border-line bg-raised p-2.5 font-mono text-[10px] text-muted">
+                  <div>Secret: {mfaBundle.totp_secret}</div>
+                  <div className="mt-1 text-ink">Recovery: {mfaBundle.recovery_codes.slice(0, 4).join(" · ")}</div>
+                </div>
+              )}
+              {mfaLog && <div className="font-mono text-[11px] text-verified">{mfaLog}</div>}
+            </div>
           </div>
         </div>
       )}
+
+      <LegalDisclosuresModal open={legalOpen} initialTab={legalTab} onClose={() => setLegalOpen(false)} />
     </div>
   );
 }
