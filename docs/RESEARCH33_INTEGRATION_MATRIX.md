@@ -1,0 +1,41 @@
+# BrennaAI 33-Capability Gold-Standard Research Matrix
+
+Positioning direction: **"BrennaAI is an auditable crypto research desk: every conclusion has evidence, every forecast has an outcome, and every limitation stays visible."**
+
+*Scope & Honesty Note:* Every row below has delivered executable code, multi-tenant FastAPI integration (`/research33/api/v2/research33/*` + `/api/v1/market/research33/*`), and interactive UI coverage (`frontend/src/components/Research33Lab.tsx`). Rows are **not** claimed to be production-complete where live forward observations, PostgreSQL cluster acceptance, commercial data contracts, or independent human reviewers remain external gates.
+
+| # | Capability | Local Behavior & UI Journey | Integration & Evidence Paths | Remaining External / Human Gate |
+|---|---|---|---|---|
+| 1 | Accountable thesis lifecycle | Frozen draft → register → append-only revise/withdraw/resolve (`BTC/USD`, `ETH/USD`) | `extensions/brenna33/src/brenna33/service.py`, `Research33Lab.tsx` (Tab 01), `tests/test_research33_integration.py` | External RFC-3161/witness timestamp & live forward horizon outcomes |
+| 2 | Point-in-time evidence | Distinguishes exchange `observed_at` vs. local `recorded_at`; separates `reconstructed` from contemporaneous | `extensions/brenna33/src/brenna33/evidence.py`, `Research33Lab.tsx` (Tab 01) | Licensed historical tick vintage contracts |
+| 3 | Verified numerical claims | Deterministic allowlisted arithmetic (`select`, `sum`, `difference`, `percent_change`) bound to source SHA-256 | `POST /research33/api/v2/research33/verify-claim`, `POST /api/v1/market/war-room/validate-claims` | Ongoing evaluation of surrounding LLM narrative prose |
+| 4 | Measured uncertainty & abstention | Brier/log scoring, calibration bins, abstention coverage, held-out residual `prediction-band` | `extensions/brenna33/src/brenna33/forecasting.py`, `/tools/score`, `/tools/prediction-band` | Live multi-regime time-series interval validation |
+| 5 | Model deterioration | Compares reference vs. recent forecast window; flags `demote_to_observation_only` on drift | `/tools/model-health`, `Research33Lab.tsx` (Tab 03) | 24/7 scheduled cron worker on Brian's Linux host |
+| 6 | Fragile-assumption replay | Tests delayed observations, wider spreads, slippage spikes, and partial fills | `extensions/brenna33/src/brenna33/scenarios.py`, `MarketWorkspace.tsx` | Granular historical L2 queue-position provider |
+| 7 | Misleading-backtest controls | Causal splits + trial registry + Bailey–López de Prado Deflated Sharpe Ratio (`DSR`) gate | `quant/engine/multiple_testing.py`, `POST /api/v1/market/research33/dsr-gate`, `Research33Lab.tsx` (Tab 02) | Untouched live forward paper burn-in (14–21 days) |
+| 8 | Continuous reconciliation | Attributes expected vs. observed fill differences across timing, spread, and fee drag | `/tools/reconcile`, `Research33Lab.tsx` (Tab 02) | Live broker/feed attribution stream |
+| 9 | Size-aware liquidity | Walks L2 depth levels to compute VWAP fill, impact bps, and unfilled remainder by size | `/tools/capacity`, `Research33Lab.tsx` (Tab 02) | Live multi-venue L2 WebSocket books |
+| 10 | Connected exposures | Propagates bounded hypothetical venue outage + stablecoin discount shocks | `/tools/exposure`, `Research33Lab.tsx` (Tab 02) | Audited counterparty reserve & dependency inventory |
+| 11 | Event information value | Matched control event-study comparator separating association from causation | `extensions/brenna33/src/brenna33/research_tools.py`, `/tools/event-study` | Licensed point-in-time macro/prediction event archive |
+| 12 | Evaluated War Room | Multi-agent vs. single-pass comparison on accuracy, error catch rate, latency, and cost | `/tools/agent-comparison`, `AiWarRoom.tsx` | Live funded SDK evals & human blind grading |
+| 13 | Adversarial failure suite | Duplicate, stale, out-of-order, crossed-book, binary-float, and SSRF rejection tests | `extensions/brenna33/tests/test_boundaries.py`, `tests/test_boom1_platform.py` | Live provider chaos & spoofing drills |
+| 14 | Meaningful-change workflow | Thresholded `material-changes` filter surfacing impacted theses & review items | `/tools/material-changes` | Production alert delivery & user signal-to-noise study |
+| 15 | Portability, privacy & deletion | Rights-aware tenant export + honest `retention-inventory` (immutable logs vs. `age` backups) | `GET /export`, `/tools/retention-inventory`, `Research33Lab.tsx` (Tab 06) | Legal retention sign-off & key-shredding SOP on Linux host |
+| 16 | Focused BTC/ETH archive | Enforces `BTC/USD` & `ETH/USD` spot scope in thesis registry + SHA-256 backfill snapshots | `service.py`, `scripts/backfill_public_market_data.py` | Customer willingness-to-pay validation |
+| 17 | Independent forecasting challenge | Pre-deadline forecast locks + fixed-case Brier/log scoring | `kind="league"`, `/leagues/{id}/results` | External evaluator & live forward outcomes |
+| 18 | Incremental contribution | Paired Brier difference + block bootstrap CI verifying if a feed/agent earns its cost | `/tools/contribution`, `Research33Lab.tsx` (Tab 03) | Multi-month live ablation dataset |
+| 19 | Blind historical exercises | Redacts post-cutoff bars & pair labels until user locks probability assessment | `kind="blind_session"`, `Research33Lab.tsx` (Tab 04) | Curated unfamiliar licensed historical regimes |
+| 20 | Cost-aware alert preferences | Expected-loss alert threshold weighting false-alarm cost vs. missed-event cost | `/tools/alert-policy` | Team preference calibration |
+| 21 | Data-use permissions | Enforces `display`, `derived`, `share`, `export`, `ai` rights + expiry intersection | `evidence.py:Rights`, `authorize()` | Executed exchange/vendor data contracts |
+| 22 | Independent technical review | Append-only reviewer request & attestation ledger (`kind="review"`) | `service.py` | Actual external cryptography/quant auditors |
+| 23 | Design partners | Consent-gated (`consent=True`) partner observation & workflow value ledger | `kind="partner"` | Real design-partner interviews & paid pilots |
+| 24 | Commercial incentives | Conflict registry (`kind="conflict"`) gating `prepare_publication` | `service.py`, `/tools/disclosure` | Founder governance & real sponsor disclosures |
+| 25 | Corrections & incidents | `acknowledge` → `correct` → `close` linking affected theses; keeps `pending_delivery` honest | `kind="incident"`, `Research33Lab.tsx` (Tab 05) | Verified SMTP/webhook delivery receipts |
+| 26 | Reverse stress testing | Searches return × spread × slippage grids for combinations breaching loss threshold | `/tools/reverse-stress`, `Research33Lab.tsx` (Tab 02) | Empirical correlation/regime calibration |
+| 27 | Research committee mode | Independent sealed peer ballots hidden until review closes; preserves minority dissent | `kind="committee"`, `Research33Lab.tsx` (Tab 04) | Production multi-user MFA org deployment |
+| 28 | Missing-info investigator | Ranks candidate missing observations by expected entropy reduction per dollar under deadline | `/tools/information`, `Research33Lab.tsx` (Tab 05) | Empirical VOI calibration |
+| 29 | Private forecasting leagues | Organization-scoped member lists, cutoff enforcement, and abstention-aware leaderboards | `kind="league"` | Live team adoption & outcome feeds |
+| 30 | Research failure library | Structured failed-hypothesis archive with tag-overlap retrieval (`liquidity_mirage`, `lookahead`) | `GET /failures`, `Research33Lab.tsx` (Tab 05) | Ongoing post-mortem curation |
+| 31 | Bounded question generator | Proposes testable hypotheses with data/cost/stopping rules + allowlisted offline `run_task` | `/tools/questions`, `kind="experiment"` | Approved research compute budgets |
+| 32 | Embeddable verification API | Versioned `/research33/api/v2/research33/*` + `/api/v1/platform/receipts/verify` + OpenAPI | `backend/app/market/research33_bridge.py`, `extensions/brenna33/docs/openapi.json` | B2B API rate limits, SLA & data redistribution terms |
+| 33 | Customer-controlled environment | Zero-network core + Docker/Linux provisioning + inspectable retention/portability | `extensions/brenna33/Dockerfile`, `scripts/bootstrap_linux_prod.sh` | Enterprise VPC/on-prem security audit |

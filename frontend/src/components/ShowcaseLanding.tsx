@@ -16,7 +16,7 @@ import {
   VaultIcon,
 } from "./Icons";
 
-type ActiveView = "overview" | "market" | "treasury" | "business_os";
+type ActiveView = "overview" | "market" | "research33" | "treasury" | "business_os";
 type ProductKey = "market" | "treasury" | "business_os";
 
 interface QuoteData {
@@ -710,6 +710,7 @@ export function ShowcaseLanding({
             <ul className="space-y-1.5 text-muted">
               <li><button type="button" onClick={() => onLaunchApp("overview")} className="hover:text-ink">Executive Overview</button></li>
               <li><button type="button" onClick={() => onLaunchApp("market")} className="hover:text-ink">Crypto Intelligence</button></li>
+              <li><button type="button" onClick={() => onLaunchApp("research33")} className="text-accent-emerald hover:underline">Auditable Research Desk (33)</button></li>
               <li><button type="button" onClick={() => onLaunchApp("treasury")} className="hover:text-ink">Business Treasury</button></li>
               <li><button type="button" onClick={() => onLaunchApp("business_os")} className="hover:text-ink">7-Stage Business OS</button></li>
             </ul>

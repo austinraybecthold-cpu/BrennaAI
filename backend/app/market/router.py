@@ -290,3 +290,54 @@ async def m12_validate_claims(request: Request, _auth: AuthContext = Depends(_ge
         symbol=str(payload.get("symbol", "BTC-USD")),
         claims=list(payload.get("claims", [])),
     )
+
+
+@router.post("/research33/dsr-gate")
+async def m13_dsr_gate(request: Request, _auth: AuthContext = Depends(_get_market_auth)) -> dict[str, Any]:
+    """Evaluate Bailey & Lopez de Prado Deflated Sharpe Ratio across recorded trial count."""
+    from quant.engine.multiple_testing import deflated_sharpe_ratio
+
+    p = await request.json()
+    return deflated_sharpe_ratio(
+        observed_sharpe=Decimal(str(p.get("observed_sharpe", "1.85"))),
+        num_trials=int(p.get("num_trials", 24)),
+        sample_length=int(p.get("sample_length", 180)),
+        trial_sharpe_std=Decimal(str(p.get("trial_sharpe_std", "0.55"))),
+        skewness=Decimal(str(p.get("skewness", "-0.35"))),
+        kurtosis=Decimal(str(p.get("kurtosis", "4.80"))),
+    )
+
+
+@router.get("/research33/scorecard")
+def m14_gold_standard_scorecard(_auth: AuthContext = Depends(_get_market_auth)) -> dict[str, Any]:
+    """Return the 5-dimension recurring Gold-Standard Auditable Research Scorecard."""
+    return {
+        "positioning": "BrennaAI is an auditable crypto research desk: every conclusion has evidence, every forecast has an outcome, and every limitation stays visible.",
+        "dimensions": [
+            {
+                "dimension": "Research Reliability",
+                "metrics": "100% deterministic numeric claim binding · 0 unflagged unsupported numbers · explicit correction history",
+                "status": "enforced_in_code",
+            },
+            {
+                "dimension": "Forecast Quality",
+                "metrics": "Brier & log-score calibration bins · explicit abstention coverage · paired incremental contribution (#18)",
+                "status": "engine_verified_awaiting_forward_sample",
+            },
+            {
+                "dimension": "Robustness",
+                "metrics": "Reverse stress grid (#26) · depth-walking order-size capacity (#9) · Deflated Sharpe Ratio trial penalty (#7)",
+                "status": "enforced_in_code",
+            },
+            {
+                "dimension": "Operational Quality",
+                "metrics": "Exchange vs. local arrival timestamps (#2) · append-only SHA-256 tenant event chain · model health demotion (#5)",
+                "status": "enforced_in_code",
+            },
+            {
+                "dimension": "Customer Usefulness",
+                "metrics": "Material-change daily triage (#14) · cost-aware false-alarm policy (#20) · sealed committee dissent (#27)",
+                "status": "pilot_measurement_ready",
+            },
+        ],
+    }

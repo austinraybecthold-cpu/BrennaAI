@@ -1,0 +1,1 @@
+{"name":"brenna33-ui-components","private":true,"version":"0.2.0","scripts":{"typecheck":"tsc --noEmit"},"dependencies":{"react":"^19.0.0"},"devDependencies":{"typescript":"^5.7.0","@types/react":"^19.0.0"}}

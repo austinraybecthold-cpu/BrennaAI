@@ -38,6 +38,11 @@ done
 docker compose exec -T db psql -U postgres -d brenna -Atc \
   "SELECT rolname, rolsuper, rolbypassrls FROM pg_roles WHERE rolname LIKE '%app%';"
 
+echo "[4b/6] Applying 002_research33_schema.sql (append-only Research33 FORCE RLS ledger)..."
+if [ -f "$APP_DIR/infra/002_research33_schema.sql" ]; then
+  docker compose exec -T db psql -U postgres -d brenna < "$APP_DIR/infra/002_research33_schema.sql"
+fi
+
 echo "[5/6] Generating age backup keypair (if absent) & running encrypted backup + isolated restore drill..."
 mkdir -p "$HOME/.config/brenna-secrets"
 chmod 700 "$HOME/.config/brenna-secrets"

@@ -1,0 +1,16 @@
+name: brenna33-local
+services:
+  research33:
+    build: .
+    ports: ["127.0.0.1:8011:8011"]
+    environment:
+      BRENNA33_TOKENS_JSON: ${BRENNA33_TOKENS_JSON:?Generate .env.research33 first}
+      BRENNA33_STORE: /data/research33.sqlite3
+    volumes: ["research33:/data"]
+    read_only: true
+    tmpfs: ["/tmp:size=32m"]
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+volumes:
+  research33:

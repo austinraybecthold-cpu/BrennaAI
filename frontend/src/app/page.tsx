@@ -19,12 +19,13 @@ import {
 } from "../components/Icons";
 import { LegalDisclosuresModal, type LegalTab } from "../components/LegalDisclosuresModal";
 import { MarketWorkspace } from "../components/MarketWorkspace";
+import { Research33Lab } from "../components/Research33Lab";
 import { ShowcaseLanding } from "../components/ShowcaseLanding";
 import { TreasuryWorkspace } from "../components/TreasuryWorkspace";
 import { publicSiteCopy } from "../content/publicSiteCopy";
 import { apiFetch } from "../lib/api";
 
-type ActiveView = "overview" | "market" | "treasury" | "business_os";
+type ActiveView = "overview" | "market" | "research33" | "treasury" | "business_os";
 type ProductKey = "market" | "treasury" | "business_os";
 
 interface SessionInfo {
@@ -510,6 +511,7 @@ th{background:#f1f5f9}.mono{font-family:Consolas,monospace;font-size:12px;backgr
   const navItems: { key: ActiveView; label: string; tag: string; icon: React.ReactNode }[] = [
     { key: "overview", label: "Executive Overview", tag: "C-Suite", icon: <SparklesIcon className="h-4 w-4" /> },
     { key: "market", label: publicSiteCopy.products.marketIntelligence.name, tag: "Spot 1x", icon: <ChartCandleIcon className="h-4 w-4" /> },
+    { key: "research33", label: "Auditable Research Desk", tag: "33 Gold", icon: <ShieldCheckIcon className="h-4 w-4" /> },
     { key: "treasury", label: publicSiteCopy.products.businessTreasury.name, tag: "3 Vaults", icon: <VaultIcon className="h-4 w-4" /> },
     { key: "business_os", label: publicSiteCopy.products.businessOs.name, tag: "OS1–OS7", icon: <LayersIcon className="h-4 w-4" /> },
   ];
@@ -519,6 +521,7 @@ th{background:#f1f5f9}.mono{font-family:Consolas,monospace;font-size:12px;backgr
     { label: "View Public Flagship Showcase", run: () => setShowLanding(true) },
     { label: "Open Executive Overview (C-Suite Command)", run: () => { setShowLanding(false); setActiveView("overview"); } },
     { label: "Open Market Intelligence (Crypto Spot Desk)", run: () => { setShowLanding(false); setActiveView("market"); } },
+    { label: "Open Auditable Research Desk (All 33 Gold-Standard Tools)", run: () => { setShowLanding(false); setActiveView("research33"); } },
     { label: "Open Business Treasury (Segregated Vaults)", run: () => { setShowLanding(false); setActiveView("treasury"); } },
     { label: "Open 7-Stage Business OS", run: () => { setShowLanding(false); setActiveView("business_os"); } },
     { label: "Open Evidence & Memory Vault Drawer", run: () => { setShowLanding(false); openEvidenceDrawer(); } },
@@ -731,6 +734,13 @@ th{background:#f1f5f9}.mono{font-family:Consolas,monospace;font-size:12px;backgr
                           >
                             Open Crypto Desk
                             <ArrowRightIcon />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setActiveView("research33")}
+                            className="rounded-full border border-hairline border-accent-emerald/60 bg-verified-surface px-5 py-2.5 text-type-xs font-semibold text-verified transition hover:border-accent-emerald"
+                          >
+                            Auditable Research Desk (33)
                           </button>
                           <button
                             type="button"
@@ -987,26 +997,34 @@ th{background:#f1f5f9}.mono{font-family:Consolas,monospace;font-size:12px;backgr
                           <div className="font-mono text-[11px] uppercase tracking-widest text-accent-champagne">
                             {activeView === "market"
                               ? "Institutional Spot Desk · 1.0x Unlevered Policy"
-                              : activeView === "treasury"
-                                ? "Ring-Fenced Custody · 3 Segregated USDC Vaults"
-                                : "Autonomous Operations · 7-Stage Execution Spine"}
+                              : activeView === "research33"
+                                ? "Gold-Standard Auditable Research · 33 Capabilities"
+                                : activeView === "treasury"
+                                  ? "Ring-Fenced Custody · 3 Segregated USDC Vaults"
+                                  : "Autonomous Operations · 7-Stage Execution Spine"}
                           </div>
                           <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{activeNav.label}</h1>
                         </div>
                       </div>
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-full border border-hairline px-3.5 py-1.5 font-mono text-type-xs ${
-                          subs[activeView]
-                            ? "border-verified-border bg-verified-surface text-verified"
-                            : "border-denied-border bg-denied-surface text-denied"
-                        }`}
-                      >
-                        <span className={`h-1.5 w-1.5 rounded-full ${subs[activeView] ? "bg-accent-emerald" : "bg-denied"}`} />
-                        {subs[activeView] ? "Entitled · Policy Verified" : "Subscription Paused (HTTP 403)"}
-                      </span>
+                      {(() => {
+                        const entitled = activeView === "research33" ? subs.market : subs[activeView];
+                        return (
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-full border border-hairline px-3.5 py-1.5 font-mono text-type-xs ${
+                              entitled
+                                ? "border-verified-border bg-verified-surface text-verified"
+                                : "border-denied-border bg-denied-surface text-denied"
+                            }`}
+                          >
+                            <span className={`h-1.5 w-1.5 rounded-full ${entitled ? "bg-accent-emerald" : "bg-denied"}`} />
+                            {entitled ? "Entitled · Policy Verified" : "Subscription Paused (HTTP 403)"}
+                          </span>
+                        );
+                      })()}
                     </section>
 
                     {activeView === "market" && <MarketWorkspace token={token} onLoopStep={setActiveLoopStep} />}
+                    {activeView === "research33" && <Research33Lab token={token} onLoopStep={setActiveLoopStep} />}
                     {activeView === "treasury" && (
                       <TreasuryWorkspace token={token} onLoopStep={setActiveLoopStep} activeSpineStep={activeLoopStep} />
                     )}

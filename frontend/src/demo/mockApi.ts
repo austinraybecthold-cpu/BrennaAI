@@ -1,4 +1,5 @@
 import fixtures from "./fixtures.json";
+import { handleResearch33Mock } from "./research33Mock";
 
 export const IS_DEMO_STATIC = process.env.NEXT_PUBLIC_DEMO_STATIC === "true";
 
@@ -93,8 +94,12 @@ export async function mockApiFetch<T>(
   const body = parseBody(options);
 
   // Entitlement enforcement
-  if (p.startsWith("/api/v1/market") && !state.subs.market) {
+  if ((p.startsWith("/api/v1/market") || p.startsWith("/research33")) && !state.subs.market) {
     return fail(403, "Product subscription required: market");
+  }
+  const r33Res = handleResearch33Mock<T>(p, q, method, body);
+  if (r33Res !== null) {
+    return r33Res;
   }
   if (p.startsWith("/api/v1/treasury") && !state.subs.treasury) {
     return fail(403, "Product subscription required: treasury");

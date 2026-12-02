@@ -614,11 +614,26 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
 
     from backend.app.business_os.router import router as business_os_router
+    from backend.app.market.research33_bridge import build_research33_subapp
     from backend.app.market.router import router as market_router
     from backend.app.treasury.router import router as treasury_router
+
     app.include_router(business_os_router)
     app.include_router(market_router)
     app.include_router(treasury_router)
+
+    if cfg.database_url.startswith("sqlite:///") and ":memory:" not in cfg.database_url:
+        r33_sqlite = f"{cfg.database_url[10:]}_research33.sqlite3"
+    else:
+        import tempfile
+
+        tmp_fd = tempfile.NamedTemporaryFile(prefix="brenna_r33_", suffix=".sqlite3", delete=False)
+        tmp_fd.close()
+        r33_sqlite = tmp_fd.name
+    app.mount(
+        "/research33",
+        build_research33_subapp(session_factory=session_factory, settings=cfg, sqlite_path=r33_sqlite),
+    )
 
     return app
 

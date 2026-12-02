@@ -1,0 +1,31 @@
+{
+  "version": "0.2.0",
+  "delivery": "33-idea expansion add-on",
+  "scope": "BTC/ETH research and simulation",
+  "ideas_mapped": 33,
+  "all_33_production_complete": false,
+  "implemented": [
+    "Deterministic research/numeric engines",
+    "Real SQLite transactional tenant event store",
+    "Tenant/role-aware lifecycle service",
+    "Versioned FastAPI API + local workbench",
+    "PostgreSQL adapter + RLS schema (integration unexecuted)",
+    "React original-project integration components",
+    "Bounded allowlisted offline experiment executor",
+    "Rights/disclosure/export enforcement",
+    "33-item integration map + no-overwrite installer"
+  ],
+  "verified_test_count": 120,
+  "next_exact_task": "Reproduce extension checks, inspect current Antigravity project, stage extension safely, bridge actual authenticated tenant context, apply next PostgreSQL migration and run integration acceptance.",
+  "unexecuted": [
+    "PostgreSQL/RLS real-cluster execution",
+    "Docker container startup",
+    "Current original-project auth/database/UI integration",
+    "Rendered browser visual/E2E review",
+    "Actual live provider/market/economic evaluation",
+    "Independent audits/customer interviews/legal approvals"
+  ],
+  "public_hosting_created": false,
+  "paid_calls_made": false,
+  "original_master_pdf_modified": false
+}

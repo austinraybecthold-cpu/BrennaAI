@@ -19,7 +19,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 7 0 R >>
 endobj
 7 0 obj
-<< /Length 6836 >>
+<< /Length 6851 >>
 stream
 0.047 0.082 0.165 rg 44.0 599.0 524.0 149.0 re f
 0.063 0.725 0.506 rg 44.0 599.0 524.0 4.0 re f
@@ -30,7 +30,7 @@ BT /F1 9.5 Tf 0.80 0.84 0.90 rg 62.0 664.0 Td (Your end-to-end master reference 
 BT /F1 9.5 Tf 0.80 0.84 0.90 rg 62.0 651.0 Td (9-stage cryptographic control spine, 4-venue institutional quant engine, live demo) Tj ET
 BT /F1 9.5 Tf 0.80 0.84 0.90 rg 62.0 638.0 Td (script, and due-diligence Q&A.) Tj ET
 0.25 0.32 0.44 RG 0.5 w 62.0 627.0 m 550.0 627.0 l S
-BT /F3 8.0 Tf 0.99 0.88 0.52 rg 62.0 615.0 Td (Presenter: Austin Reynolds  |  Live: brenna-ai-platform-2026.web.app  |  50/50 Tests PASS) Tj ET
+BT /F3 8.0 Tf 0.99 0.88 0.52 rg 62.0 615.0 Td (Presenter: Austin Reynolds  |  Live: brenna-ai-platform-2026.web.app  |  56/56 Tests + 33 Research Suite) Tj ET
 BT /F2 12.5 Tf 0.059 0.090 0.165 rg 44.0 577.0 Td (1. The 30-Second Elevator Pitch & Category Thesis) Tj ET
 0.063 0.725 0.506 RG 1.4 w 44.0 572.0 m 184.0 572.0 l S
 0.85 0.88 0.92 RG 0.6 w 184.0 572.0 m 568.0 572.0 l S
@@ -101,7 +101,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 9 0 R >>
 endobj
 9 0 obj
-<< /Length 8534 >>
+<< /Length 8184 >>
 stream
 0.063 0.725 0.506 rg 48.0 750.5 3.0 3.0 re f
 BT 57.0 748.0 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Revocable Cross-Product Grants & Memory Vault: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (Data only crosses product boundaries via) Tj ET
@@ -135,63 +135,53 @@ BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 477.9 Td (with embargo windows.) Tj ET
 BT 57.0 462.8 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (1.0x Spot Paper Broker, Kill Switch & 24h Post-Mortem: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (Enforces all 4 feed heartbeats,) Tj ET
 BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 450.2 Td (spread caps, daily drawdown limits, position caps, instant Kill Switch, and genesis-) Tj ET
 BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 437.6 Td (linked SHA-256 receipts with automatic 24h realized price post-mortems.) Tj ET
-BT /F2 12.5 Tf 0.059 0.090 0.165 rg 44.0 414.5 Td (4. Pillar 2: Segregated Business Treasury & Digital Twin) Tj ET
-0.063 0.725 0.506 RG 1.4 w 44.0 409.5 m 184.0 409.5 l S
-0.85 0.88 0.92 RG 0.6 w 184.0 409.5 m 568.0 409.5 l S
-BT /F1 9.5 Tf 0.12 0.16 0.23 rg 44.0 396.5 Td (Built for CFOs and modern businesses managing stablecoin operating reserves \(local) Tj ET
-BT /F1 9.5 Tf 0.12 0.16 0.23 rg 44.0 383.5 Td (`TEST_USDC_6DEC` simulation prior to any Phase II mainnet gate\):) Tj ET
-0.063 0.725 0.506 rg 48.0 369.0 3.0 3.0 re f
-BT 57.0 366.5 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Three Ring-Fenced Treasury Vaults: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (Separates Operating Liquidity, Tax Reserve \(locked) Tj ET
-BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 353.9 Td (from routine sweeps\), and Yield-Eligible capital with real-time SVG allocation visuals.) Tj ET
-0.063 0.725 0.506 rg 48.0 341.3 3.0 3.0 re f
-BT 57.0 338.8 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Pre-Execution Digital Twin Stress Engine: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (Simulates 1,000+ scheduled payables against) Tj ET
-BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 326.2 Td (Stablecoin Depeg haircuts, Settlement Latency spikes, and RPC Outages -- calculating) Tj ET
-BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 313.6 Td (Cash Floor, Obligation Coverage %, and Liquidity Breach Risk before execution.) Tj ET
-0.063 0.725 0.506 rg 48.0 301.0 3.0 3.0 re f
-BT 57.0 298.5 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Allowlist Enforcement & Blockchain Reorg Recovery: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (Blocks unapproved destination) Tj ET
-BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 285.9 Td (addresses pre-flight, and includes a Reorg Simulator that detects dropped blocks and) Tj ET
-BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 273.3 Td (posts compensating reversal entries automatically.) Tj ET
-BT /F2 12.5 Tf 0.059 0.090 0.165 rg 44.0 250.2 Td (5. Pillar 3: 7-Stage Business Operating System \(OS1-OS7\)) Tj ET
-0.063 0.725 0.506 RG 1.4 w 44.0 245.2 m 184.0 245.2 l S
-0.85 0.88 0.92 RG 0.6 w 184.0 245.2 m 568.0 245.2 l S
-BT /F1 9.5 Tf 0.12 0.16 0.23 rg 44.0 232.2 Td (A complete fiat/traditional enterprise operating suite requiring zero crypto knowledge or) Tj ET
-BT /F1 9.5 Tf 0.12 0.16 0.23 rg 44.0 219.2 Td (wallets:) Tj ET
-0.059 0.090 0.165 rg 44.0 182.2 524.0 20.0 re f
-BT /F2 8.5 Tf 1 1 1 rg 50.0 188.7 Td (Stage) Tj ET
-BT /F2 8.5 Tf 1 1 1 rg 112.9 188.7 Td (Module Name) Tj ET
-BT /F2 8.5 Tf 1 1 1 rg 270.1 188.7 Td (Concrete Business Value) Tj ET
-1 1 1 rg 44.0 151.8 524.0 30.4 re f
-0.80 0.84 0.90 RG 0.5 w 44.0 151.8 524.0 30.4 re S
-BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 170.2 Td (OS1) Tj ET
-0.80 0.84 0.90 RG 0.5 w 106.9 151.8 m 106.9 182.2 l S
-BT /F1 8.4 Tf 0.10 0.14 0.22 rg 112.9 170.2 Td (Operational Immune System) Tj ET
-0.80 0.84 0.90 RG 0.5 w 264.1 151.8 m 264.1 182.2 l S
-BT /F1 8.4 Tf 0.10 0.14 0.22 rg 270.1 170.2 Td (Scans AR/AP & service logs to catch duplicate vendor invoices,) Tj ET
-BT /F1 8.4 Tf 0.10 0.14 0.22 rg 270.1 159.0 Td (margin erosion, and SLA drift while suppressing noise.) Tj ET
-0.969 0.980 0.992 rg 44.0 121.4 524.0 30.4 re f
-0.80 0.84 0.90 RG 0.5 w 44.0 121.4 524.0 30.4 re S
-BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 139.8 Td (OS2) Tj ET
-0.80 0.84 0.90 RG 0.5 w 106.9 121.4 m 106.9 151.8 l S
-BT /F1 8.4 Tf 0.10 0.14 0.22 rg 112.9 139.8 Td (Exact-Decimal Decision Lab) Tj ET
-0.80 0.84 0.90 RG 0.5 w 264.1 121.4 m 264.1 151.8 l S
-BT /F1 8.4 Tf 0.10 0.14 0.22 rg 270.1 139.8 Td (Interactive break-even, runway, and hiring ROI calculators) Tj ET
-BT /F1 8.4 Tf 0.10 0.14 0.22 rg 270.1 128.6 Td (built on exact `Decimal` math \(zero float rounding bugs\).) Tj ET
-1 1 1 rg 44.0 91.0 524.0 30.4 re f
-0.80 0.84 0.90 RG 0.5 w 44.0 91.0 524.0 30.4 re S
-BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 109.4 Td (OS3) Tj ET
-0.80 0.84 0.90 RG 0.5 w 106.9 91.0 m 106.9 121.4 l S
-BT /F1 8.4 Tf 0.10 0.14 0.22 rg 112.9 109.4 Td (Constrained AppSpec Builder) Tj ET
-0.80 0.84 0.90 RG 0.5 w 264.1 91.0 m 264.1 121.4 l S
-BT /F1 8.4 Tf 0.10 0.14 0.22 rg 270.1 109.4 Td (Builds internal workflow micro-apps from strict JSON schemas) Tj ET
-BT /F1 8.4 Tf 0.10 0.14 0.22 rg 270.1 98.2 Td (-- deterministically rejecting JS/SQL/shell injection.) Tj ET
-0.969 0.980 0.992 rg 44.0 60.6 524.0 30.4 re f
-0.80 0.84 0.90 RG 0.5 w 44.0 60.6 524.0 30.4 re S
-BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 79.0 Td (OS4) Tj ET
-0.80 0.84 0.90 RG 0.5 w 106.9 60.6 m 106.9 91.0 l S
-BT /F1 8.4 Tf 0.10 0.14 0.22 rg 112.9 79.0 Td (Relational Continuity Graph) Tj ET
-0.80 0.84 0.90 RG 0.5 w 264.1 60.6 m 264.1 91.0 l S
-BT /F1 8.4 Tf 0.10 0.14 0.22 rg 270.1 79.0 Td (Opt-in workflow handoff & key-person dependency mapping) Tj ET
-BT /F1 8.4 Tf 0.10 0.14 0.22 rg 270.1 67.8 Td (\(enforces observer consent before recording\).) Tj ET
+0.063 0.725 0.506 rg 48.0 425.0 3.0 3.0 re f
+BT 57.0 422.5 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (33-Capability Auditable Research Desk \(`Research33`\): ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (Adds frozen thesis lifecycles,) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 409.9 Td (exchange vs. arrival PIT timestamps, software-verified numeric claims, Reverse Stress) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 397.3 Td (grids \(#26\), L2 depth-walking capacity \(#9\), Deflated Sharpe Ratio \(#7\), Paired Feature) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 384.7 Td (Contribution \(#18\), Sealed Committee ballots \(#27\), Blind Replay \(#19\), Failure Library) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 372.1 Td (\(#30\), VOI Ranker \(#28\), and Incident Corrections \(#25\).) Tj ET
+BT /F2 12.5 Tf 0.059 0.090 0.165 rg 44.0 349.0 Td (4. Pillar 2: Segregated Business Treasury & Digital Twin) Tj ET
+0.063 0.725 0.506 RG 1.4 w 44.0 344.0 m 184.0 344.0 l S
+0.85 0.88 0.92 RG 0.6 w 184.0 344.0 m 568.0 344.0 l S
+BT /F1 9.5 Tf 0.12 0.16 0.23 rg 44.0 331.0 Td (Built for CFOs and modern businesses managing stablecoin operating reserves \(local) Tj ET
+BT /F1 9.5 Tf 0.12 0.16 0.23 rg 44.0 318.0 Td (`TEST_USDC_6DEC` simulation prior to any Phase II mainnet gate\):) Tj ET
+0.063 0.725 0.506 rg 48.0 303.5 3.0 3.0 re f
+BT 57.0 301.0 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Three Ring-Fenced Treasury Vaults: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (Separates Operating Liquidity, Tax Reserve \(locked) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 288.4 Td (from routine sweeps\), and Yield-Eligible capital with real-time SVG allocation visuals.) Tj ET
+0.063 0.725 0.506 rg 48.0 275.8 3.0 3.0 re f
+BT 57.0 273.3 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Pre-Execution Digital Twin Stress Engine: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (Simulates 1,000+ scheduled payables against) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 260.7 Td (Stablecoin Depeg haircuts, Settlement Latency spikes, and RPC Outages -- calculating) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 248.1 Td (Cash Floor, Obligation Coverage %, and Liquidity Breach Risk before execution.) Tj ET
+0.063 0.725 0.506 rg 48.0 235.5 3.0 3.0 re f
+BT 57.0 233.0 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Allowlist Enforcement & Blockchain Reorg Recovery: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (Blocks unapproved destination) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 220.4 Td (addresses pre-flight, and includes a Reorg Simulator that detects dropped blocks and) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 207.8 Td (posts compensating reversal entries automatically.) Tj ET
+BT /F2 12.5 Tf 0.059 0.090 0.165 rg 44.0 184.7 Td (5. Pillar 3: 7-Stage Business Operating System \(OS1-OS7\)) Tj ET
+0.063 0.725 0.506 RG 1.4 w 44.0 179.7 m 184.0 179.7 l S
+0.85 0.88 0.92 RG 0.6 w 184.0 179.7 m 568.0 179.7 l S
+BT /F1 9.5 Tf 0.12 0.16 0.23 rg 44.0 166.7 Td (A complete fiat/traditional enterprise operating suite requiring zero crypto knowledge or) Tj ET
+BT /F1 9.5 Tf 0.12 0.16 0.23 rg 44.0 153.7 Td (wallets:) Tj ET
+0.059 0.090 0.165 rg 44.0 116.7 524.0 20.0 re f
+BT /F2 8.5 Tf 1 1 1 rg 50.0 123.2 Td (Stage) Tj ET
+BT /F2 8.5 Tf 1 1 1 rg 112.9 123.2 Td (Module Name) Tj ET
+BT /F2 8.5 Tf 1 1 1 rg 270.1 123.2 Td (Concrete Business Value) Tj ET
+1 1 1 rg 44.0 86.3 524.0 30.4 re f
+0.80 0.84 0.90 RG 0.5 w 44.0 86.3 524.0 30.4 re S
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 104.7 Td (OS1) Tj ET
+0.80 0.84 0.90 RG 0.5 w 106.9 86.3 m 106.9 116.7 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 112.9 104.7 Td (Operational Immune System) Tj ET
+0.80 0.84 0.90 RG 0.5 w 264.1 86.3 m 264.1 116.7 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 270.1 104.7 Td (Scans AR/AP & service logs to catch duplicate vendor invoices,) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 270.1 93.5 Td (margin erosion, and SLA drift while suppressing noise.) Tj ET
+0.969 0.980 0.992 rg 44.0 55.9 524.0 30.4 re f
+0.80 0.84 0.90 RG 0.5 w 44.0 55.9 524.0 30.4 re S
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 74.3 Td (OS2) Tj ET
+0.80 0.84 0.90 RG 0.5 w 106.9 55.9 m 106.9 86.3 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 112.9 74.3 Td (Exact-Decimal Decision Lab) Tj ET
+0.80 0.84 0.90 RG 0.5 w 264.1 55.9 m 264.1 86.3 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 270.1 74.3 Td (Interactive break-even, runway, and hiring ROI calculators) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 270.1 63.1 Td (built on exact `Decimal` math \(zero float rounding bugs\).) Tj ET
 0.82 0.86 0.90 RG 0.6 w 44.0 38.0 m 568.0 38.0 l S
 BT /F1 7.8 Tf 0.40 0.46 0.55 rg 44.0 26.0 Td (BrennaAI Executive Pitch & System Bible | Prepared for Austin Reynolds | Confidential) Tj ET
 BT /F3 7.8 Tf 0.40 0.46 0.55 rg 506.0 26.0 Td (Page 2 of 3) Tj ET
@@ -201,7 +191,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 11 0 R >>
 endobj
 11 0 obj
-<< /Length 6642 >>
+<< /Length 7766 >>
 stream
 0.059 0.090 0.165 rg 44.0 728.0 524.0 20.0 re f
 BT /F2 8.5 Tf 1 1 1 rg 50.0 734.5 Td (Stage) Tj ET
@@ -209,69 +199,85 @@ BT /F2 8.5 Tf 1 1 1 rg 112.9 734.5 Td (Module Name) Tj ET
 BT /F2 8.5 Tf 1 1 1 rg 270.1 734.5 Td (Concrete Business Value) Tj ET
 1 1 1 rg 44.0 697.6 524.0 30.4 re f
 0.80 0.84 0.90 RG 0.5 w 44.0 697.6 524.0 30.4 re S
-BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 716.0 Td (OS5) Tj ET
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 716.0 Td (OS3) Tj ET
 0.80 0.84 0.90 RG 0.5 w 106.9 697.6 m 106.9 728.0 l S
-BT /F1 8.4 Tf 0.10 0.14 0.22 rg 112.9 716.0 Td (Aggregate Buying Co-op) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 112.9 716.0 Td (Constrained AppSpec Builder) Tj ET
 0.80 0.84 0.90 RG 0.5 w 264.1 697.6 m 264.1 728.0 l S
-BT /F1 8.4 Tf 0.10 0.14 0.22 rg 270.1 716.0 Td (Pools purchasing volume across tenants to unlock supplier) Tj ET
-BT /F1 8.4 Tf 0.10 0.14 0.22 rg 270.1 704.8 Td (discounts without leaking tenant identity or unit prices.) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 270.1 716.0 Td (Builds internal workflow micro-apps from strict JSON schemas) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 270.1 704.8 Td (-- deterministically rejecting JS/SQL/shell injection.) Tj ET
 0.969 0.980 0.992 rg 44.0 667.2 524.0 30.4 re f
 0.80 0.84 0.90 RG 0.5 w 44.0 667.2 524.0 30.4 re S
-BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 685.6 Td (OS6) Tj ET
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 685.6 Td (OS4) Tj ET
 0.80 0.84 0.90 RG 0.5 w 106.9 667.2 m 106.9 697.6 l S
-BT /F1 8.4 Tf 0.10 0.14 0.22 rg 112.9 685.6 Td (Bounded Resolution Engine) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 112.9 685.6 Td (Relational Continuity Graph) Tj ET
 0.80 0.84 0.90 RG 0.5 w 264.1 667.2 m 264.1 697.6 l S
-BT /F1 8.4 Tf 0.10 0.14 0.22 rg 270.1 685.6 Td (Drafts dollar-capped remediation & SLA credit proposals) Tj ET
-BT /F1 8.4 Tf 0.10 0.14 0.22 rg 270.1 674.4 Td (governed by human approval thresholds.) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 270.1 685.6 Td (Opt-in workflow handoff & key-person dependency mapping) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 270.1 674.4 Td (\(enforces observer consent before recording\).) Tj ET
 1 1 1 rg 44.0 636.8 524.0 30.4 re f
 0.80 0.84 0.90 RG 0.5 w 44.0 636.8 524.0 30.4 re S
-BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 655.2 Td (OS7) Tj ET
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 655.2 Td (OS5) Tj ET
 0.80 0.84 0.90 RG 0.5 w 106.9 636.8 m 106.9 667.2 l S
-BT /F1 8.4 Tf 0.10 0.14 0.22 rg 112.9 655.2 Td (Cryptographic Proof Ledger) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 112.9 655.2 Td (Aggregate Buying Co-op) Tj ET
 0.80 0.84 0.90 RG 0.5 w 264.1 636.8 m 264.1 667.2 l S
-BT /F1 8.4 Tf 0.10 0.14 0.22 rg 270.1 655.2 Td (Produces SHA-256 verification certificates for every approved) Tj ET
-BT /F1 8.4 Tf 0.10 0.14 0.22 rg 270.1 644.0 Td (operational action.) Tj ET
-BT /F2 12.5 Tf 0.059 0.090 0.165 rg 44.0 620.8 Td (6. Your 4-Minute High-Impact Live Demo Script) Tj ET
-0.063 0.725 0.506 RG 1.4 w 44.0 615.8 m 184.0 615.8 l S
-0.85 0.88 0.92 RG 0.6 w 184.0 615.8 m 568.0 615.8 l S
-BT /F1 9.5 Tf 0.12 0.16 0.23 rg 44.0 602.8 Td (Open `https://brenna-ai-platform-2026.web.app` and walk prospects through this exact) Tj ET
-BT /F1 9.5 Tf 0.12 0.16 0.23 rg 44.0 589.8 Td (4-minute flow:) Tj ET
-0.063 0.725 0.506 rg 48.0 575.3 3.0 3.0 re f
-BT 57.0 572.8 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Minute 1 -- Showcase Landing Authority: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (Click BTC / ETH / SOL inside the live hero) Tj ET
-BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 560.2 Td (terminal, highlight the 4-Specialist Council preview and 9-Stage Closed-Loop diagram,) Tj ET
-BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 547.6 Td (then click 'Launch Live Platform' \(or '60s Guided Tour'\).) Tj ET
-0.063 0.725 0.506 rg 48.0 535.0 3.0 3.0 re f
-BT 57.0 532.5 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Minute 2 -- Crypto Spot Intelligence: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (Show BTC-USD OHLC candlesticks + VPIN gauge,) Tj ET
-BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 519.9 Td (inspect the 4-Feed Institutional Telemetry & 24h SHA-256 Post-Mortem Chain, run the) Tj ET
-BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 507.3 Td (Specialist Council stream, and place a $1,000 1.0x Spot Buy into the Order Blotter.) Tj ET
-0.063 0.725 0.506 rg 48.0 494.7 3.0 3.0 re f
-BT 57.0 492.2 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Minute 3 -- Business Treasury: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (Switch to Business Treasury, trigger a Severe Depeg +) Tj ET
-BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 479.6 Td (RPC Stress Digital Twin run, execute an allowlisted payout intent, and click 'Simulate) Tj ET
-BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 467.0 Td (Reorg Recovery'.) Tj ET
-0.063 0.725 0.506 rg 48.0 454.4 3.0 3.0 re f
-BT 57.0 451.9 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Minute 4 -- Business OS & Spine Controls: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (Step through OS1 Immune System -> OS2 Break-) Tj ET
-BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 439.3 Td (Even -> OS3 Safe App Builder -> OS7 Proof Certificate, then open 'Spine & Controls' to) Tj ET
-BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 426.7 Td (demonstrate live 403 subscription gating and 1-click grant revocation.) Tj ET
-BT /F2 12.5 Tf 0.059 0.090 0.165 rg 44.0 403.6 Td (7. Investor & Quant Due-Diligence Q&A Cheat Sheet) Tj ET
-0.063 0.725 0.506 RG 1.4 w 44.0 398.6 m 184.0 398.6 l S
-0.85 0.88 0.92 RG 0.6 w 184.0 398.6 m 568.0 398.6 l S
-0.063 0.725 0.506 rg 48.0 388.1 3.0 3.0 re f
-BT 57.0 385.6 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Q: Do you custody user funds or hold exchange trading keys?: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (A: Never. Crypto) Tj ET
-BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 373.0 Td (Intelligence is non-custodial spot research and 1.0x paper simulation, and Business) Tj ET
-BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 360.4 Td (Treasury is a policy & simulation control plane. Zero custody liability.) Tj ET
-0.063 0.725 0.506 rg 48.0 347.8 3.0 3.0 re f
-BT 57.0 345.3 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Q: How do you stop LLM hallucinations from corrupting numbers?: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (A: LLMs never calculate) Tj ET
-BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 332.7 Td (math -- Python `Decimal` engines compute every metric, our War Room validates citation) Tj ET
-BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 320.1 Td (IDs against stored records, and deterministic risk code + human approval gate every) Tj ET
-BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 307.5 Td (action.) Tj ET
-0.063 0.725 0.506 rg 48.0 294.9 3.0 3.0 re f
-BT 57.0 292.4 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Q: Is your VPIN bulk-classified or trade-signed?: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (A: It is an equal-volume signed-trade) Tj ET
-BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 279.8 Td (VPIN toxicity proxy using explicit aggressor side labels and excluding partial buckets) Tj ET
-BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 267.2 Td (-- which we disclose explicitly in both UI and docs.) Tj ET
-0.063 0.725 0.506 rg 48.0 254.6 3.0 3.0 re f
-BT 57.0 252.1 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Q: What are your non-negotiable truth guardrails?: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (A: We never fabricate historical) Tj ET
-BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 239.5 Td (alpha or backtest lift, we clearly label fixture demo mode vs. live TimescaleDB) Tj ET
-BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 226.9 Td (ingestion, and we market strictly as software analytics rather than investment advice.) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 270.1 655.2 Td (Pools purchasing volume across tenants to unlock supplier) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 270.1 644.0 Td (discounts without leaking tenant identity or unit prices.) Tj ET
+0.969 0.980 0.992 rg 44.0 606.4 524.0 30.4 re f
+0.80 0.84 0.90 RG 0.5 w 44.0 606.4 524.0 30.4 re S
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 624.8 Td (OS6) Tj ET
+0.80 0.84 0.90 RG 0.5 w 106.9 606.4 m 106.9 636.8 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 112.9 624.8 Td (Bounded Resolution Engine) Tj ET
+0.80 0.84 0.90 RG 0.5 w 264.1 606.4 m 264.1 636.8 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 270.1 624.8 Td (Drafts dollar-capped remediation & SLA credit proposals) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 270.1 613.6 Td (governed by human approval thresholds.) Tj ET
+1 1 1 rg 44.0 576.0 524.0 30.4 re f
+0.80 0.84 0.90 RG 0.5 w 44.0 576.0 524.0 30.4 re S
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 594.4 Td (OS7) Tj ET
+0.80 0.84 0.90 RG 0.5 w 106.9 576.0 m 106.9 606.4 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 112.9 594.4 Td (Cryptographic Proof Ledger) Tj ET
+0.80 0.84 0.90 RG 0.5 w 264.1 576.0 m 264.1 606.4 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 270.1 594.4 Td (Produces SHA-256 verification certificates for every approved) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 270.1 583.2 Td (operational action.) Tj ET
+BT /F2 12.5 Tf 0.059 0.090 0.165 rg 44.0 560.0 Td (6. Your 4-Minute High-Impact Live Demo Script) Tj ET
+0.063 0.725 0.506 RG 1.4 w 44.0 555.0 m 184.0 555.0 l S
+0.85 0.88 0.92 RG 0.6 w 184.0 555.0 m 568.0 555.0 l S
+BT /F1 9.5 Tf 0.12 0.16 0.23 rg 44.0 542.0 Td (Open `https://brenna-ai-platform-2026.web.app` and walk prospects through this exact) Tj ET
+BT /F1 9.5 Tf 0.12 0.16 0.23 rg 44.0 529.0 Td (4-minute flow:) Tj ET
+0.063 0.725 0.506 rg 48.0 514.5 3.0 3.0 re f
+BT 57.0 512.0 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Minute 1 -- Showcase Landing Authority: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (Click BTC / ETH / SOL inside the live hero) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 499.4 Td (terminal, highlight the 4-Specialist Council preview and 9-Stage Closed-Loop diagram,) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 486.8 Td (then click 'Launch Live Platform' \(or '60s Guided Tour'\).) Tj ET
+0.063 0.725 0.506 rg 48.0 474.2 3.0 3.0 re f
+BT 57.0 471.7 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Minute 2 -- Crypto Spot Intelligence: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (Show BTC-USD OHLC candlesticks + VPIN gauge,) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 459.1 Td (inspect the 4-Feed Institutional Telemetry & 24h SHA-256 Post-Mortem Chain, run the) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 446.5 Td (Specialist Council stream, and place a $1,000 1.0x Spot Buy into the Order Blotter.) Tj ET
+0.063 0.725 0.506 rg 48.0 433.9 3.0 3.0 re f
+BT 57.0 431.4 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Minute 3 -- Business Treasury: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (Switch to Business Treasury, trigger a Severe Depeg +) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 418.8 Td (RPC Stress Digital Twin run, execute an allowlisted payout intent, and click 'Simulate) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 406.2 Td (Reorg Recovery'.) Tj ET
+0.063 0.725 0.506 rg 48.0 393.6 3.0 3.0 re f
+BT 57.0 391.1 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Minute 4 -- Business OS & Spine Controls: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (Step through OS1 Immune System -> OS2 Break-) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 378.5 Td (Even -> OS3 Safe App Builder -> OS7 Proof Certificate, then open 'Spine & Controls' to) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 365.9 Td (demonstrate live 403 subscription gating and 1-click grant revocation.) Tj ET
+BT /F2 12.5 Tf 0.059 0.090 0.165 rg 44.0 342.8 Td (7. Investor & Quant Due-Diligence Q&A Cheat Sheet) Tj ET
+0.063 0.725 0.506 RG 1.4 w 44.0 337.8 m 184.0 337.8 l S
+0.85 0.88 0.92 RG 0.6 w 184.0 337.8 m 568.0 337.8 l S
+0.063 0.725 0.506 rg 48.0 327.3 3.0 3.0 re f
+BT 57.0 324.8 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Q: Do you custody user funds or hold exchange trading keys?: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (A: Never. Crypto) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 312.2 Td (Intelligence is non-custodial spot research and 1.0x paper simulation, and Business) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 299.6 Td (Treasury is a policy & simulation control plane. Zero custody liability.) Tj ET
+0.063 0.725 0.506 rg 48.0 287.0 3.0 3.0 re f
+BT 57.0 284.5 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Q: How do you stop LLM hallucinations from corrupting numbers?: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (A: LLMs never calculate) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 271.9 Td (math -- Python `Decimal` engines compute every metric, our War Room validates citation) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 259.3 Td (IDs against stored records, and deterministic risk code + human approval gate every) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 246.7 Td (action.) Tj ET
+0.063 0.725 0.506 rg 48.0 234.1 3.0 3.0 re f
+BT 57.0 231.6 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Q: Is your VPIN bulk-classified or trade-signed?: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (A: It is an equal-volume signed-trade) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 219.0 Td (VPIN toxicity proxy using explicit aggressor side labels and excluding partial buckets) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 206.4 Td (-- which we disclose explicitly in both UI and docs.) Tj ET
+0.063 0.725 0.506 rg 48.0 193.8 3.0 3.0 re f
+BT 57.0 191.3 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Q: What are your non-negotiable truth guardrails?: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (A: We never fabricate historical) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 178.7 Td (alpha or backtest lift, we clearly label fixture demo mode vs. live TimescaleDB) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 166.1 Td (ingestion, and we market strictly as software analytics rather than investment advice.) Tj ET
 0.82 0.86 0.90 RG 0.6 w 44.0 38.0 m 568.0 38.0 l S
 BT /F1 7.8 Tf 0.40 0.46 0.55 rg 44.0 26.0 Td (BrennaAI Executive Pitch & System Bible | Prepared for Austin Reynolds | Confidential) Tj ET
 BT /F3 7.8 Tf 0.40 0.46 0.55 rg 506.0 26.0 Td (Page 3 of 3) Tj ET
@@ -287,12 +293,12 @@ xref
 0000000333 00000 n 
 0000000428 00000 n 
 0000000574 00000 n 
-0000007462 00000 n 
-0000007608 00000 n 
-0000016194 00000 n 
-0000016342 00000 n 
+0000007477 00000 n 
+0000007623 00000 n 
+0000015859 00000 n 
+0000016007 00000 n 
 trailer
 << /Size 12 /Root 1 0 R >>
 startxref
-23037
+23826
 %%EOF

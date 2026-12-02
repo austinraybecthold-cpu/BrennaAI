@@ -1,0 +1,51 @@
+{
+  "checked_at": "2026-12-02T05:16:29.500954+00:00",
+  "tests_passed": 120,
+  "commands": [
+    {
+      "name": "lint",
+      "exit_code": 0,
+      "evidence": "docs/verification/lint.txt"
+    },
+    {
+      "name": "types",
+      "exit_code": 0,
+      "evidence": "docs/verification/types.txt"
+    },
+    {
+      "name": "tests",
+      "exit_code": 0,
+      "evidence": "docs/verification/tests.txt"
+    },
+    {
+      "name": "compile",
+      "exit_code": 0,
+      "evidence": "docs/verification/compile.txt"
+    },
+    {
+      "name": "react_types",
+      "exit_code": 0,
+      "evidence": "docs/verification/react_types.txt"
+    }
+  ],
+  "wheel_built": true,
+  "wheel_includes_workbench": true,
+  "unexecuted": [
+    "PostgreSQL and real RLS",
+    "Docker startup",
+    "Original app integration",
+    "Browser rendered visual and E2E",
+    "Live-market and provider validation",
+    "Independent human/commercial/legal gates"
+  ],
+  "paid_provider_calls_made": false,
+  "market_api_calls_made": false,
+  "public_hosting_created": false,
+  "installer_checks": {
+    "dry_run_writes_nothing": true,
+    "fresh_install_succeeds": true,
+    "identical_repeat_is_noop": true,
+    "different_existing_files_refused": true,
+    "existing_project_preserved": true
+  }
+}

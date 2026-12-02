@@ -1,0 +1,26 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+[project]
+name = "brenna33"
+version = "0.2.0"
+requires-python = ">=3.12"
+dependencies = []
+[project.optional-dependencies]
+api = ["fastapi", "uvicorn", "pydantic"]
+postgres = ["psycopg[binary]"]
+[dependency-groups]
+dev = ["pytest", "ruff", "mypy", "fastapi", "httpx", "httpx2"]
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501", "B008"]
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true
