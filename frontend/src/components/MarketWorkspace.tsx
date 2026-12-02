@@ -5,7 +5,7 @@ import { publicSiteCopy } from "../content/publicSiteCopy";
 import { apiFetch } from "../lib/api";
 import { AiWarRoom } from "./AiWarRoom";
 import { CryptoTrendChart, EquityCurveChart, MicrostructureBars, SparklineSvg } from "./Charts";
-import { CryptoTokenIcon, ShieldCheckIcon } from "./Icons";
+import { CopyButton, CryptoTokenIcon, ShieldCheckIcon } from "./Icons";
 
 interface Props {
   token: string | null;
@@ -133,6 +133,21 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
   const [replay, setReplay] = useState<{ net_return: string; max_drawdown: string; beats_baseline: boolean } | null>(null);
   const [walkForward, setWalkForward] = useState<{ leakage_check: string; selected_model: string } | null>(null);
   const [brokerLog, setBrokerLog] = useState<string | null>(null);
+  const [multiFeed, setMultiFeed] = useState<{
+    engine_scope_pair: string;
+    data_provenance: string;
+    feeds: {
+      coinbase_spot: { ofi_base_units: string; tbsr_ratio: string | null; vpin_note: string };
+      polymarket_macro: { window: string; shock_alert: boolean; prob_shift_pp: string };
+      deribit_options: { signed_25d_skew_iv_pts: string | null; methodology: string };
+      ethereum_erc20: { net_mint_burn_units: string; unit_notice: string };
+    };
+    receipt_chain: {
+      sha256_hash: string;
+      chain_verified: boolean;
+      postmortem_24h: { status: string; reference_price?: string; observed_open?: string; spot_change?: string; notice?: string };
+    };
+  } | null>(null);
 
   const refreshPortfolioAndOrders = useCallback(async () => {
     if (!token) return;
@@ -173,7 +188,14 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
     });
     refreshPortfolioAndOrders();
     loadPitEvents(pitCutoff);
-  }, [token, pitCutoff, refreshPortfolioAndOrders, loadPitEvents]);
+    apiFetch<typeof multiFeed>(
+      `/api/v1/market/multi-feed-telemetry?symbol=${encodeURIComponent(selectedSymbol)}`,
+      {},
+      token,
+    ).then((res) => {
+      if (res.ok && res.data) setMultiFeed(res.data);
+    });
+  }, [token, pitCutoff, selectedSymbol, refreshPortfolioAndOrders, loadPitEvents]);
 
   const filteredAssets = assets.filter((a) => {
     const matchesTrend = trendFilter === "all" || a.trend === trendFilter;
@@ -600,6 +622,95 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
           </table>
         </div>
       </div>
+
+      {/* Multi-Venue Institutional Feed Matrix + 24h Post-Mortem Chain (Crypto Master Engine) */}
+      {multiFeed && (
+        <div className="card-specular rounded-2xl border border-hairline border-line bg-raised p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-accent-champagne">
+                Multi-Venue Microstructure · {multiFeed.engine_scope_pair}
+              </div>
+              <h2 className="mt-0.5 font-semibold text-ink">
+                4-Feed Institutional Telemetry &amp; Genesis SHA-256 Post-Mortem Chain
+              </h2>
+            </div>
+            <span className="rounded-full border border-hairline border-verified-border bg-verified-surface px-3 py-1 font-mono text-[11px] text-verified">
+              Provenance: {multiFeed.data_provenance}
+            </span>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-xl border border-hairline border-line bg-surface p-3.5">
+              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-muted">
+                <span>Coinbase Spot L2</span>
+                <span className="text-verified">● Active</span>
+              </div>
+              <div className="mt-2 font-mono text-sm font-semibold text-ink tabular-nums">
+                OFI {multiFeed.feeds.coinbase_spot.ofi_base_units} · TBSR {multiFeed.feeds.coinbase_spot.tbsr_ratio ?? "N/A"}x
+              </div>
+              <p className="mt-1 text-[11px] text-muted">{multiFeed.feeds.coinbase_spot.vpin_note}</p>
+            </div>
+
+            <div className="rounded-xl border border-hairline border-line bg-surface p-3.5">
+              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-muted">
+                <span>Polymarket Event Stream</span>
+                <span className={multiFeed.feeds.polymarket_macro.shock_alert ? "text-accent-champagne" : "text-verified"}>
+                  {multiFeed.feeds.polymarket_macro.shock_alert ? "▲ Shock (>8pp)" : "● Calm"}
+                </span>
+              </div>
+              <div className="mt-2 font-mono text-sm font-semibold text-ink tabular-nums">
+                {multiFeed.feeds.polymarket_macro.prob_shift_pp} / 15m
+              </div>
+              <p className="mt-1 text-[11px] text-muted">{multiFeed.feeds.polymarket_macro.window}</p>
+            </div>
+
+            <div className="rounded-xl border border-hairline border-line bg-surface p-3.5">
+              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-muted">
+                <span>Deribit Options Surface</span>
+                <span className="text-verified">● Interpolated</span>
+              </div>
+              <div className="mt-2 font-mono text-sm font-semibold text-ink tabular-nums">
+                25Δ Skew: {multiFeed.feeds.deribit_options.signed_25d_skew_iv_pts ?? "Null"} IV pts
+              </div>
+              <p className="mt-1 text-[11px] text-muted">{multiFeed.feeds.deribit_options.methodology}</p>
+            </div>
+
+            <div className="rounded-xl border border-hairline border-line bg-surface p-3.5">
+              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-muted">
+                <span>Ethereum ERC-20 Scanner</span>
+                <span className="text-verified">● Finalized</span>
+              </div>
+              <div className="mt-2 font-mono text-sm font-semibold text-ink tabular-nums">
+                +{Number(multiFeed.feeds.ethereum_erc20.net_mint_burn_units).toLocaleString()} units
+              </div>
+              <p className="mt-1 text-[11px] text-muted">{multiFeed.feeds.ethereum_erc20.unit_notice}</p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-hairline border-verified-border/60 bg-surface px-4 py-3 text-type-xs">
+            <div className="space-y-0.5">
+              <div className="flex items-center gap-2 font-mono text-[11px] text-verified">
+                <ShieldCheckIcon className="h-3.5 w-3.5" />
+                <span>
+                  24h Sealed Receipt Post-Mortem ({multiFeed.receipt_chain.postmortem_24h.status}) · Chain Verified:{" "}
+                  {multiFeed.receipt_chain.chain_verified ? "PASS" : "FAIL"}
+                </span>
+              </div>
+              <div className="font-mono text-ink tabular-nums">
+                Ref ${multiFeed.receipt_chain.postmortem_24h.reference_price} → 24h Open $
+                {multiFeed.receipt_chain.postmortem_24h.observed_open} (
+                {(Number(multiFeed.receipt_chain.postmortem_24h.spot_change ?? 0) * 100).toFixed(2)}%)
+              </div>
+              <div className="text-[11px] text-muted">{multiFeed.receipt_chain.postmortem_24h.notice}</div>
+            </div>
+            <div className="flex items-center gap-2 font-mono text-[11px] text-muted">
+              <span>SHA-256: {multiFeed.receipt_chain.sha256_hash.slice(0, 18)}…</span>
+              <CopyButton value={multiFeed.receipt_chain.sha256_hash} label="Copy Hash" />
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Research Validation + AI Council */}
       <div className="grid gap-5 lg:grid-cols-2">

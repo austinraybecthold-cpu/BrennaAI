@@ -1,0 +1,416 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R 10 0 R 12 0 R] /Count 4 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 5779 >>
+stream
+0.047 0.082 0.165 rg 44.0 599.0 524.0 149.0 re f
+0.063 0.725 0.506 rg 44.0 599.0 524.0 4.0 re f
+BT /F3 8.2 Tf 0.204 0.827 0.600 rg 62.0 728.0 Td (BRENNAAI | INFRASTRUCTURE HANDOFF & COMMERCIAL LAUNCH PACKET) Tj ET
+BT /F2 16.5 Tf 1 1 1 rg 62.0 706.0 Td (Brian Mayberry Remote Access Setup & Joint Business) Tj ET
+BT /F2 16.5 Tf 1 1 1 rg 62.0 686.0 Td (Monetization Guide) Tj ET
+BT /F1 9.5 Tf 0.80 0.84 0.90 rg 62.0 664.0 Td (Exact 25-minute prep on Brian's Linux server & cloud storage so Austin can) Tj ET
+BT /F1 9.5 Tf 0.80 0.84 0.90 rg 62.0 651.0 Td (install, test, harden, and launch BrennaAI remotely from Windows -- plus the joint) Tj ET
+BT /F1 9.5 Tf 0.80 0.84 0.90 rg 62.0 638.0 Td (LLC, EIN, banking, and payment sequence.) Tj ET
+0.25 0.32 0.44 RG 0.5 w 62.0 627.0 m 550.0 627.0 l S
+BT /F3 8.0 Tf 0.99 0.88 0.52 rg 62.0 615.0 Td (Prepared for: Brian Mayberry & Austin Reynolds   |   Live Demo: brenna-ai-platform-2026.web.app) Tj ET
+0.925 0.992 0.961 rg 44.0 511.0 524.0 72.0 re f
+0.063 0.725 0.506 rg 44.0 511.0 4.0 72.0 re f
+BT /F2 9.4 Tf 0.024 0.373 0.275 rg 56.0 570.0 Td (Objective: Zero Guesswork, Maximum Remote Self-Sufficiency) Tj ET
+BT /F1 9.1 Tf 0.12 0.16 0.23 rg 56.0 557.0 Td (Once Brian runs the 10-line setup below and drops the 7 Handoff items into a shared) Tj ET
+BT /F1 9.1 Tf 0.12 0.16 0.23 rg 56.0 544.5 Td (1Password/Bitwarden vault, Austin can remotely access Brian's Linux server and cloud) Tj ET
+BT /F1 9.1 Tf 0.12 0.16 0.23 rg 56.0 532.0 Td (backup storage from Windows to deploy Docker, TimescaleDB, Redis, FastAPI, TLS, and) Tj ET
+BT /F1 9.1 Tf 0.12 0.16 0.23 rg 56.0 519.5 Td (automated encrypted backups end-to-end.) Tj ET
+BT /F2 12.5 Tf 0.059 0.090 0.165 rg 44.0 495.0 Td (1. Brian's Linux Host Prep \(Zero Public SSH Port Exposure\)) Tj ET
+0.063 0.725 0.506 RG 1.4 w 44.0 490.0 m 184.0 490.0 l S
+0.85 0.88 0.92 RG 0.6 w 184.0 490.0 m 568.0 490.0 l S
+BT /F1 9.5 Tf 0.12 0.16 0.23 rg 44.0 477.0 Td (We use Tailscale \(WireGuard zero-trust mesh VPN, $0 free tier up to 3 users / 100 devices\) +) Tj ET
+BT /F1 9.5 Tf 0.12 0.16 0.23 rg 44.0 464.0 Td (Ed25519 SSH keys. This lets Austin SSH directly from Windows PowerShell and VS Code Remote) Tj ET
+BT /F1 9.5 Tf 0.12 0.16 0.23 rg 44.0 451.0 Td (without opening public port 22 on Brian's router or cloud firewall.) Tj ET
+BT /F2 10.2 Tf 0.024 0.373 0.275 rg 44.0 431.0 Td (Step 1A: Base Ubuntu/Debian Server, Docker Engine & age Encryption) Tj ET
+0.059 0.090 0.165 rg 44.0 325.6 524.0 92.4 re f
+BT /F3 8.2 Tf 0.58 0.64 0.72 rg 54.0 405.0 Td (# Run once on Brian's Ubuntu 24.04 LTS / Debian 12 Linux server:) Tj ET
+BT /F3 8.2 Tf 0.90 0.95 1.0 rg 54.0 393.8 Td (sudo apt update && sudo apt upgrade -y) Tj ET
+BT /F3 8.2 Tf 0.90 0.95 1.0 rg 54.0 382.6 Td (sudo apt install -y openssh-server ufw curl git age ca-certificates) Tj ET
+BT /F3 8.2 Tf 0.90 0.95 1.0 rg 54.0 371.4 Td (sudo adduser deploy && sudo usermod -aG sudo deploy) Tj ET
+BT /F3 8.2 Tf 0.90 0.95 1.0 rg 54.0 360.2 Td (curl -fsSL https://get.docker.com | sudo sh) Tj ET
+BT /F3 8.2 Tf 0.90 0.95 1.0 rg 54.0 349.0 Td (sudo usermod -aG docker deploy) Tj ET
+BT /F3 8.2 Tf 0.90 0.95 1.0 rg 54.0 337.8 Td (docker --version && docker compose version) Tj ET
+BT /F2 10.2 Tf 0.024 0.373 0.275 rg 44.0 313.6 Td (Step 1B: Install Tailscale & Lock Firewall to Private Tailnet Only) Tj ET
+0.059 0.090 0.165 rg 44.0 219.4 524.0 81.2 re f
+BT /F3 8.2 Tf 0.90 0.95 1.0 rg 54.0 287.6 Td (curl -fsSL https://tailscale.com/install.sh | sh) Tj ET
+BT /F3 8.2 Tf 0.90 0.95 1.0 rg 54.0 276.4 Td (sudo tailscale up --ssh) Tj ET
+BT /F3 8.2 Tf 0.90 0.95 1.0 rg 54.0 265.2 Td (sudo ufw default deny incoming && sudo ufw default allow outgoing) Tj ET
+BT /F3 8.2 Tf 0.90 0.95 1.0 rg 54.0 254.0 Td (sudo ufw allow in on tailscale0 to any port 22 proto tcp) Tj ET
+BT /F3 8.2 Tf 0.90 0.95 1.0 rg 54.0 242.8 Td (sudo ufw allow 80/tcp && sudo ufw allow 443/tcp && sudo ufw enable) Tj ET
+BT /F3 8.2 Tf 0.90 0.95 1.0 rg 54.0 231.6 Td (sudo tailscale ip -4    # <-- Copy this 100.x.y.z IP for Austin) Tj ET
+0.063 0.725 0.506 rg 48.0 212.9 3.0 3.0 re f
+BT 57.0 210.4 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Invite Austin to Tailnet: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (In login.tailscale.com/admin/users, invite Austin's email so) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 197.8 Td (his Windows PC joins the private WireGuard mesh.) Tj ET
+0.063 0.725 0.506 rg 48.0 185.2 3.0 3.0 re f
+BT 57.0 182.7 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Install Austin's Public SSH Key: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (Austin runs `ssh-keygen -t ed25519` on Windows and) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 170.1 Td (sends Brian ONLY `id_ed25519.pub`. Brian places it in) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 157.5 Td (`/home/deploy/.ssh/authorized_keys` and sets `PasswordAuthentication no` and) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 144.9 Td (`PermitRootLogin no` in `/etc/ssh/sshd_config`.) Tj ET
+BT /F2 12.5 Tf 0.059 0.090 0.165 rg 44.0 121.8 Td (2. Cloud Object Storage Setup for Encrypted Off-Host Backups) Tj ET
+0.063 0.725 0.506 RG 1.4 w 44.0 116.8 m 184.0 116.8 l S
+0.85 0.88 0.92 RG 0.6 w 184.0 116.8 m 568.0 116.8 l S
+BT /F1 9.5 Tf 0.12 0.16 0.23 rg 44.0 103.8 Td (BrennaAI includes `scripts/backup.sh` and `scripts/restore_isolated.sh` which encrypt) Tj ET
+BT /F1 9.5 Tf 0.12 0.16 0.23 rg 44.0 90.8 Td (database dumps locally with `age` before upload. We recommend Cloudflare R2 \($0/month up to) Tj ET
+BT /F1 9.5 Tf 0.12 0.16 0.23 rg 44.0 77.8 Td (10 GB and $0 egress fees, S3-compatible API\) or AWS S3:) Tj ET
+0.82 0.86 0.90 RG 0.6 w 44.0 38.0 m 568.0 38.0 l S
+BT /F1 7.8 Tf 0.40 0.46 0.55 rg 44.0 26.0 Td (BrennaAI Master Handoff | Austin Reynolds & Brian Mayberry | Infrastructure & Launch Packet) Tj ET
+BT /F3 7.8 Tf 0.40 0.46 0.55 rg 506.0 26.0 Td (Page 1 of 4) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 9061 >>
+stream
+0.063 0.725 0.506 rg 48.0 750.5 3.0 3.0 re f
+BT 57.0 748.0 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (1. Create Bucket: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (In Cloudflare Dashboard -> R2 Object Storage -> create bucket) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 735.4 Td (`brenna-prod-backups-encrypted` with a 60-day retention rule.) Tj ET
+0.063 0.725 0.506 rg 48.0 722.8 3.0 3.0 re f
+BT 57.0 720.3 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (2. Scoped API Token: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (Click Manage R2 API Tokens -> create an Object Read & Write token) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 707.7 Td (scoped ONLY to `brenna-prod-backups-encrypted`.) Tj ET
+0.063 0.725 0.506 rg 48.0 695.1 3.0 3.0 re f
+BT 57.0 692.6 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (3. Vault Handoff: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (Save the S3 Endpoint URL, Access Key ID, and Secret Access Key into) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 680.0 Td (the shared founder password vault so Austin can wire automated nightly cron backups and) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 667.4 Td (run the isolated restore drill.) Tj ET
+BT /F2 12.5 Tf 0.059 0.090 0.165 rg 44.0 644.3 Td (3. Exact Handoff Checklist: What Brian Sends Austin) Tj ET
+0.063 0.725 0.506 RG 1.4 w 44.0 639.3 m 184.0 639.3 l S
+0.85 0.88 0.92 RG 0.6 w 184.0 639.3 m 568.0 639.3 l S
+1.0 0.984 0.922 rg 44.0 566.8 524.0 59.5 re f
+0.851 0.467 0.024 rg 44.0 566.8 4.0 59.5 re f
+BT /F2 9.4 Tf 0.573 0.251 0.055 rg 56.0 613.3 Td (Strict Secret Hygiene Rule) Tj ET
+BT /F1 9.1 Tf 0.12 0.16 0.23 rg 56.0 600.3 Td (Never send passwords, API keys, or tokens over text message, email, or chat. Store all) Tj ET
+BT /F1 9.1 Tf 0.12 0.16 0.23 rg 56.0 587.8 Td (credentials in a free shared 1Password or Bitwarden vault accessible only to Brian) Tj ET
+BT /F1 9.1 Tf 0.12 0.16 0.23 rg 56.0 575.3 Td (Mayberry and Austin Reynolds.) Tj ET
+0.059 0.090 0.165 rg 44.0 536.8 524.0 20.0 re f
+BT /F2 8.5 Tf 1 1 1 rg 50.0 543.3 Td (Handoff Item) Tj ET
+BT /F2 8.5 Tf 1 1 1 rg 186.2 543.3 Td (Exact Detail Brian Provides) Tj ET
+BT /F2 8.5 Tf 1 1 1 rg 427.3 543.3 Td (How Austin Uses It Remotely) Tj ET
+1 1 1 rg 44.0 506.4 524.0 30.4 re f
+0.80 0.84 0.90 RG 0.5 w 44.0 506.4 524.0 30.4 re S
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 524.8 Td (1. Tailscale Invite + IP) Tj ET
+0.80 0.84 0.90 RG 0.5 w 180.2 506.4 m 180.2 536.8 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 186.2 524.8 Td (Tailnet invite + Linux host's 100.x.y.z private) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 186.2 513.6 Td (IP) Tj ET
+0.80 0.84 0.90 RG 0.5 w 421.3 506.4 m 421.3 536.8 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 427.3 524.8 Td (Remote SSH, VS Code Remote,) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 427.3 513.6 Td (Docker deploy) Tj ET
+0.969 0.980 0.992 rg 44.0 476.0 524.0 30.4 re f
+0.80 0.84 0.90 RG 0.5 w 44.0 476.0 524.0 30.4 re S
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 494.4 Td (2. Linux Operator Account) Tj ET
+0.80 0.84 0.90 RG 0.5 w 180.2 476.0 m 180.2 506.4 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 186.2 494.4 Td (Username `deploy`, initial sudo password in) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 186.2 483.2 Td (vault, & SSH pubkey active) Tj ET
+0.80 0.84 0.90 RG 0.5 w 421.3 476.0 m 421.3 506.4 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 427.3 494.4 Td (Container orchestration &) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 427.3 483.2 Td (systemd services) Tj ET
+1 1 1 rg 44.0 445.6 524.0 30.4 re f
+0.80 0.84 0.90 RG 0.5 w 44.0 445.6 524.0 30.4 re S
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 464.0 Td (3. Hardware Verification) Tj ET
+0.80 0.84 0.90 RG 0.5 w 180.2 445.6 m 180.2 476.0 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 186.2 464.0 Td (x86_64/ARM64 CPU, >= 8-16 GB RAM, >= 100 GB NVMe) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 186.2 452.8 Td (SSD) Tj ET
+0.80 0.84 0.90 RG 0.5 w 421.3 445.6 m 421.3 476.0 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 427.3 464.0 Td (TimescaleDB 2.18.2-pg16 +) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 427.3 452.8 Td (Redis + FastAPI) Tj ET
+0.969 0.980 0.992 rg 44.0 415.2 524.0 30.4 re f
+0.80 0.84 0.90 RG 0.5 w 44.0 415.2 524.0 30.4 re S
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 433.6 Td (4. Cloud Backup Keys) Tj ET
+0.80 0.84 0.90 RG 0.5 w 180.2 415.2 m 180.2 445.6 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 186.2 433.6 Td (Cloudflare R2 / S3 Endpoint, Bucket Name, Access) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 186.2 422.4 Td (Key & Secret) Tj ET
+0.80 0.84 0.90 RG 0.5 w 421.3 415.2 m 421.3 445.6 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 427.3 433.6 Td (Off-host age-encrypted) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 427.3 422.4 Td (backups & restore drill) Tj ET
+1 1 1 rg 44.0 384.8 524.0 30.4 re f
+0.80 0.84 0.90 RG 0.5 w 44.0 384.8 524.0 30.4 re S
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 403.2 Td (5. Domain & DNS Access) Tj ET
+0.80 0.84 0.90 RG 0.5 w 180.2 384.8 m 180.2 415.2 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 186.2 403.2 Td (Cloudflare DNS delegate access for production) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 186.2 392.0 Td (domain) Tj ET
+0.80 0.84 0.90 RG 0.5 w 421.3 384.8 m 421.3 415.2 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 427.3 403.2 Td (Caddy automatic HTTPS/TLS,) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 427.3 392.0 Td (HSTS, Secure cookies) Tj ET
+0.969 0.980 0.992 rg 44.0 354.4 524.0 30.4 re f
+0.80 0.84 0.90 RG 0.5 w 44.0 354.4 524.0 30.4 re S
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 372.8 Td (6. GitHub 2FA Username) Tj ET
+0.80 0.84 0.90 RG 0.5 w 180.2 354.4 m 180.2 384.8 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 186.2 372.8 Td (Brian's GitHub handle with MFA enabled) Tj ET
+0.80 0.84 0.90 RG 0.5 w 421.3 354.4 m 421.3 384.8 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 427.3 372.8 Td (Private repo access & branch) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 427.3 361.6 Td (protection) Tj ET
+1 1 1 rg 44.0 324.0 524.0 30.4 re f
+0.80 0.84 0.90 RG 0.5 w 44.0 324.0 524.0 30.4 re S
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 342.4 Td (7. Runtime API Keys) Tj ET
+0.80 0.84 0.90 RG 0.5 w 180.2 324.0 m 180.2 354.4 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 186.2 342.4 Td (Ethereum Mainnet RPC URL + OpenAI/Anthropic keys) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 186.2 331.2 Td (\(with hard monthly USD spend caps set!\)) Tj ET
+0.80 0.84 0.90 RG 0.5 w 421.3 324.0 m 421.3 354.4 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 427.3 342.4 Td (Server-side secret store for) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 427.3 331.2 Td (live ingestion & War Room) Tj ET
+BT /F2 12.5 Tf 0.059 0.090 0.165 rg 44.0 308.0 Td (4. Brian's Phase II Security & Infrastructure Sign-Off) Tj ET
+0.063 0.725 0.506 RG 1.4 w 44.0 303.0 m 184.0 303.0 l S
+0.85 0.88 0.92 RG 0.6 w 184.0 303.0 m 568.0 303.0 l S
+BT /F1 9.5 Tf 0.12 0.16 0.23 rg 44.0 290.0 Td (After Austin finishes staging deployment remotely on Brian's Linux server, Brian reviews and) Tj ET
+BT /F1 9.5 Tf 0.12 0.16 0.23 rg 44.0 277.0 Td (signs off on 4 mandatory security controls \(per `docs/BRIAN_HANDOFF.md`\):) Tj ET
+0.063 0.725 0.506 rg 48.0 262.5 3.0 3.0 re f
+BT 57.0 260.0 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (DB Owner vs. Runtime Role Separation: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (Confirm migration owner password is excluded from) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 247.4 Td (app/worker containers and runtime DB user has NOSUPERUSER, NOBYPASSRLS, and FORCE ROW) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 234.8 Td (LEVEL SECURITY across all tenant tables.) Tj ET
+0.063 0.725 0.506 rg 48.0 222.2 3.0 3.0 re f
+BT 57.0 219.7 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Container Hardening \(`infra/production-review.yml`\): ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (Verify non-root container UIDs,) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 207.1 Td (`cap_drop: ALL`, loopback-only internal ports \(`127.0.0.1:5432`, `127.0.0.1:6379`\), and) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 194.5 Td (TLS 1.3 + HSTS at the Caddy edge proxy.) Tj ET
+0.063 0.725 0.506 rg 48.0 181.9 3.0 3.0 re f
+BT 57.0 179.4 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Tested Restore Drill & RTO/RPO: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (Run `scripts/backup.sh` and) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 166.8 Td (`scripts/restore_isolated.sh` into a brand-new isolated database, verify SHA-256) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 154.2 Td (receipt chain integrity, and record actual RTO and RPO.) Tj ET
+0.063 0.725 0.506 rg 48.0 141.6 3.0 3.0 re f
+BT 57.0 139.1 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Secret Store Separation: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (Transition developer `.env` secrets to per-service root-) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 126.5 Td (protected Docker secrets or systemd credential files.) Tj ET
+BT /F2 12.5 Tf 0.059 0.090 0.165 rg 44.0 103.4 Td (5. Joint Business Formation, Free EIN & Compliant Monetization) Tj ET
+0.063 0.725 0.506 RG 1.4 w 44.0 98.4 m 184.0 98.4 l S
+0.85 0.88 0.92 RG 0.6 w 184.0 98.4 m 568.0 98.4 l S
+BT /F2 10.2 Tf 0.024 0.373 0.275 rg 44.0 82.4 Td (Exact Chronological Setup Order \(Austin + Brian Together\)) Tj ET
+0.82 0.86 0.90 RG 0.6 w 44.0 38.0 m 568.0 38.0 l S
+BT /F1 7.8 Tf 0.40 0.46 0.55 rg 44.0 26.0 Td (BrennaAI Master Handoff | Austin Reynolds & Brian Mayberry | Infrastructure & Launch Packet) Tj ET
+BT /F3 7.8 Tf 0.40 0.46 0.55 rg 506.0 26.0 Td (Page 2 of 4) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 11 0 R >>
+endobj
+11 0 obj
+<< /Length 9964 >>
+stream
+0.063 0.725 0.506 rg 48.0 750.5 3.0 3.0 re f
+BT 57.0 748.0 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Step 1 -- Form LLC + Sign Operating Agreement & IP Assignment \(Days 1-3\): ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (File LLC) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 735.4 Td (Articles of Organization. Sign a written Operating Agreement specifying founder equity,) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 722.8 Td (spending approval thresholds, and assigning all BrennaAI code/IP to the LLC.) Tj ET
+0.063 0.725 0.506 rg 48.0 710.2 3.0 3.0 re f
+BT 57.0 707.7 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Step 2 -- Obtain Federal EIN Free at IRS.gov \(Day 3, 10 Minutes, $0\): ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (As soon as the) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 695.1 Td (state approves the LLC, apply online at irs.gov \('Apply for an Employer Identification) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 682.5 Td (Number Online', Mon-Fri 7am-10pm ET\). Cost is $0 and the official CP 575 PDF downloads) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 669.9 Td (immediately.) Tj ET
+0.063 0.725 0.506 rg 48.0 657.3 3.0 3.0 re f
+BT 57.0 654.8 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Step 3 -- Open $0-Fee Business Bank Account \(Days 4-6\): ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (Open a dedicated LLC checking) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 642.2 Td (account at Mercury or Relay using the LLC Articles, EIN PDF, and Operating Agreement.) Tj ET
+0.063 0.725 0.506 rg 48.0 629.6 3.0 3.0 re f
+BT 57.0 627.1 Td /F2 9.3 Tf 0.06 0.09 0.16 rg (Step 4 -- Legal Disclosures & Data Feed Licensing Check: ) Tj /F1 9.3 Tf 0.15 0.20 0.28 rg (Publish Terms of Service &) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 614.5 Td (Risk Disclosures stating clearly that BrennaAI is non-custodial B2B analytics and) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 601.9 Td (simulated 1x workflow software \(not an investment adviser, broker, or custodian\), and) Tj ET
+BT /F1 9.3 Tf 0.15 0.20 0.28 rg 57.0 589.3 Td (confirm commercial data terms for Coinbase/Deribit/Polymarket.) Tj ET
+BT /F2 10.2 Tf 0.024 0.373 0.275 rg 44.0 569.2 Td (Payment Options: Stripe vs. $0-Fee / Self-Hosted Compliant Alternatives) Tj ET
+1.0 0.984 0.922 rg 44.0 496.7 524.0 59.5 re f
+0.851 0.467 0.024 rg 44.0 496.7 4.0 59.5 re f
+BT /F2 9.4 Tf 0.573 0.251 0.055 rg 56.0 543.2 Td (Underwriting Honesty Rule \(Never Violate\)) Tj ET
+BT /F1 9.1 Tf 0.12 0.16 0.23 rg 56.0 530.2 Td (Never mislabel product features to bypass payment underwriting. Disclose transparently) Tj ET
+BT /F1 9.1 Tf 0.12 0.16 0.23 rg 56.0 517.7 Td (that BrennaAI sells B2B software subscriptions \(Business OS, Treasury Stress) Tj ET
+BT /F1 9.1 Tf 0.12 0.16 0.23 rg 56.0 505.2 Td (Simulation, and Non-Custodial Spot Market Research\).) Tj ET
+0.059 0.090 0.165 rg 44.0 466.7 524.0 20.0 re f
+BT /F2 8.5 Tf 1 1 1 rg 50.0 473.2 Td (Payment Method) Tj ET
+BT /F2 8.5 Tf 1 1 1 rg 175.8 473.2 Td (Monthly Fee) Tj ET
+BT /F2 8.5 Tf 1 1 1 rg 249.1 473.2 Td (Transaction Cost) Tj ET
+BT /F2 8.5 Tf 1 1 1 rg 353.9 473.2 Td (Compliance & Self-Sufficiency Assessment) Tj ET
+1 1 1 rg 44.0 413.9 524.0 52.8 re f
+0.80 0.84 0.90 RG 0.5 w 44.0 413.9 524.0 52.8 re S
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 454.7 Td (1. Direct ACH / Wire) Tj ET
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 443.5 Td (Invoicing \(Mercury\)) Tj ET
+0.80 0.84 0.90 RG 0.5 w 169.8 413.9 m 169.8 466.7 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 175.8 454.7 Td ($0 / mo) Tj ET
+0.80 0.84 0.90 RG 0.5 w 243.1 413.9 m 243.1 466.7 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 249.1 454.7 Td ($0.00 \(Free ACH\)) Tj ET
+0.80 0.84 0.90 RG 0.5 w 347.9 413.9 m 347.9 466.7 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 353.9 454.7 Td (100% FREE & COMPLIANT TODAY for B2B) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 353.9 443.5 Td (annual/quarterly contracts & pilot seats.) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 353.9 432.3 Td (Austin can build automated PDF invoice +) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 353.9 421.1 Td (entitlement activation right into BrennaAI.) Tj ET
+0.969 0.980 0.992 rg 44.0 361.1 524.0 52.8 re f
+0.80 0.84 0.90 RG 0.5 w 44.0 361.1 524.0 52.8 re S
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 401.9 Td (2. Self-Hosted BTCPay) Tj ET
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 390.7 Td (Server \(BTC / USDC\)) Tj ET
+0.80 0.84 0.90 RG 0.5 w 169.8 361.1 m 169.8 413.9 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 175.8 401.9 Td ($0 / mo) Tj ET
+0.80 0.84 0.90 RG 0.5 w 243.1 361.1 m 243.1 413.9 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 249.1 401.9 Td (0% processor fee) Tj ET
+0.80 0.84 0.90 RG 0.5 w 347.9 361.1 m 347.9 413.9 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 353.9 401.9 Td (Open-source & self-hosted on Brian's Linux) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 353.9 390.7 Td (server. Non-custodial settlement straight to) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 353.9 379.5 Td (LLC wallet with zero middleman freeze risk;) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 353.9 368.3 Td (track cost basis for taxes.) Tj ET
+1 1 1 rg 44.0 308.3 524.0 52.8 re f
+0.80 0.84 0.90 RG 0.5 w 44.0 308.3 524.0 52.8 re S
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 349.1 Td (3. Stripe Billing \(Pre-) Tj ET
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 337.9 Td (Built in Repo\)) Tj ET
+0.80 0.84 0.90 RG 0.5 w 169.8 308.3 m 169.8 361.1 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 175.8 349.1 Td ($0 / mo) Tj ET
+0.80 0.84 0.90 RG 0.5 w 243.1 308.3 m 243.1 361.1 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 249.1 349.1 Td (2.9% + $0.30 card) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 249.1 337.9 Td (\(0.8% ACH cap $5\)) Tj ET
+0.80 0.84 0.90 RG 0.5 w 347.9 308.3 m 347.9 361.1 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 353.9 349.1 Td (Fastest self-serve monthly card checkout;) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 353.9 337.9 Td (webhook reducer & portal already coded in) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 353.9 326.7 Td (BrennaAI. Apply transparently once live) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 353.9 315.5 Td (domain + ToS are live.) Tj ET
+0.969 0.980 0.992 rg 44.0 266.7 524.0 41.6 re f
+0.80 0.84 0.90 RG 0.5 w 44.0 266.7 524.0 41.6 re S
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 296.3 Td (4. Merchant of Record) Tj ET
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 285.1 Td (\(Paddle / LemonSqueezy\)) Tj ET
+0.80 0.84 0.90 RG 0.5 w 169.8 266.7 m 169.8 308.3 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 175.8 296.3 Td ($0 / mo) Tj ET
+0.80 0.84 0.90 RG 0.5 w 243.1 266.7 m 243.1 308.3 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 249.1 296.3 Td (~5% + $0.50) Tj ET
+0.80 0.84 0.90 RG 0.5 w 347.9 266.7 m 347.9 308.3 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 353.9 296.3 Td (Acts as Merchant of Record and automatically) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 353.9 285.1 Td (collects/remits US state SaaS sales tax and) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 353.9 273.9 Td (global VAT.) Tj ET
+BT /F1 9.5 Tf 0.12 0.16 0.23 rg 44.0 256.7 Td (Recommended Strategy: Start taking B2B pilot and annual payments immediately at $0 fee via) Tj ET
+BT /F1 9.5 Tf 0.12 0.16 0.23 rg 44.0 243.7 Td (Mercury ACH Invoicing + optional self-hosted BTCPay USDC/BTC invoicing, while turning on) Tj ET
+BT /F1 9.5 Tf 0.12 0.16 0.23 rg 44.0 230.7 Td (Stripe Billing \(or Paddle\) for self-serve monthly credit card signups.) Tj ET
+BT /F2 12.5 Tf 0.059 0.090 0.165 rg 44.0 207.7 Td (6. Joint Phase II Launch Register \(Dual Sign-Off Before Live Traffic\)) Tj ET
+0.063 0.725 0.506 RG 1.4 w 44.0 202.7 m 184.0 202.7 l S
+0.85 0.88 0.92 RG 0.6 w 184.0 202.7 m 568.0 202.7 l S
+0.059 0.090 0.165 rg 44.0 169.7 524.0 20.0 re f
+BT /F2 8.5 Tf 1 1 1 rg 50.0 176.2 Td (Phase II Launch Gate) Tj ET
+BT /F2 8.5 Tf 1 1 1 rg 238.6 176.2 Td (Austin Sign-Off) Tj ET
+BT /F2 8.5 Tf 1 1 1 rg 333.0 176.2 Td (Brian Sign-Off) Tj ET
+BT /F2 8.5 Tf 1 1 1 rg 427.3 176.2 Td (Gate Requirement) Tj ET
+1 1 1 rg 44.0 139.3 524.0 30.4 re f
+0.80 0.84 0.90 RG 0.5 w 44.0 139.3 524.0 30.4 re S
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 157.7 Td (1. LLC, Operating Agreement, IP) Tj ET
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 146.5 Td (Assignment & EIN) Tj ET
+0.80 0.84 0.90 RG 0.5 w 232.6 139.3 m 232.6 169.7 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 238.6 157.7 Td ([ ] Pending) Tj ET
+0.80 0.84 0.90 RG 0.5 w 327.0 139.3 m 327.0 169.7 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 333.0 157.7 Td ([ ] Pending) Tj ET
+0.80 0.84 0.90 RG 0.5 w 421.3 139.3 m 421.3 169.7 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 427.3 157.7 Td (Before accepting live) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 427.3 146.5 Td (revenue) Tj ET
+0.969 0.980 0.992 rg 44.0 108.9 524.0 30.4 re f
+0.80 0.84 0.90 RG 0.5 w 44.0 108.9 524.0 30.4 re S
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 127.3 Td (2. Legal Review of ToS, Privacy &) Tj ET
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 116.1 Td (Non-Advisory Notice) Tj ET
+0.80 0.84 0.90 RG 0.5 w 232.6 108.9 m 232.6 139.3 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 238.6 127.3 Td ([ ] Pending) Tj ET
+0.80 0.84 0.90 RG 0.5 w 327.0 108.9 m 327.0 139.3 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 333.0 127.3 Td ([ ] Pending) Tj ET
+0.80 0.84 0.90 RG 0.5 w 421.3 108.9 m 421.3 139.3 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 427.3 127.3 Td (Before public account) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 427.3 116.1 Td (creation) Tj ET
+1 1 1 rg 44.0 78.5 524.0 30.4 re f
+0.80 0.84 0.90 RG 0.5 w 44.0 78.5 524.0 30.4 re S
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 96.9 Td (3. Market Data Provider Commercial) Tj ET
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 85.7 Td (Terms Confirmed) Tj ET
+0.80 0.84 0.90 RG 0.5 w 232.6 78.5 m 232.6 108.9 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 238.6 96.9 Td ([ ] Pending) Tj ET
+0.80 0.84 0.90 RG 0.5 w 327.0 78.5 m 327.0 108.9 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 333.0 96.9 Td ([ ] Pending) Tj ET
+0.80 0.84 0.90 RG 0.5 w 421.3 78.5 m 421.3 108.9 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 427.3 96.9 Td (Before redistributing live) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 427.3 85.7 Td (feeds) Tj ET
+0.82 0.86 0.90 RG 0.6 w 44.0 38.0 m 568.0 38.0 l S
+BT /F1 7.8 Tf 0.40 0.46 0.55 rg 44.0 26.0 Td (BrennaAI Master Handoff | Austin Reynolds & Brian Mayberry | Infrastructure & Launch Packet) Tj ET
+BT /F3 7.8 Tf 0.40 0.46 0.55 rg 506.0 26.0 Td (Page 3 of 4) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 13 0 R >>
+endobj
+13 0 obj
+<< /Length 3152 >>
+stream
+0.059 0.090 0.165 rg 44.0 728.0 524.0 20.0 re f
+BT /F2 8.5 Tf 1 1 1 rg 50.0 734.5 Td (Phase II Launch Gate) Tj ET
+BT /F2 8.5 Tf 1 1 1 rg 238.6 734.5 Td (Austin Sign-Off) Tj ET
+BT /F2 8.5 Tf 1 1 1 rg 333.0 734.5 Td (Brian Sign-Off) Tj ET
+BT /F2 8.5 Tf 1 1 1 rg 427.3 734.5 Td (Gate Requirement) Tj ET
+0.969 0.980 0.992 rg 44.0 697.6 524.0 30.4 re f
+0.80 0.84 0.90 RG 0.5 w 44.0 697.6 524.0 30.4 re S
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 716.0 Td (4. Linux Host Firewall, TLS, Non-Root) Tj ET
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 704.8 Td (& FORCE RLS) Tj ET
+0.80 0.84 0.90 RG 0.5 w 232.6 697.6 m 232.6 728.0 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 238.6 716.0 Td ([ ] Pending) Tj ET
+0.80 0.84 0.90 RG 0.5 w 327.0 697.6 m 327.0 728.0 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 333.0 716.0 Td ([ ] Pending) Tj ET
+0.80 0.84 0.90 RG 0.5 w 421.3 697.6 m 421.3 728.0 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 427.3 716.0 Td (Before public DNS cutover) Tj ET
+1 1 1 rg 44.0 667.2 524.0 30.4 re f
+0.80 0.84 0.90 RG 0.5 w 44.0 667.2 524.0 30.4 re S
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 685.6 Td (5. Encrypted Off-Host Backup &) Tj ET
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 674.4 Td (Isolated Restore Drill) Tj ET
+0.80 0.84 0.90 RG 0.5 w 232.6 667.2 m 232.6 697.6 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 238.6 685.6 Td ([ ] Pending) Tj ET
+0.80 0.84 0.90 RG 0.5 w 327.0 667.2 m 327.0 697.6 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 333.0 685.6 Td ([ ] Pending) Tj ET
+0.80 0.84 0.90 RG 0.5 w 421.3 667.2 m 421.3 697.6 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 427.3 685.6 Td (Before storing customer data) Tj ET
+0.969 0.980 0.992 rg 44.0 636.8 524.0 30.4 re f
+0.80 0.84 0.90 RG 0.5 w 44.0 636.8 524.0 30.4 re S
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 655.2 Td (6. Billing State Machine \(ACH /) Tj ET
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 644.0 Td (Stripe / BTCPay\) Tested) Tj ET
+0.80 0.84 0.90 RG 0.5 w 232.6 636.8 m 232.6 667.2 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 238.6 655.2 Td ([ ] Pending) Tj ET
+0.80 0.84 0.90 RG 0.5 w 327.0 636.8 m 327.0 667.2 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 333.0 655.2 Td ([ ] Pending) Tj ET
+0.80 0.84 0.90 RG 0.5 w 421.3 636.8 m 421.3 667.2 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 427.3 655.2 Td (Before enabling live) Tj ET
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 427.3 644.0 Td (checkout) Tj ET
+1 1 1 rg 44.0 606.4 524.0 30.4 re f
+0.80 0.84 0.90 RG 0.5 w 44.0 606.4 524.0 30.4 re S
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 624.8 Td (7. 14-Day Staging Burn-In & Hard LLM) Tj ET
+BT /F2 8.4 Tf 0.10 0.14 0.22 rg 50.0 613.6 Td (USD Budget Caps) Tj ET
+0.80 0.84 0.90 RG 0.5 w 232.6 606.4 m 232.6 636.8 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 238.6 624.8 Td ([ ] Pending) Tj ET
+0.80 0.84 0.90 RG 0.5 w 327.0 606.4 m 327.0 636.8 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 333.0 624.8 Td ([ ] Pending) Tj ET
+0.80 0.84 0.90 RG 0.5 w 421.3 606.4 m 421.3 636.8 l S
+BT /F1 8.4 Tf 0.10 0.14 0.22 rg 427.3 624.8 Td (Before general availability) Tj ET
+0.82 0.86 0.90 RG 0.6 w 44.0 38.0 m 568.0 38.0 l S
+BT /F1 7.8 Tf 0.40 0.46 0.55 rg 44.0 26.0 Td (BrennaAI Master Handoff | Austin Reynolds & Brian Mayberry | Infrastructure & Launch Packet) Tj ET
+BT /F3 7.8 Tf 0.40 0.46 0.55 rg 506.0 26.0 Td (Page 4 of 4) Tj ET
+endstream
+endobj
+xref
+0 14
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000141 00000 n 
+0000000238 00000 n 
+0000000340 00000 n 
+0000000435 00000 n 
+0000000581 00000 n 
+0000006412 00000 n 
+0000006558 00000 n 
+0000015671 00000 n 
+0000015819 00000 n 
+0000025836 00000 n 
+0000025984 00000 n 
+trailer
+<< /Size 14 /Root 1 0 R >>
+startxref
+29189
+%%EOF

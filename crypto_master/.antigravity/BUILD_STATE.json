@@ -1,0 +1,57 @@
+{
+  "version": "0.1.0-prebuild",
+  "scope": "Attached Gemini institutional spot-crypto intelligence platform; does not replace Business OS or business DeFi",
+  "source": "docs/source/Gemini_Master_Blueprint.pdf",
+  "prebuild_status": "delivery_packaged_after_local_checks",
+  "original_phase1_complete": false,
+  "production_ready": false,
+  "last_verified_gate": "88 Python tests; Ruff; strict mypy; TypeScript and optimized Next build",
+  "evidence": "docs/verification/verification.json",
+  "next_exact_task": "Inspect git status; install locked dependencies; run docker compose config and docker compose up --build -d; resolve observed migration/service failures; run /health/ready and scripts.verify_phase1 against actual local PostgreSQL/Redis and provider observations.",
+  "remaining_tasks": "docs/IMPLEMENTATION_BACKLOG.md",
+  "steps": {
+    "1": {
+      "status": "source_delivered_gate_unverified",
+      "reason": "See MASTER_HANDOFF.md original gate mapping"
+    },
+    "2": {
+      "status": "source_delivered_gate_unverified",
+      "reason": "See MASTER_HANDOFF.md original gate mapping"
+    },
+    "3": {
+      "status": "source_delivered_gate_unverified",
+      "reason": "See MASTER_HANDOFF.md original gate mapping"
+    },
+    "4": {
+      "status": "source_delivered_gate_unverified",
+      "reason": "See MASTER_HANDOFF.md original gate mapping"
+    },
+    "5": {
+      "status": "source_delivered_gate_unverified",
+      "reason": "See MASTER_HANDOFF.md original gate mapping"
+    },
+    "6": {
+      "status": "source_delivered_gate_unverified",
+      "reason": "See MASTER_HANDOFF.md original gate mapping"
+    },
+    "7": {
+      "status": "source_delivered_gate_unverified",
+      "reason": "See MASTER_HANDOFF.md original gate mapping"
+    },
+    "8": {
+      "status": "source_delivered_gate_unverified",
+      "reason": "See MASTER_HANDOFF.md original gate mapping"
+    }
+  },
+  "blocked_external_checks": [
+    "Docker/Timescale/RLS acceptance",
+    "Live feed schemas/coverage",
+    "Provider credentials/model cost limits",
+    "Stripe test configuration",
+    "Browser runtime download",
+    "Professional/founder production reviews"
+  ],
+  "phase2_gate": "Not authorized; preserve Brian security review and joint launch approvals",
+  "no_secrets_included": true,
+  "no_paid_api_calls_used": true
+}

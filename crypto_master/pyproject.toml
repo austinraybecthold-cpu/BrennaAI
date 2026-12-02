@@ -1,0 +1,23 @@
+[project]
+name = "brenna-crypto-intelligence"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["fastapi", "uvicorn[standard]", "sqlalchemy[asyncio]", "asyncpg", "alembic", "pydantic-settings", "redis", "celery", "httpx", "websockets", "stripe", "argon2-cffi", "PyJWT", "pyotp", "cryptography", "openai", "anthropic"]
+[dependency-groups]
+dev = ["pytest", "pytest-asyncio", "ruff", "mypy", "types-redis", "httpx2"]
+ml = ["numpy", "scikit-learn", "lightgbm"]
+[tool.pytest.ini_options]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501", "B008"]
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true
+plugins = ["pydantic.mypy"]

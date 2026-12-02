@@ -1,0 +1,1085 @@
+MASTER ENGINEERING & COMMERCIALIZATION SPECIFICATION
+Institutional Crypto Intelligence & Trading SaaS
+End-to-End Architecture, Autonomous Build Sequence, and Cofounder Launch Protocol
+Cofounders: Austin Reynolds & Brian Mayberry    Status: Cleared for Phase I Build   Date: November 2026
+
+
+  Operational Mandate: Austin Reynolds and Brian Mayberry have cleared initial cofounder
+  alignment. This specification is structured into two execution tracks. Phase I (Steps 01–08)
+  authorizes complete autonomous construction of the application codebase, quantitative
+  backtesting engines, Institutional Microstructure & Macro Event-Shock Intelligence Engine,
+  Multi-Agent AI War Room, and subscriber web platform in an isolated local environment—
+  requiring zero blocking dependencies on Brian. Phase II (Steps 09–14) defines the exact
+  handoff sequence with Brian for production server hardening, security audits, regulatory sign-
+  offs, and commercial launch. Scope Discipline: Congressional STOCK Act and equity crowd-
+  herding trackers are intentionally excluded to maintain clean spot-crypto regulatory boundaries
+  and eliminate cross-asset broker-dealer exposure.
+
+0. Operator Quick-Start & Quota-Preserving Execution Checklist
+Follow this exact 5-step operator routine inside Google Antigravity to execute Phase I cleanly while
+preserving 60%–75% of your weekly usage quota:
+1. Step 00 — Populate .env First: Open your empty project folder in Antigravity, press Ctrl + `
+   to open the terminal, run touch .env && echo ".env" >> .gitignore && antigravity .env ,
+   paste your sandbox keys from Section 10.1, and save ( Cmd/Ctrl + S ).
+2. Session 1 (Attach PDF + Frontier Reasoning Model): Select your top-tier reasoning model
+   (e.g., Gemini 3.1 Pro or Claude Opus/Sonnet), click the Attach icon to attach this PDF, and paste
+   the Session 1 Prompt (Steps 01–02) from Section 10.2. Wait for it to commit and create
+    .antigravity/rules.md and BUILD_STATE.json .
+3. Session 2 (New Chat + NO PDF + Frontier Model): Click New Chat (+) for a fresh context
+   window, do NOT re-attach the PDF (Antigravity reads .antigravity/rules.md and
+    BUILD_STATE.json directly from disk), keep your frontier model selected, and paste the Session
+   2 Prompt (Steps 03–04).
+4. Session 3 (New Chat + NO PDF + Frontier Model): Click New Chat (+), leave the PDF
+   detached, keep your frontier model selected, and paste the Session 3 Prompt (Steps 05–07).
+5. Session 4 (New Chat + NO PDF + Fast Model): Click New Chat (+), leave the PDF detached,
+   switch the model dropdown to a fast/standard tier (e.g., Gemini 3 Flash or Claude Sonnet), and
+   paste the Session 4 Prompt (Step 08 + Final Audit). (If usage ever cuts off mid-session, open a
+   New Chat after reset, leave the PDF detached, and paste the Section 10.3 One-Line Resume
+   Prompt.)
+
+
+AUSTIN REYNOLDS & BRIAN MAYBERRY | MASTER BUILD BLUEPRINT                                    Page 1 of 26
+1. Cofounder Governance & Operating Structure
+The platform operates as a two-founder enterprise with strict separation between application
+engineering and production security/infrastructure authority.
+
+ Principal               Domain & Engineering Authority                      Approval & Governance Rights
+ Austin Reynolds         Product architecture, full-stack web application,   Joint approval on budgets,
+ Cofounder & Product     quantitative strategy engines, AI War Room          equity/IP, strategy deployment,
+ Lead                    orchestration, Institutional Microstructure &       pricing tiers, and commercial
+                         Macro Event-Shock pipeline, UX, and                 launch.
+                         commercialization.
+ Brian Mayberry          Linux/VPS hardening, SSH/VPN access                 Sole veto on production server
+ Cofounder &             controls, container isolation, encrypted            exposure and key permissions;
+ Security/Infra Lead     backups, TLS/WAF, secret management,                joint approval on budgets, launch,
+                         production deployments, and regulatory              and live execution.
+                         coordination.
+ Auxiliary Compute       External compute resource (e.g., brother-in-law     Zero equity or governance
+ Host                    server) strictly excluded from customer data,       authority. Utilized solely as an
+ Optional Third-Party    secrets, or production routing.                     isolated batch backtesting worker
+ Server                                                                      under written terms.
+
+2. Enterprise Engineering & Code Quality Standards
+Every module, API endpoint, and user-facing interface must be engineered to institutional software
+standards. Generated code and interface copy must exhibit the discipline of a senior financial
+engineering team—never prototype scaffolding or generic boilerplate.
+   Architecture & Stack Discipline: Build a modular monolith using Python 3.12+ (FastAPI,
+   SQLAlchemy 2.0, Pydantic v2, Celery/Redis) for backend services, PostgreSQL 16 +
+   TimescaleDB for relational and tick/candle time-series storage, and TypeScript / Next.js (App
+   Router) with strict static typing for the customer web application.
+   Zero-Slop Code & UI Craft: Enforce strict linting ( ruff , mypy --strict , eslint ),
+   deterministic dependency lockfiles, structured JSON logging, and comprehensive pytest unit
+   and integration coverage.
+   Deterministic Auditability: Every signal, herding alert, backtest run, and AI War Room debate
+   must store immutable input snapshots, model versions, timestamps, and methodology citations in
+   PostgreSQL so subscribers can verify how every conclusion was derived.
+   Strict Secret & Custody Isolation: Hardcode zero API keys, database credentials, or exchange
+   secrets. All configuration loads via validated environment variables ( pydantic-settings ). The
+   platform operates strictly on a non-custodial basis—never holding subscriber funds or
+   withdrawal-enabled exchange keys.
+
+
+
+
+AUSTIN REYNOLDS & BRIAN MAYBERRY | MASTER BUILD BLUEPRINT                                            Page 2 of 26
+3. Executive Visual Design System & User Experience Mandate
+The customer-facing web application must look and feel like an institutional private-wealth and
+capital-markets command suite—never a retail crypto gambling site or a neon sci-fi dashboard. When
+a subscriber logs in, the aesthetic, typography, and interaction speed must immediately convey
+executive authority, calm precision, and effortless usability.
+   Progressive Disclosure & Effortless Usability: Keep top-level views uncluttered with generous
+   whitespace and clear visual hierarchy. Every screen opens with a clean Executive Summary
+   Strip (Market Regime, Macro Event-Shock Alerts, Cascade Risk Level, and Verified Win/Risk
+   Posture), allowing executives to grasp the entire market in 5 seconds—or click once to drill into
+   deep quantitative charts, liquidity metrics, and cryptographic receipts.
+   Tactile Speed & Command-Palette Navigation: Deliver sub-100ms UI transitions, keyboard-first
+    Cmd+K global command search (jump instantly to any asset, microstructure alert, or War Room
+   session), and clean, single-click preset prompts inside the AI War Room so non-technical
+   executives can run complex multi-agent research effortlessly.
+
+4. Master Execution Sequence (Two-Track Plan)
+Steps 01 through 08 execute immediately in local Docker containers using synthetic/public market
+feeds. Steps 09 through 14 govern the transition to hardened infrastructure, legal clearance, and
+paying subscribers.
+
+ Step      Track         Core Deliverable                                    Completion Gate
+ 01        Phase I       Repository scaffolding, Docker Compose stack,       Clean docker compose up
+           (Auto)        CI checks, and core PostgreSQL/TimescaleDB          passes all baseline health and
+                         schema.                                             schema migration tests.
+ 02        Phase I       Historical & real-time spot BTC/ETH market-         Verified multi-year BTC/ETH
+           (Auto)        data ingestion pipeline with UTC normalization      dataset with automated data-
+                         and gap detection.                                  quality audit reports.
+ 03        Phase I       Institutional Microstructure, Liquidation Cascade   Real-time cascade toxicity scores
+           (Auto)        Radar (OFI/VPIN), Polymarket Event-Shock &          and macro event shocks stored in
+                         Stablecoin Pulse Engine.                            DB with zero look-ahead bias.
+ 04        Phase I       Rules-based quantitative baselines & cost-          Deterministic backtest reports
+           (Auto)        aware walk-forward backtesting engine (fees,        benchmarked against buy-and-
+                         spread, slippage).                                  hold.
+ 05        Phase I       Constrained ML regime classification & signal-      Written evaluation proving net
+           (Auto)        ranking models evaluated strictly out-of-sample.    risk-adjusted lift over rules-based
+                                                                             baselines.
+ 06        Phase I       Multi-Agent AI War Room: real-time structured       Subscribers can submit queries
+           (Auto)        multi-bot debate engine with live SSE streaming     and watch specialized agents
+                         and citations.                                      debate and synthesize answers.
+
+
+
+AUSTIN REYNOLDS & BRIAN MAYBERRY | MASTER BUILD BLUEPRINT                                             Page 3 of 26
+ Step      Track         Core Deliverable                                     Completion Gate
+ 07        Phase I       Simulated paper-trading engine with non-             Zero uncontrolled orders across
+           (Auto)        bypassable risk guardrails, exposure caps, and       simulated outage, stale-data, and
+                         kill-switch logic.                                   spike drills.
+ 08        Phase I       Commercial SaaS web frontend, multi-tenant           Full end-to-end subscriber
+           (Auto)        RBAC auth, Market Replay Lab, and Stripe             workflow runnable locally in
+                         billing webhooks (test mode).                        synthetic/paper mode.
+ 09        Phase II      Private GitHub access controls, VPS/Linux            Brian signs off on host hardening,
+           (Joint)       audit, VPN/SSH lockdown, and production              firewall rules, and off-host
+                         secret vault setup with Brian.                       encrypted backups.
+ 10        Phase II      Staging deployment on Brian's hardened host,         Verified recovery time objective
+           (Joint)       chaos/failure drills, backup restore verification,   (RTO) and zero critical
+                         and security scan.                                   vulnerabilities.
+ 11        Phase II      Legal & regulatory compliance clearance (Iowa        Written U.S. digital-assets
+           (Joint)       LLC, Terms/Disclosures, IA/CFTC/FinCEN               counsel sign-off on analytics vs.
+                         review, data licensing).                             execution tiers.
+ 12        Phase II      Optional small owner-funded live pilot               Written dual-founder
+           (Joint)       (BTC/ETH spot only, zero leverage, trade-only        authorization; otherwise remain in
+                         API keys, manual kill switch).                       paper-trading analytics.
+ 13        Phase II      Production SaaS cutover: live Stripe billing,        Launch Decision Register signed
+           (Joint)       tenant isolation audit, MFA enforcement, and         by both Austin and Brian with
+                         status monitoring.                                   zero open blockers.
+ 14        Phase II      Measured paid-analytics beta launch,                 Paying beta cohort active on
+           (Joint)       transparent methodology publication, and gated       analytics/replay; customer auto-
+                         feature expansion.                                   trade gated separately.
+
+5. Flagship Differentiator A: Congressional & Industry Herding Tracker
+To elevate the platform beyond standard technical indicators, the data pipeline integrates a cross-
+asset Smart Money & Policy Flow Module. Because Congressional STOCK Act filings and
+corporate insider disclosures cover US equities and crypto-adjacent public companies (e.g., COIN ,
+ MSTR , MARA , RIOT , IBIT , semiconductor infrastructure, and defense/energy contractors), this
+module serves both as a standalone subscriber intelligence feed and as a macro risk-regime feature
+for BTC/ETH models.
+5.1 Four-Stage Signal Funnel Architecture
+1. Multi-Source Ingestion & Entity Resolution: Ingest daily House and Senate Periodic
+   Transaction Reports (STOCK Act filings) alongside SEC EDGAR Form 4 (corporate
+   officers/directors) and Form 13F institutional holdings. Normalize each filer by chamber, party,
+   committee assignment (Financial Services, Banking, Agriculture/CFTC oversight, Energy &
+   Commerce, Armed Services), and filer relationship (Member vs. Spouse/Joint). Map all tickers to
+   standardized industry baskets.
+
+AUSTIN REYNOLDS & BRIAN MAYBERRY | MASTER BUILD BLUEPRINT                                              Page 4 of 26
+2. Herding Cluster Detection Engine: Single trades are noisy; coordinated accumulation across
+   connected groups represents actionable signal. The engine flags a Herding Cluster when:
+      Committee & Sector Overlap: Two or more members sitting on a relevant oversight
+      committee disclose purchases in the same ticker or narrow industry basket within a rolling 14-
+      to-30-day window.
+      Cross-Confirmation (Policy + Corporate Insiders): Congressional buying aligns with open-
+      market Form 4 executive purchases (filtering out pre-scheduled Rule 10b5-1 automated sales)
+      in the same sector.
+      Conviction & Timeliness Weighting: Weight clusters by disclosed dollar-range tier
+      (prioritizing $50K+ and $250K+ tiers over $1K–$15K ) and apply a decay penalty to late
+      disclosures filed more than 35 days post-transaction.
+  5. Flagship Differentiator A: Institutional Microstructure & Macro Event-
+  Shock Engine
+  To elevate the platform far beyond lagging retail indicators while keeping asset scope cleanly
+  focused on spot digital commodities ( BTC/USD and ETH/USD ), the intelligence pipeline integrates
+  a four-pillar Institutional Microstructure & Macro Event-Shock Engine. Instead of noisy social
+  sentiment or cross-asset equity trackers, this module measures real-money derivatives
+  positioning, order-book toxicity, prediction-market probability velocity, and on-chain stablecoin
+  liquidity.
+  5.1 Four-Pillar Signal Architecture
+   1. Liquidation Cascade & Order-Book Toxicity Radar (OFI, TBSR & VPIN): Ingest Level-2
+      order-book depth and trade ticks across major spot and perpetual venues to compute real-time
+      Order-Flow Imbalance (OFI), Taker Buy/Sell Ratio (TBSR), and Volume-Synchronized
+      Probability of Informed Trading (VPIN). When resting order-book depth thins near clustered
+      liquidation zones, the engine flags a Cascade Powder Keg—pausing trend entries during
+      forced liquidations and identifying high-probability reflexive stabilization levels only after open-
+      interest flushes complete.
+   2. Polymarket Real-Money Event-Shock Feed: Monitor tick-level order books on high-liquidity
+      macro and crypto-policy prediction markets (FOMC rate decisions, spot ETF rulings, stablecoin
+      legislation, and regulatory actions). Compute Implied Event-Shock Velocity—triggering an
+      automated alert whenever real-money probability shifts by >8.0% within 15 minutes on
+      surging taker volume, giving subscribers and risk controls minutes-to-hours of early warning
+      before spot liquidity reprices.
+   3. Deribit Options Volatility Surface & Dealer Gamma Map: Pull public options chain data from
+      Deribit to track 25-delta risk-reversal skew and major expiry open-interest strike
+      concentrations. Highlight key dealer gamma magnet levels and alert when institutional put-
+      hedging skew spikes despite calm spot prices.
+   4. Stablecoin Mint/Burn & Exchange Netflow Liquidity Pulse: Track on-chain Ethereum USDT
+      and USDC net mints/burns alongside net exchange inflows/outflows to distinguish genuine
+      spot-backed accumulation from fragile, leverage-only rallies.
+
+
+
+AUSTIN REYNOLDS & BRIAN MAYBERRY | MASTER BUILD BLUEPRINT                                      Page 5 of 26
+2. 6. Flagship Differentiator B: The Multi-Agent AI War Room
+   Rather than offering a generic single-prompt chatbot, the platform provides an interactive Multi-
+   Agent AI War Room. Subscribers enter any market question, portfolio scenario, or trade thesis
+   and watch specialized autonomous AI agents debate, challenge assumptions, query live platform
+   data, and converge on a stress-tested synthesis in real time.
+    Agent Role              Live Data & Tool Access                         Adversarial Mandate
+    1. Quantitative &       Queries TimescaleDB spot candles,               Grounds the room in hard
+    Microstructure          OFI/TBSR/VPIN cascade toxicity, order-book      statistical probabilities, historical
+    Analyst                 depth, and backtest metrics.                    drawdowns, and liquidity
+                                                                            constraints.
+    2. Macro Event &        Queries TimescaleDB for Polymarket event-       Identifies macro catalysts,
+    Liquidity Researcher    shock repricings, Deribit 25-delta options      institutional options hedging, and
+                            skew, and on-chain USDT/USDC stablecoin         genuine spot liquidity inflows vs.
+                            mint/burn flows.                                leverage-only pumps.
+    3. Adversarial Risk &   Stress-tests every thesis against tail risks,   Explicitly tasked with breaking
+    Devil's Advocate        reporting lags, correlation breakdowns, and     the bull/bear thesis and
+                            historical failure modes.                       exposing hidden assumptions or
+                                                                            overfitting.
+    4. Chief Portfolio      Moderates the multi-round exchange, resolves    Delivers an objective, non-
+    Synthesizer             contradictions between agents, and compiles     advisory probability matrix,
+                            the final structured brief.                     invalidation levels, and verifiable
+                                                                            data citations.
+  6.1 War Room Execution & Streaming Mechanics
+     Structured Multi-Round Protocol: When a user submits a prompt, the backend orchestrator
+     executes a deterministic 3-stage pipeline: Stage 1 (Parallel Tool Retrieval) pulls live market,
+     backtest, and herding records; Stage 2 (Adversarial Critique) streams live agent-to-agent
+     messages via Server-Sent Events (SSE) so users watch each specialist respond to the
+     others' exact points; Stage 3 (Consensus Synthesis) outputs a structured decision memo with
+     clickable database citations.
+     Strict Hallucination & Compliance Guardrails: Agents are prohibited from inventing prices,
+     statistics, or guaranteed return claims. Every numerical claim must reference a retrieved
+     database record ID, and every War Room transcript embeds clear analytical disclaimers.
+  7. Phase I: Autonomous Build Blueprint (Steps 01–08)
+  Execute Steps 01 through 08 sequentially in a local development environment. Every module
+  must include automated tests, clean interfaces, and zero hardcoded infrastructure assumptions so
+  Brian can deploy the completed build cleanly in Phase II.
+    STEP 01 Foundation, Repository & Database Schema
+  AUTONOMOUS BUILD TASKS (NO BRIAN DEPENDENCY)
+
+
+
+
+AUSTIN REYNOLDS & BRIAN MAYBERRY | MASTER BUILD BLUEPRINT                                             Page 6 of 26
+2.     Initialize a clean mono-repo structure ( /backend , /frontend , /quant , /infra , /docs )
+       with strict pre-commit hooks, ruff , mypy , and GitHub Actions CI workflows.
+       Configure docker-compose.yml running FastAPI, PostgreSQL 16 with TimescaleDB
+       extension, Redis, and Celery workers using environment-variable configuration templates
+       ( .env.example ).
+       Implement Alembic database migrations for core schemas: market_candles ,
+        polymarket_shocks , volatility_surface_snapshots , stablecoin_flows ,
+        backtest_runs , signal_receipts , paper_orders , war_room_sessions , and tenant-
+       isolated users / subscriptions .
+      Completion Gate 01: A fresh clone starts via docker compose up , applies all migrations cleanly,
+      and passes baseline API and schema integrity tests.
+      STEP 03 Institutional Microstructure, Event-Shock & Volatility Engine
+     AUTONOMOUS BUILD TASKS (NO BRIAN DEPENDENCY)
+       Implement real-time calculators computing Order-Flow Imbalance (OFI), Taker Buy/Sell
+       Ratio (TBSR), and VPIN toxicity scores from spot/perpetual order-book feeds to detect
+       liquidation cascade risk windows.
+       Build the Polymarket Event-Shock Detector flagging >8% 15-minute probability shifts and the
+       Deribit Volatility Surface Scanner extracting 25-delta skew and expiry strike open-interest
+       walls.
+       Build the Stablecoin Liquidity Pulse tracking Ethereum USDT/USDC net mints/burns,
+       persisting normalized regime scores strictly with ingestion timestamps to prevent look-ahead
+       bias.
+      Completion Gate 03: Microstructure toxicity, Polymarket event shocks, Deribit skew, and stablecoin
+      flows score reproducibly with full audit trails and zero look-ahead bias.
+      STEP 04 Rules-Based Quantitative Baselines & Backtester
+     AUTONOMOUS BUILD TASKS (NO BRIAN DEPENDENCY)
+       Build an event-driven, chronological backtesting engine modeling realistic maker/taker
+       exchange fees, bid-ask spreads, volume-dependent slippage, and position-sizing rules.
+       Implement benchmark trend-following, volatility-breakout, and mean-reversion baselines on
+       BTC/ETH alongside cascade-filtered and event-shock-hedged strategies.
+       Output standardized institutional tear sheets: net CAGR, Sharpe/Sortino ratios, maximum
+       drawdown, Calmar ratio, trade count, exposure time, and buy-and-hold comparison.
+      Completion Gate 04: Re-running any backtest ID yields bit-identical performance tear sheets with full
+      transaction cost attribution.
+      STEP 05 Constrained AI/ML Regime & Ranking Models
+     AUTONOMOUS BUILD TASKS (NO BRIAN DEPENDENCY)
+
+
+
+AUSTIN REYNOLDS & BRIAN MAYBERRY | MASTER BUILD BLUEPRINT                                          Page 7 of 26
+2.     Train constrained gradient-boosted (LightGBM/XGBoost) and regime-classification models
+       combining BTC/ETH market microstructure toxicity (OFI/VPIN), Polymarket shock velocity,
+       Deribit options skew, and stablecoin netflows.
+       Enforce strict anchored walk-forward validation and untouched out-of-sample holdout windows
+       to eliminate look-ahead leakage and parameter overfitting.
+       Log every model artifact, feature importance table, hyperparameter set, and out-of-sample
+       comparison against Step 04 baselines in a model registry table.
+      Completion Gate 05: Model evaluation report documents exact out-of-sample lift over rules-based
+      baselines; underperforming models are automatically rejected.
+      STEP 06 Multi-Agent AI War Room Orchestrator
+     AUTONOMOUS BUILD TASKS (NO BRIAN DEPENDENCY)
+       Build the multi-agent debate backend supporting parallel database tool execution (market data,
+       backtest stats, cascade radar, Polymarket shocks, Deribit skew, and stablecoin flows) and
+       multi-turn adversarial agent dialogue.
+       Implement real-time Server-Sent Events (SSE) streaming endpoints so the frontend renders
+       each agent's reasoning step, rebuttal, and cited metrics live as they occur.
+       Persist complete War Room transcripts, token usage, latency metrics, and database citation
+       links per user session with rate-limiting and prompt-injection defenses.
+      Completion Gate 06: End-to-end War Room queries execute reliably with live multi-agent streaming,
+      verifiable citations, and zero ungrounded numerical claims.
+      STEP 07 Simulated Paper Execution, Silent Slicing & Hard Risk Engine
+     AUTONOMOUS BUILD TASKS (NO BRIAN DEPENDENCY)
+       Implement a full paper-trading broker simulating order books, partial fills, balances, fees, and
+       automated position reconciliation—incorporating Silent Anti-Slippage Execution (randomized
+       3–15s jitter windows, TWAP/iceberg slicing, and spread-aware limit chasing) to prevent crowd-
+       execution slippage.
+       Build a non-bypassable Pre-Trade Risk Guardrail Engine enforcing max position size,
+       portfolio exposure caps, daily drawdown circuit breakers, stale-data rejection, and an instant
+       global emergency kill switch.
+       Record every signal evaluation, risk check pass/fail, and simulated fill in an immutable append-
+       only audit log.
+      Completion Gate 07: Automated fault-injection tests confirm zero orders bypass risk limits during
+      simulated feed outages or duplicate signal bursts.
+      STEP 08 Executive SaaS Frontend, Market Replay Lab & Billing
+     AUTONOMOUS BUILD TASKS (NO BRIAN DEPENDENCY)
+
+
+
+
+AUSTIN REYNOLDS & BRIAN MAYBERRY | MASTER BUILD BLUEPRINT                                           Page 8 of 26
+2.      Build an executive-grade, private-bank-caliber web application adhering strictly to Section 3's
+        Visual Design System—featuring: (1) Executive Command Overview with 5-second
+        regime/cascade/event-shock summary strip and degraded-feed banners; (2) Microstructure,
+        Cascade & Macro Event Terminal with OFI/VPIN toxicity gauges, Polymarket shock feed,
+        Deribit gamma levels, and stablecoin pulse; (3) Live AI War Room boardroom theatre with
+        one-click executive briefings; (4) Counterfactual Market Replay Lab for stress-testing rules
+        against historical cascades; and (5) Cryptographically Verified Performance Ledger.
+        Build a public, unauthenticated Proof-of-Alpha & Pricing Landing Experience (Section 16)
+        featuring an interactive Public SHA-256 Receipt Verifier (allowing visitors to audit sealed
+        historical cascade alerts and 24-hour post-mortems before signing up), a single-click
+        sandboxed War Room Demo Briefing, and transparent three-tier subscription comparison
+        cards aligned with Stripe test prices.
+        Implement a global Cmd+K executive command palette, tabular numeric alignment across all
+        live feeds, instant light/dark executive workspace themes, and responsive layout polish across
+        desktop and tablet viewports.
+        Implement multi-tenant authentication (Argon2id password hashing, HttpOnly/Secure/SameSite
+        JWT cookies, TOTP MFA setup, RBAC roles, and PostgreSQL Row-Level Security (RLS)
+        enforcing strict tenant_id isolation across every user query), plus a mandatory timestamped
+        Clickwrap Legal & Non-Advisory Acknowledgment gate at signup.
+        Build a provider-agnostic billing abstraction layer ( BillingProvider interface) with full Stripe
+        test-mode checkout, customer portal, and idempotent webhook state-machine handling
+        ( checkout.session.completed , invoice.payment_failed grace-period downgrade, and
+          customer.subscription.deleted cleanup), positioned strictly as a Market Research &
+        Quantitative Intelligence service to prevent payment-processor underwriting flags.
+       Completion Gate 08: Complete SaaS application runs end-to-end locally with executive-grade visual
+       polish, RLS tenant isolation, clickwrap legal logging, Stripe test subscription lifecycle, live War Room
+       streaming, and microstructure/macro analytics.
+     8. Phase II: Joint Infrastructure, Legal & Live Launch (Steps 09–14)
+     Once Phase I passes all completion gates locally, execute Steps 09 through 14 jointly with Brian
+     Mayberry to harden infrastructure, clear legal/regulatory requirements, and launch commercially.
+      STEP 09 Host Selection, Network Lockdown & Access Governance
+     AUSTIN — DO THIS
+        Transfer repository ownership/admin controls to the shared private GitHub organization and
+        provide Brian with the complete container manifest, port map, and environment variable
+        inventory.
+     BRIAN — DO THIS
+
+
+
+
+AUSTIN REYNOLDS & BRIAN MAYBERRY | MASTER BUILD BLUEPRINT                                               Page 9 of 26
+2.     Audit available VPS/Linux hardware (OS, CPU, RAM, NVMe storage, bandwidth) and provision
+       the hardened production/staging host.
+       Lock down SSH (key-only authentication, disabled root/password login), configure VPN access
+       (Tailscale/WireGuard), enable host firewall (UFW/nftables), enforce GitHub MFA, and configure
+       encrypted secret injection.
+     BOTH COFOUNDERS — APPROVE
+       Document host ownership, monthly infrastructure budget, and keep any third-party compute
+       host strictly isolated for non-sensitive batch backtesting only.
+       Completion Gate 09: Zero public administrative ports exposed; Brian verifies SSH/VPN access,
+       firewall posture, and secret isolation.
+      STEP 10 Staging Deployment, Chaos Drills & Backup Verification
+     AUSTIN — DO THIS
+       Deploy the Phase I Docker stack to staging via CI/CD pull-request workflows and run end-to-
+       end integration suites against staging data feeds.
+     BRIAN — DO THIS
+       Configure automated encrypted off-host database and artifact backups, TLS certificates,
+       reverse-proxy rate limiting, and uptime/disk/intrusion alerting.
+       Execute live failure drills: simulated exchange API outages, container crashes, duplicate
+       webhook deliveries, emergency kill-switch activation, and full backup restoration.
+       Completion Gate 10: Brian successfully restores the entire application and TimescaleDB state from
+       off-host backup and validates emergency shutdown response.
+      STEP 11 Regulatory, Licensing & Data-Licensing Clearance
+     AUSTIN — DO THIS
+       Deliver system architecture diagrams, War Room prompt guardrails, marketing copy,
+       subscription pricing tiers, Terms of Service, Privacy Policy, and Risk Disclosures to U.S. digital-
+       assets legal counsel.
+     BRIAN — DO THIS
+       Deliver non-custodial architecture documentation, key-permission boundaries, data-retention
+       policies, and incident-response plans for legal and payment-processor underwriting review.
+     BOTH COFOUNDERS — APPROVE
+       Obtain formal written legal guidance covering Iowa/SEC Investment Adviser publisher-
+       exemption boundaries, CFTC/NFA commodity rules, FinCEN non-custodial exemptions, and
+       commercial data redistribution licenses for all exchange, prediction-market, and RPC feeds.
+       Confirm Stripe / payment-processor underwriting approval for crypto analytics subscriptions.
+       Completion Gate 11: Written legal and payment-processor clearance recorded in the Launch Decision
+       Register.
+
+
+
+AUSTIN REYNOLDS & BRIAN MAYBERRY | MASTER BUILD BLUEPRINT                                        Page 10 of 26
+2. STEP 12 Optional Owner-Funded Live Pilot (Internal Validation Only)
+  AUSTIN & BRIAN — JOINT PROTOCOL
+     If desired after sustained paper-trading stability, authorize a small, strictly capped owner-
+     funded pilot on spot BTC/USD and ETH/USD only (zero leverage, zero customer funds).
+     Brian independently verifies exchange API keys are restricted strictly to trade-only
+     (withdrawals disabled, IP-whitelisted) and tests the manual hardware/network kill switch.
+     Completion Gate 12: Signed dual-founder risk allocation memo; if any check fails, remain exclusively
+     in paper-trading analytics mode.
+     STEP 13 Production SaaS Cutover & Security Sign-Off
+  BRIAN — DO THIS
+     Lead pre-launch security review, tenant-isolation verification, database encryption check, and
+     switch Stripe billing from sandbox to live production keys.
+  BOTH COFOUNDERS — APPROVE
+     Review and sign the Launch Decision Register confirming every technical, legal, security,
+     and billing prerequisite is satisfied.
+     Completion Gate 13: Production environment live with zero unresolved critical or high-severity
+     blockers.
+     STEP 14 Measured Commercial Beta & Gated Expansion
+  AUSTIN & BRIAN — JOINT OPERATIONS
+     Onboard an initial cohort of paying subscribers to the Analytics, Herding Intelligence, Market
+     Replay Lab, and AI War Room tiers.
+     Publish transparent, auditable methodology documentation and verified paper/historical
+     performance summaries without profit guarantees.
+     Monitor War Room compute costs, database latency, retention metrics, and security logs
+     weekly; gate any future customer-connected trade automation behind a separate regulatory
+     and security approval cycle.
+     Completion Gate 14: Paying subscribers actively using a legally cleared, high-reliability platform with
+     documented operational metrics.
+  9. Zero-Shortcut Engineering Protocol & Verified API Registry
+  To prevent autonomous coding agents from cutting corners, substituting mock data, or
+  hallucinating deprecated endpoints, every Phase I execution prompt enforces four non-negotiable
+  engineering rules and binds strictly to the verified API registry below.
+
+
+
+
+AUSTIN REYNOLDS & BRIAN MAYBERRY | MASTER BUILD BLUEPRINT                                           Page 11 of 26
+2.    Zero-Mock & Zero-Placeholder Mandate: Stubbed functions, TODO comments, hardcoded
+      fake prices, and pass blocks are strictly forbidden. Every connector, database query, risk rule,
+      and UI screen must execute real logic against real local TimescaleDB/Redis instances and live
+      public/sandbox APIs.
+      Mandatory Self-Verification Loop Before Advancing: No step is complete until the agent
+      runs ruff check . , mypy --strict . , and pytest -v inside the terminal, resolves every
+      error or warning, and verifies live database row counts via SQL query.
+      Strict API Endpoint Lock: Connectors must use only the exact base URLs, authentication
+      headers, and SDK versions specified in the table below.
+     Subsystem              Verified Base URL / SDK                Exact Auth & Implementation Rule
+     Spot BTC/ETH &         Coinbase Advanced Trade Public         Public market endpoints (no key required
+     Order Book             REST/WS                                for candles/book); strict UTC ISO-8601
+                             https://api.coinbase.com/api          timestamps; exponential backoff on HTTP
+                            /v3/brokerage/market                   429.
+     Prediction-Market      Polymarket CLOB & Gamma APIs           Read-only public REST/WS feeds (no key
+     Event Shock             https://clob.polymarket.com           required); track binary outcome mid-
+                             https://gamma-                        prices and flag >8% shifts within 15
+                            api.polymarket.com                     minutes.
+     Deribit Volatility     Deribit Public v2 API                  Public
+     Surface                 https://www.deribit.com/api/          get_book_summary_by_currency
+                            v2/public                              endpoint; extract 25-delta risk reversal
+                                                                   skew and expiry strike open interest.
+     Stablecoin Liquidity   Ethereum JSON-RPC via                  Query ERC-20 Transfer logs for
+     Pulse                   ETH_RPC_URL                           USDT
+                            ( web3.py v7+)                         ( 0xdAC17F958D2ee523a2206206994
+                                                                   597C13D831ec7 ) and USDC
+                                                                   ( 0xA0b86991c6218b36c1d19D4a2e9
+                                                                   Eb0cE3606eB48 ) zero-address
+                                                                   mints/burns.
+     Spot Paper             Alpaca Crypto Paper API v2 ( alpaca-   Auth via APCA-API-KEY-ID & APCA-
+     Execution              py )                                   API-SECRET-KEY ; restrict strictly to
+     (Optional)              https://paper-                        spot BTC/USD & ETH/USD paper
+                            api.alpaca.markets                     endpoints; assert paper-api base
+                                                                   URL.
+     AI War Room            Official openai & anthropic            Structured JSON schema outputs with
+     Orchestration          Python SDKs                            mandatory DB record ID citations; server-
+                                                                   side SSE streaming to Next.js frontend.
+     SaaS Billing &         Official stripe Python SDK (Test       Verify webhook signatures using
+     Webhooks               Mode)                                   STRIPE_WEBHOOK_SECRET ;
+                                                                   idempotent event processing keyed by
+                                                                    event.id .
+
+
+
+
+AUSTIN REYNOLDS & BRIAN MAYBERRY | MASTER BUILD BLUEPRINT                                          Page 12 of 26
+2. 10. Autonomous Continuous-Execution Master Prompt (Zero-Touch
+  Phase I)
+  Attach this Master Build Blueprint PDF in your Google Antigravity workspace and paste the single
+  Zero-Touch Autonomous Execution Directive below. Antigravity will execute Steps 01 through
+  08 sequentially in a continuous self-verifying loop—running linters, strict type checks, live
+  database queries, unit/integration tests, and headless browser visual inspections at every gate
+  before advancing automatically to the next step.
+  10.1 Pre-Flight Step 00: Creating & Opening Your .env File (Do This First)
+  Before running the master prompt, create your local secret file so Antigravity can connect to live
+  sandboxes immediately without stalling:
+   1. Open the Integrated Terminal in Antigravity: Press Ctrl + ` (or click Terminal → New
+      Terminal in the top menu) inside your empty project folder.
+   2. Generate & Open .env in the Editor: Run the exact command below to create the file, add it
+      to .gitignore , and open it directly in a tab on your screen:
+       touch .env && echo ".env" >> .gitignore && antigravity .env (if the CLI alias isn't
+      mapped, press Cmd/Ctrl + P , type .env , and hit Enter).
+   3. Paste Your Keys & Save ( Cmd/Ctrl + S ): Paste the template below into the open .env tab
+      and fill in your keys (generate a random 64-character hex string for JWT_SECRET_KEY and
+       ENCRYPTION_MASTER_KEY ):
+     DATABASE_URL=postgresql+asyncpg://postgres:localdev@localhost:5432/quant_platfor
+     m REDIS_URL=redis://localhost:6379/0
+     JWT_SECRET_KEY=replace_with_64_char_random_hex
+     ENCRYPTION_MASTER_KEY=replace_with_64_char_random_hex
+     ALPACA_API_KEY=your_alpaca_paper_key ALPACA_SECRET_KEY=your_alpaca_paper_secret
+     ALPACA_BASE_URL=https://paper-api.alpaca.markets ETH_RPC_URL=https://eth-
+     mainnet.g.alchemy.com/v2/your_key OPENAI_API_KEY=sk-proj-...
+     ANTHROPIC_API_KEY=sk-ant-... STRIPE_SECRET_KEY=sk_test_...
+     STRIPE_WEBHOOK_SECRET=whsec_... RESEND_API_KEY=re_...
+
+  10.2 Multi-Session Execution Prompts (Quota-Preserving Batch Sequence)
+  Run these four batch prompts in order—starting a New Chat (+) for each session and detaching
+  the PDF after Session 1 so Antigravity reads .antigravity/rules.md and BUILD_STATE.json
+  directly from your workspace:
+  Session 1 Prompt (Attach PDF + Frontier Reasoning Model — Steps 01 & 02):
+
+
+
+
+AUSTIN REYNOLDS & BRIAN MAYBERRY | MASTER BUILD BLUEPRINT                                Page 13 of 26
+2.     Read the entire attached Master Build Blueprint PDF (Sections 1–18). Execute
+       Steps 01 and 02 rapidly by copying the pre-built production configs and
+       migrations directly from Section 18 (zero stubs or mocks): 1. Write
+       `.antigravity/rules.md` verbatim from Section 11.1,
+       `.antigravity/BUILD_STATE.json`, `docker-compose.yml`, `docker-
+       compose.prod.yml`, `backend/pyproject.toml`, `backend/app/schemas/contracts.py`,
+       and the initial Alembic TimescaleDB + RLS SQL migration verbatim from Section
+       18. 2. Scaffold the remaining directory layout in Section 11.2 and
+       `.env.example`. 3. Build idempotent, auto-reconnecting ingestion connectors in
+       parallel using ONLY the verified endpoints in Section 9 for: (a) Coinbase spot
+       BTC/USD and ETH/USD candles + order-book depth, (b) Polymarket persistent
+       WebSocket streaming + 60s Redis-cached reference metadata to stay well under Dec
+       2026 Tier-1 20 req/s limits (Section 17.1), (c) Deribit public 25-delta options
+       skew & open interest, and (d) Ethereum USDT/USDC mint/burn pulse via
+       ETH_RPC_URL. Write Redis feed heartbeats on every cycle (Section 12.3). 4. Start
+       `docker compose up -d`, apply Alembic migrations, run a live backfill/ingestion
+       pull across all 4 feeds, run `ruff check . && mypy --strict backend quant &&
+       pytest -q`, verify real PostgreSQL row counts, update `BUILD_STATE.json`, and
+       commit (`git commit -am "gate: steps-01-02 verified"`).
+
+     Session 2 Prompt (New Chat + NO PDF + Frontier Model — Steps 03 & 04):
+       Read `.antigravity/rules.md` and `.antigravity/BUILD_STATE.json`. Execute Steps
+       03 and 04 with zero stubs or look-ahead bias: 1. Build the Institutional
+       Microstructure & Macro Event-Shock Engine: calculate real-time OFI, TBSR, and
+       VPIN cascade toxicity scores, Polymarket >8% 15-minute event-shock velocity
+       alerts, Deribit gamma magnet/skew snapshots, and stablecoin netflow regime
+       scores—strictly timestamped by `ingested_at`. 2. Build the chronological, event-
+       driven BTC/ETH backtester modeling maker/taker fees, spreads, volume-dependent
+       slippage, and cascade-pause rules, outputting deterministic tear sheets (CAGR,
+       Sharpe, Sortino, Max Drawdown, Calmar, buy-and-hold benchmark). 3. Run `ruff
+       check . && mypy --strict backend quant && pytest -q` (including determinism
+       tests proving identical backtest hashes), update `BUILD_STATE.json`, and commit
+       (`git commit -am "gate: steps-03-04 verified"`).
+
+     Session 3 Prompt (New Chat + NO PDF + Frontier Model — Steps 05, 06 & 07):
+       Read `.antigravity/rules.md` and `.antigravity/BUILD_STATE.json`. Execute Steps
+       05, 06, and 07 with zero stubs: 1. Build the anchored walk-forward
+       LightGBM/XGBoost regime classifier combining microstructure toxicity, Polymarket
+       shocks, Deribit skew, and stablecoin flows, plus the immutable SHA-256 hash-
+       chained `signal_receipts` logger and verifier endpoint. 2. Build the 4-Agent AI
+       War Room orchestrator with parallel DB tool retrieval, tiered model routing
+       (fast mid-tier models for sub-agent extraction, frontier reasoning for final
+       synthesis), context pruning, OpenAI/Anthropic failover, Redis semantic caching,
+       daily per-user token caps (Section 12.2 & Section 17.1), SSE live debate
+       streaming, and automated 24-hour post-mortem self-audit jobs on stopped-out
+       trades. 3. Build the Paper Trading Broker with Silent Anti-Slippage Execution
+       (3–15s randomized jitter, TWAP slicing, limit chasing) and the non-bypassable
+       Pre-Trade Risk Guardrail Engine (position/exposure caps, daily drawdown stop,
+       stale-heartbeat rejection, and emergency kill switch). 4. Run `ruff check . &&
+       mypy --strict backend quant && pytest -q`, update `BUILD_STATE.json`, and commit
+       (`git commit -am "gate: steps-05-07 verified"`).
+
+
+AUSTIN REYNOLDS & BRIAN MAYBERRY | MASTER BUILD BLUEPRINT                         Page 14 of 26
+2. Session 4 Prompt (New Chat + NO PDF + Fast Model Tier — Step 08 & Final Audit):
+     Read `.antigravity/rules.md` and `.antigravity/BUILD_STATE.json`. Execute Step
+     08 and the final Phase I acceptance audit: 1. Build the Next.js App Router
+     executive terminal strictly matching Section 3's private-bank aesthetic
+     (`#0B0F17` dark / `#F8FAFC` light, `1px` hairline borders, `tabular-nums`,
+     `Cmd+K` palette) across all 5 authenticated views plus the public Proof-of-Alpha
+     Landing & Pricing page with live public SHA-256 Receipt Verifier, sandbox War
+     Room demo, sub-3-minute pre-loaded shock scenarios, Telegram/Discord/Email push
+     alerts, shareable sealed receipt cards, and CSV/JSON audit exports (Section 16).
+     2. Enforce PostgreSQL Row-Level Security (`tenant_id`), Argon2id + HttpOnly JWT
+     + TOTP MFA auth, mandatory timestamped Clickwrap Legal & Non-Advisory
+     Acknowledgment at signup (Section 14.1), a one-click Stripe Dispute Evidence
+     Packet generator (`GET /api/admin/dispute-packet/{user_id}` per Section 17.1),
+     and the `BillingProvider` Stripe test-mode lifecycle state machine across all 3
+     subscription tiers (Section 14.2 & Section 16.2). 3. Copy
+     `scripts/verify_phase1.py` verbatim from Section 18.5, run it to verify all 5
+     Phase I acceptance gates, verify `npm run build` and `tsc --noEmit` pass
+     cleanly, run a single final headless browser visual audit across desktop and
+     tablet viewports in dark and light modes, fix any layout or console errors,
+     update `BUILD_STATE.json`, and commit (`git commit -am "gate: step-08 phase1-
+     complete"`).
+
+  10.3 One-Line Usage-Reset Resume Prompt (If Your Quota Runs Out Mid-Build)
+  If your Antigravity usage quota runs out mid-build, wait for your window to reset (or switch models
+  in the picker) and paste this exact single sentence—it forces Antigravity to read
+   .antigravity/BUILD_STATE.json and resume seamlessly from your exact cutoff point without
+  redoing completed steps:
+     Read `.antigravity/rules.md` and `.antigravity/BUILD_STATE.json`. Inspect `git
+     status` and the last verified gate in `BUILD_STATE.json`, verify the current
+     step's tests pass, and immediately resume autonomous execution from
+     `next_exact_task` through Step 08.
+
+  11. Persistent Workspace Rules & Canonical Repository Map
+  To prevent autonomous agents from drifting across multi-step sessions, Prompt 1 writes the
+  ruleset below into .antigravity/rules.md and locks the folder structure so backend,
+  quantitative, and frontend agents never collide or duplicate logic.
+
+
+
+
+AUSTIN REYNOLDS & BRIAN MAYBERRY | MASTER BUILD BLUEPRINT                                  Page 15 of 26
+2. 11.1 Mandatory .antigravity/rules.md Guardrail File
+     # WORKSPACE ENGINEERING & DESIGN CONTRACT (DO NOT VIOLATE) 1. ZERO MOCKS OR
+     STUBS: Never emit TODO, FIXME, pass, placeholder JSON, or fake market prices.
+     Every endpoint must read/write real PostgreSQL/TimescaleDB or Redis state. 2.
+     STRICT STATIC TYPING: All Python code must pass `ruff check .` and `mypy --
+     strict backend quant` with zero warnings. All TypeScript code must pass `tsc --
+     noEmit` and `eslint` with zero `any` types. 3. VERIFIED APIS ONLY: Only call
+     endpoints listed in Section 9 of the Master Build Blueprint. Never invent third-
+     party URLs or SDK methods. 4. LOOK-AHEAD BIAS BAN: Backtests and
+     microstructure/event-shock features must strictly filter by `ingested_at` /
+     `ts_utc` timestamps—never future candles. 5. EXECUTIVE UI SYSTEM: Private-bank /
+     institutional terminal aesthetic only (#0B0F17 dark / #F8FAFC light, 1px
+     hairline borders, `tabular-nums` monospace numbers). No neon cyberpunk glows,
+     gradients, or cartoon crypto badges. 6. COMPLIANCE & NON-CUSTODY: Spot crypto
+     analytics & simulation scope only; exclude equity/congressional tracking; never
+     request exchange withdrawal permissions; embed clear educational/non-advisory
+     disclaimers on every signal and War Room output.
+
+  11.2 Locked Monorepo Directory Layout
+    Path                             Responsibility & Boundary Rules
+     /backend/app/api/               FastAPI routers ( market.py , microstructure.py ,
+                                      war_room.py , receipts.py , paper.py , billing.py ) +
+                                     strict Pydantic v2 response schemas.
+     /backend/app/ingestion/         Idempotent, auto-reconnecting connectors for Coinbase, Polymarket,
+                                     Deribit, and Ethereum USDT/USDC RPC with Redis heartbeats.
+     /backend/app/war_room/          4-agent debate orchestrator, structured JSON tool-calling,
+                                     OpenAI/Anthropic failover router, Redis semantic cache, and SSE
+                                     streamer.
+     /quant/engine/                  Event-driven backtester, walk-forward LightGBM/XGBoost regime
+                                     pipeline, OFI/VPIN cascade calculator, and SHA-256 receipt sealer.
+     /backend/app/risk/              Non-bypassable pre-trade risk engine, Silent Anti-Slippage slicer (3–
+                                     15s jitter + TWAP), stale-feed circuit breaker, and kill switch.
+     /frontend/src/                  Next.js App Router executive workspace, Cmd+K palette, SSE War
+                                     Room theatre, Market Replay Lab, and Receipt Verifier.
+     /scripts/verify_phase1.py       End-to-end automated acceptance harness verifying DB rows, hash
+                                     chains, SSE streaming, risk blocks, and HTTP 200 routes.
+  12. Data Contracts, Cost Circuit-Breakers & Verification Harness
+  To eliminate integration mismatches between backend and frontend—and prevent runaway LLM
+  API spend or silent feed failures—every module must adhere to the canonical contracts below.
+
+
+
+
+AUSTIN REYNOLDS & BRIAN MAYBERRY | MASTER BUILD BLUEPRINT                                        Page 16 of 26
+2. 12.1 Canonical PostgreSQL / TimescaleDB Table Contracts
+    Table Name                          Required Columns & Constraints
+     market_candles                      symbol (TEXT), timeframe (TEXT), ts_utc
+                                        (TIMESTAMPTZ, hypertable key), open , high , low ,
+                                         close , volume (NUMERIC), ofi , tbsr , vpin
+                                        (DOUBLE PRECISION). Unique index on (symbol,
+                                        timeframe, ts_utc) .
+
+     polymarket_shocks                   market_id (TEXT), question (TEXT), ts_utc
+                                        (TIMESTAMPTZ), prob_before , prob_after , delta_15m
+                                        (DOUBLE PRECISION), volume_usd (NUMERIC),
+                                         is_shock_alert (BOOLEAN).
+
+     volatility_surface_snapshots        snapshot_id (UUID PK), asset (TEXT), ts_utc
+                                        (TIMESTAMPTZ), skew_25d (DOUBLE PRECISION),
+                                         max_gamma_strike (NUMERIC), put_call_oi_ratio
+                                        (DOUBLE PRECISION).
+     stablecoin_flows                    flow_id (UUID PK), ts_utc (TIMESTAMPTZ), token
+                                        (TEXT), net_mint_burn_usd (NUMERIC),
+                                         exchange_netflow_usd (NUMERIC), regime_signal
+                                        (TEXT).
+     signal_receipts                     receipt_id (UUID PK), created_at (TIMESTAMPTZ),
+                                         signal_type (TEXT), asset (TEXT), payload_snapshot
+                                        (JSONB), model_version (TEXT), prev_hash (CHAR(64)),
+                                         sha256_hash (CHAR(64) UNIQUE).
+
+     war_room_sessions                   session_id (UUID PK), tenant_id (UUID FK), prompt
+                                        (TEXT), agent_transcript (JSONB), cited_record_ids
+                                        (JSONB), total_tokens (INT), cost_usd (NUMERIC),
+                                         created_at (TIMESTAMPTZ).
+
+     paper_orders                        order_id (UUID PK), tenant_id (UUID FK), symbol
+                                        (TEXT), side (TEXT), qty , limit_price , fill_price
+                                        (NUMERIC), jitter_ms (INT), risk_status (TEXT),
+                                         reject_reason (TEXT), created_at (TIMESTAMPTZ).
+  12.2 LLM Cost & Reliability Circuit-Breakers (War Room & Post-Mortems)
+     Provider Failover & Strict Schemas: Route War Room agents across OpenAI and Anthropic
+     SDKs with automatic 10-second timeout failover if either provider degrades. Enforce strict
+     structured JSON outputs with mandatory cited_record_ids arrays; reject any response
+     citing non-existent database IDs.
+     Semantic Cache & Daily Token Caps: Cache identical War Room queries in Redis for 15
+     minutes (keyed by normalized prompt hash + latest market regime timestamp) to eliminate
+     duplicate token burn. Enforce configurable per-subscriber daily token quotas and a global daily
+     spend ceiling in Redis before dispatching LLM calls.
+
+
+
+
+AUSTIN REYNOLDS & BRIAN MAYBERRY | MASTER BUILD BLUEPRINT                                Page 17 of 26
+2. 12.3 Graceful Degradation & Stale-Data Circuit Breakers
+       Feed Heartbeat Monitoring: Every ingestion worker updates a heartbeat:<feed_name> key
+       in Redis on every successful cycle. If spot BTC/ETH data is older than 15 seconds or
+       Polymarket/Deribit feeds exceed 5 minutes without refresh, the risk engine automatically
+       pauses new paper/pilot entries and surfaces an unobtrusive Degraded Feed status pill in the
+       Executive Summary Strip—never crashing the UI or trading on stale prices.
+   12.4 Mandatory End-to-End Acceptance Harness ( scripts/verify_phase1.py )
+   Before concluding Phase I, Antigravity must write and pass scripts/verify_phase1.py , which
+   automatically verifies: (1) non-zero live rows in market_candles , polymarket_shocks ,
+    volatility_surface_snapshots , and stablecoin_flows ; (2) full cryptographic integrity across
+   all rows in signal_receipts ; (3) successful SSE multi-agent debate completion with valid DB
+   citations; (4) hard rejection of an intentionally oversized or stale-feed order by the risk engine; and
+   (5) HTTP 200 responses across all FastAPI and Next.js application routes.
+  13. Cofounder Weekly Operating Cadence & Launch Register
+  During Phase II and post-launch operations, Austin and Brian maintain alignment through a
+  lightweight remote routine and sign off formally on the Launch Decision Register below prior to
+  onboarding paying customers.
+    Cadence / Gate           Austin Reynolds Responsibility             Brian Mayberry Responsibility
+    Monday Sync (20 Min)     Review sprint priorities, strategy/model   Review host health, backup verification
+                             test metrics, and subscriber UX            status, security alerts, and
+                             backlog.                                   infrastructure spend.
+    Mid-Week Execution       Submit feature/model updates via pull      Review infrastructure-impacting PRs,
+                             requests passing CI ( ruff , mypy ,        manage secrets/TLS, and maintain
+                              pytest ).                                 staging/prod isolation.
+    Friday Demo & Audit      Demonstrate working features, review       Verify weekly off-host backup restore
+                             War Room accuracy/post-mortems,            test, access logs, and incident-
+                             and log decisions.                         response readiness.
+     Pre-Launch Sign-Off Register (Both Founders Must Verify Before Step 14 Live Cutover):
+     [ ] Iowa LLC, Operating Agreement, EIN & Business Bank Active | [ ] Written U.S. Digital-Assets
+     Counsel Clearance Recorded | [ ] Commercial Data Licenses Verified | [ ] Host Hardening, VPN/SSH
+     Lockdown & Encrypted Backup Restore Verified by Brian | [ ] Stripe Live Production Webhooks &
+     Tenant Isolation Audited | [ ] verify_phase1.py & Chaos Drills 100% Passed
+  14. Last-Mile Commercialization, Security & Handoff Specifications
+  These final production specifications close every operational gap between local Phase I
+  completion and commercial subscription launch with Brian Mayberry.
+
+
+
+
+AUSTIN REYNOLDS & BRIAN MAYBERRY | MASTER BUILD BLUEPRINT                                            Page 18 of 26
+2. 14.1 Multi-Tenant Row-Level Security (RLS) & Clickwrap Legal Gate
+      Database-Enforced Tenant Isolation: Enable PostgreSQL Row-Level Security ( ALTER TABLE
+      ... ENABLE ROW LEVEL SECURITY ) on war_room_sessions , paper_orders ,
+       user_watchlists , and replay_runs . Every authenticated FastAPI database session sets
+       SET LOCAL app.current_tenant_id = '<uuid>' via dependency injection so cross-tenant
+      data leakage is mathematically impossible even if an API filter is omitted.
+      Immutable Clickwrap Compliance Ledger: Add a legal_acceptances table recording
+       user_id , tos_version , risk_disclosure_version , accepted_at (TIMESTAMPTZ), and
+      salted ip_hash . Block access to the War Room, Herding Terminal, and Paper Broker until the
+      subscriber explicitly accepts the non-advisory educational terms.
+   14.2 Subscription Lifecycle State Machine & Processor Underwriting Hygiene
+      Automated Billing State Transitions: Implement a clean BillingProvider interface
+      (defaulting to Stripe, swappable for Paddle or Coinbase Commerce) handling the full
+      subscription lifecycle: active trial/paid access, 7-day grace period on
+       invoice.payment_failed with automated Resend dunning email, automatic downgrade to
+      read-only free tier on customer.subscription.deleted , and immediate suspension of active
+      background paper-trading workers for canceled tenants.
+      Underwriting-Safe Product Positioning: All Stripe product descriptions, checkout metadata,
+      and public marketing copy must describe the platform strictly as “Quantitative Market Analytics,
+      Policy Flow Research & Simulation Software”—avoiding prohibited retail trading-bot or
+      guaranteed-yield phrasing that triggers payment processor holds.
+   14.3 Production Handoff Artifacts for Brian Mayberry
+      Hardened Production Container Manifest ( docker-compose.prod.yml ): Configured with
+      non-root container UIDs, read_only: true root filesystems, internal-only backend network
+      isolation (PostgreSQL and Redis ports never bound to host public interfaces), memory/CPU
+      resource limits, and automated pg_dump + WAL archiving scripts.
+      Single-Command Health & Restore Script ( scripts/prod_health_and_restore.sh ): Gives
+      Brian an automated CLI check verifying TLS expiry, firewall status, Redis feed heartbeats,
+      TimescaleDB backup integrity, and zero-downtime Alembic migration readiness.
+  15. Operational Hurdle Mitigations & Resiliency Engineering
+  To proactively neutralize the real-world operational, regulatory, payment, and data-feed hurdles
+  encountered when launching a commercial crypto analytics SaaS, Antigravity must build the five
+  technical defenses below directly into Phase I:
+     4. Crowd-Slippage & Overfitting Defenses: Prevent multi-subscriber execution clustering via
+     Silent Anti-Slippage Execution (3–15s randomized jitter windows, TWAP/iceberg slicing, and
+     spread-aware limit chasing), and enforce strict anchored walk-forward out-of-sample testing
+     plus a mandatory 14–21 day live paper-trading burn-in before any live pilot capital is
+     considered.
+     5. Hallucination Grounding & Runaway Token Caps: Prevent War Room fabrications by
+     validating every cited record_id against PostgreSQL before streaming final synthesis, and
+     enforce hard Redis per-user daily token budgets, 15-minute semantic query caching, and
+     global spend circuit breakers so viral traffic spikes cannot trigger runaway OpenAI/Anthropic
+     bills.
+AUSTIN REYNOLDS & BRIAN MAYBERRY | MASTER BUILD BLUEPRINT                                  Page 19 of 26
+2. 16. Competitive Differentiation, Pricing & Proof-of-Alpha Wedge
+   To defeat low-cost retail grid bots, overcome buyer skepticism toward unverified “AI” tools, and
+   prevent bear-market subscriber churn, the platform's public landing experience, product
+   packaging, and pricing tiers must enforce the three competitive wedges below:
+   16.1 Strategic Counter-Positioning Against Retail Bot Incumbents
+    Competitive Hurdle        Retail Bot Weakness                    Platform Counter-Wedge (Built Into
+                                                                     Phase I)
+    Free / $19 Bot            Commoditized DCA/grid bots get         Position as an Institutional Intelligence
+    Anchoring                 wiped out during liquidation           & Capital-Preservation Terminal
+    (Pionex, 3Commas,         cascades and lack derivatives/macro    targeting active traders managing $10k–
+    Cryptohopper)             context.                               $250k+ rather than bargain-hunting
+                                                                     hobbyists.
+    “AI-Washing”              Cherry-picked backtests and            Expose a Public SHA-256 Receipt
+    Skepticism                unverified Telegram/Discord            Verifier and 24-Hour Automated Post-
+                              screenshots erode buyer trust.         Mortem Feed on the unauthenticated
+                                                                     landing page so visitors mathematically
+                                                                     verify real calls before signing up.
+    Analytics vs. Auto-       Turnkey copy-bots bleed subscribers    Anchor daily retention on Deribit
+    Trade Friction & Chop     during sideways chop or bear           Volatility Surface, Polymarket Event-
+    Churn                     markets when trade frequency drops.    Shocks, Stablecoin Liquidity Pulse,
+                                                                     and Counterfactual Stress-Testing—
+                                                                     delivering high value even when sitting in
+                                                                     cash.
+  16.2 Commercial Subscription Tier Architecture (Stripe Test-Mode Ready)
+  Configure three clean, underwriting-safe subscription tiers in the BillingProvider entitlement
+  matrix—monetizing high-compute AI War Room tokens and institutional microstructure feeds while
+  keeping a low-friction entry funnel:
+    Tier Name            Target Price      Included Capabilities & Entitlements             Daily War Room
+                                                                                            Cap
+    Observer (Free)         $0 / mo        Delayed 15-min Cascade Toxicity gauge,           1 cached query /
+                                           public SHA-256 Receipt Verifier, and 1 sample    day
+                                           War Room briefing.
+    Analyst Pro             $79 / mo       Real-time OFI/VPIN Cascade Radar,                15 live debates /
+                                           Polymarket Event-Shock feed, Deribit 25-delta    day
+                                           skew, Stablecoin Pulse, and Paper Broker.
+    Desk /                  $199 / mo      Full unlimited Counterfactual Market Replay      60 live debates /
+    Institutional                          Lab, priority multi-agent War Room synthesis,    day
+                                           automated 24h Post-Mortem alerts, and API
+                                           export.
+  16.3 Zero-Friction Onboarding, Retention Lock-In & Organic Acquisition Flywheel
+  To crush customer acquisition costs (CAC) without relying on restricted crypto paid ads—and
+  prevent subscribers from churning back to basic exchange tools—build these four competitive
+  moats directly into Step 08:
+
+
+AUSTIN REYNOLDS & BRIAN MAYBERRY | MASTER BUILD BLUEPRINT                                           Page 20 of 26
+2.      Sub-3-Minute Time-to-Value (Zero-Setup Interactive Sandbox): New users do not start on
+        an empty screen or wait days for signals. Upon signup, immediately drop them into an active
+        workspace pre-loaded with 3 iconic historical shock scenarios (e.g., an FOMC Polymarket
+        probability shock, a VPIN liquidation cascade, and a Deribit gamma squeeze) so they
+        experience real replay and War Room debates within 60 seconds.
+        Instant Multi-Channel Push Alerts (Telegram, Discord & Email Webhooks): Active traders
+        will not stare at a browser tab 24/7. Allow Analyst Pro and Desk subscribers to link a personal
+        Telegram chat ID, Discord webhook, or Resend email trigger in one click so high-severity
+        Cascade Radar and Polymarket Event-Shock alerts (complete with their SHA-256 receipt link)
+        reach their phone within 2 seconds of detection.
+        Organic Distribution Flywheel (One-Click Sealed Receipt Cards): Because paid crypto ads
+        face strict platform blocks, turn every major market shock into organic distribution. Add a
+        “Share Sealed Receipt” button on every post-mortem and War Room synthesis card that
+        generates a clean, watermarked executive summary card with a public verification URL—
+        letting subscribers and your brand post cryptographic proof of timely cascade warnings on X
+        and Substack.
+        High Switching-Cost Institutional Audit & Tax Exports: Lock in serious Desk/Pro
+        subscribers by providing one-click CSV/JSON exports of their complete simulated execution
+        ledger, realized/unrealized PnL attribution, and timestamped War Room research memos—
+        creating an indispensable research archive that retail bot platforms cannot match.
+     17. Scale, Margin & Cross-Border Hardening (Phase I vs. Phase II Split)
+     To prevent live rate-limit blackouts, database storage bloat, gross-margin erosion on heavy Desk
+     subscribers, cross-border regulatory exposure, and Stripe chargeback losses, execute the exact
+     division of responsibilities below:
+     17.1 Phase I Autonomous Build Tasks (Built & Verified by Antigravity Now)
+     AUSTIN / ANTIGRAVITY — COMPLETE BEFORE PHASE I SIGN-OFF
+        Polymarket WebSocket-First Streaming & Metadata Cache: Configure the Polymarket
+        connector to maintain persistent WebSocket subscriptions for active macro/crypto markets and
+        cache Gamma reference market lists in Redis for 60 seconds—keeping REST calls below 2
+        req/sec so the platform never hits Polymarket's Dec 2026 Tier-1 20 req/sec IP throttle during
+        macro news spikes.
+        TimescaleDB 7-Day Chunk Compression & Continuous Aggregates: Enable native
+        TimescaleDB columnar compression ( ALTER TABLE ... SET (timescaledb.compress) ) via
+        Alembic on chunks older than 7 days for market_candles , polymarket_shocks , and
+         volatility_surface_snapshots , paired with materialized 1m , 5m , and 1h continuous
+        aggregates so dashboard charts stay sub-second indefinitely.
+        Tiered Sub-Agent LLM Routing & Context Pruning: Route specialist extraction agents
+        (Quant, Macro/Liquidity, Devil's Advocate) to high-efficiency mid-tier models with pruned JSON
+        context windows while reserving frontier reasoning models exclusively for the Chief Portfolio
+        Synthesizer—preserving >70% gross margins on $199/mo Desk power users.
+
+
+
+AUSTIN REYNOLDS & BRIAN MAYBERRY | MASTER BUILD BLUEPRINT                                   Page 21 of 26
+2.      Automated Stripe Chargeback-Defense Evidence Generator: Build an admin endpoint ( GET
+        /api/admin/dispute-packet/{user_id} ) compiling the subscriber's immutable clickwrap ToS
+        timestamp, salted IP hash, MFA/login logs, and timestamped War Room/alert consumption
+        history into a ready-to-submit Stripe dispute representment PDF/JSON bundle.
+     17.2 Phase II Infrastructure & Billing Controls (Brian Mayberry)
+     BRIAN — EXECUTE DURING PRODUCTION HARDENING (STEPS 09–13)
+        Edge Geo-Fencing & Jurisdictional Access Control: Configure reverse-proxy / Cloudflare
+        edge IP geo-blocking and signup eligibility checks to restrict paid onboarding initially to U.S.
+        permitted states—blocking EU (MiCA), UK, and OFAC-sanctioned jurisdictions until
+        international counsel clears cross-border distribution.
+        Stripe Radar 3D-Secure & Chargeback Threshold Alerts: Enable mandatory 3D Secure
+        (3DS) authentication for high-risk BINs in live Stripe Radar, set automated billing alerts if
+        monthly dispute volume approaches 0.35% (well below Stripe's 0.75% monitoring threshold),
+        and configure nightly cold-storage archival of compressed TimescaleDB partitions.
+     17.3 Joint Cofounder Cutover & Unit-Economics Sign-Off
+     AUSTIN & BRIAN — FINAL JOINT GATE BEFORE STEP 14 LIVE LAUNCH
+        Verify Blended Inference & Storage Margin: Jointly review 14-day staging burn-in telemetry
+        confirming blended AI War Room + RPC + storage cost per active Desk user remains under
+        20% of subscription revenue ($40/mo ceiling).
+        Execute Live Geo-Fence & Dispute-Packet Drill: Brian verifies non-U.S. VPN test traffic
+        receives a clean jurisdictional notice at signup while Austin exports a sample Stripe dispute
+        evidence packet from staging—recording final joint approval in the Launch Decision Register.
+     18. Pre-Built Infrastructure, Schema & Acceptance Code Pack (Credit-
+     Saver)
+     To eliminate boilerplate generation tokens and prevent syntax/configuration trial-and-error,
+     Antigravity must copy the five verified production files below verbatim during Session 1 and
+     Session 4 instead of authoring them from scratch:
+
+
+
+
+AUSTIN REYNOLDS & BRIAN MAYBERRY | MASTER BUILD BLUEPRINT                                      Page 22 of 26
+2. 18.1 docker-compose.yml (Local Dev) & docker-compose.prod.yml (Brian's Hardened
+   Production)
+     # docker-compose.yml (Local Phase I Development) services: db: image:
+     timescale/timescaledb:latest-pg16 environment: POSTGRES_DB: quant_platform
+     POSTGRES_USER: postgres POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-localdev} ports:
+     ["5432:5432"] volumes: ["pgdata:/var/lib/postgresql/data"] healthcheck: test:
+     ["CMD-SHELL", "pg_isready -U postgres -d quant_platform"] interval: 5s timeout:
+     5s retries: 5 redis: image: redis:7-alpine command: ["redis-server", "--
+     appendonly", "yes"] ports: ["6379:6379"] healthcheck: test: ["CMD", "redis-cli",
+     "ping"] interval: 5s timeout: 3s retries: 5 backend: build: ./backend env_file:
+     .env ports: ["8000:8000"] depends_on: db: { condition: service_healthy } redis:
+     { condition: service_healthy } worker: build: ./backend command: celery -A
+     app.worker.celery_app worker -B --loglevel=info env_file: .env depends_on: db: {
+     condition: service_healthy } redis: { condition: service_healthy } volumes:
+     pgdata: # docker-compose.prod.yml (Phase II Hardened Non-Root Production for
+     Brian) services: db: image: timescale/timescaledb:latest-pg16 restart: unless-
+     stopped user: "70:70" read_only: true tmpfs: ["/tmp", "/var/run/postgresql"]
+     env_file: .env.production networks: [internal_net] volumes:
+     ["prod_pgdata:/var/lib/postgresql/data"] redis: image: redis:7-alpine restart:
+     unless-stopped user: "999:999" read_only: true command: ["redis-server", "--
+     requirepass", "${REDIS_PASSWORD}", "--appendonly", "yes"] networks:
+     [internal_net] volumes: ["prod_redis:/data"] backend: build: ./backend restart:
+     unless-stopped user: "10001:10001" read_only: true tmpfs: ["/tmp"] env_file:
+     .env.production networks: [internal_net, edge_net] depends_on: [db, redis]
+     volumes: prod_pgdata: prod_redis: networks: internal_net: { internal: true }
+     edge_net:
+
+  18.2 backend/pyproject.toml (Strict Ruff, Mypy & Pytest Lock)
+     [project] name = "quant-intelligence-backend" version = "0.1.0" requires-python
+     = ">=3.12" dependencies = [ "fastapi>=0.115.0", "uvicorn[standard]>=0.32.0",
+     "sqlalchemy[asyncio]>=2.0.36", "asyncpg>=0.30.0", "alembic>=1.14.0",
+     "pydantic>=2.10.0", "pydantic-settings>=2.6.0", "redis>=5.2.0", "celery>=5.4.0",
+     "httpx>=0.28.0", "websockets>=14.1", "web3>=7.6.0", "alpaca-py>=0.35.0",
+     "openai>=1.58.0", "anthropic>=0.40.0", "stripe>=11.3.0", "argon2-cffi>=23.1.0",
+     "pyjwt>=2.10.0", "pyotp>=2.9.0", "numpy>=2.1.0", "pandas>=2.2.3",
+     "lightgbm>=4.5.0", "scikit-learn>=1.5.2" ] [tool.ruff] line-length = 100 target-
+     version = "py312" [tool.ruff.lint] select = ["E", "F", "I", "B", "UP", "ASYNC",
+     "S"] [tool.mypy] python_version = "3.12" strict = true warn_return_any = true
+     disallow_untyped_defs = true plugins = ["pydantic.mypy"]
+
+
+
+
+AUSTIN REYNOLDS & BRIAN MAYBERRY | MASTER BUILD BLUEPRINT                    Page 23 of 26
+2. 18.3 Initial Alembic TimescaleDB, RLS & Compression SQL Migration
+
+
+
+
+AUSTIN REYNOLDS & BRIAN MAYBERRY | MASTER BUILD BLUEPRINT              Page 24 of 26
+2.   -- Execute inside initial Alembic upgrade() via op.execute(...) CREATE EXTENSION
+     IF NOT EXISTS timescaledb; CREATE EXTENSION IF NOT EXISTS "uuid-ossp"; CREATE
+     TABLE users ( user_id UUID PRIMARY KEY DEFAULT uuid_generate_v4(), email TEXT
+     UNIQUE NOT NULL, password_hash TEXT NOT NULL, totp_secret TEXT, tier TEXT NOT
+     NULL DEFAULT 'observer', stripe_customer_id TEXT UNIQUE, subscription_status
+     TEXT NOT NULL DEFAULT 'inactive', created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+     ); CREATE TABLE legal_acceptances ( acceptance_id UUID PRIMARY KEY DEFAULT
+     uuid_generate_v4(), user_id UUID NOT NULL REFERENCES users(user_id) ON DELETE
+     CASCADE, tos_version TEXT NOT NULL, risk_disclosure_version TEXT NOT NULL,
+     ip_hash CHAR(64) NOT NULL, accepted_at TIMESTAMPTZ NOT NULL DEFAULT NOW() );
+     CREATE TABLE market_candles ( symbol TEXT NOT NULL, timeframe TEXT NOT NULL,
+     ts_utc TIMESTAMPTZ NOT NULL, ingested_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+     open NUMERIC(18,8) NOT NULL, high NUMERIC(18,8) NOT NULL, low NUMERIC(18,8) NOT
+     NULL, close NUMERIC(18,8) NOT NULL, volume NUMERIC(24,8) NOT NULL, ofi DOUBLE
+     PRECISION NOT NULL DEFAULT 0.0, tbsr DOUBLE PRECISION NOT NULL DEFAULT 1.0, vpin
+     DOUBLE PRECISION NOT NULL DEFAULT 0.0, PRIMARY KEY (symbol, timeframe, ts_utc)
+     ); SELECT create_hypertable('market_candles', 'ts_utc', if_not_exists => TRUE);
+     ALTER TABLE market_candles SET (timescaledb.compress,
+     timescaledb.compress_segmentby = 'symbol,timeframe'); SELECT
+     add_compression_policy('market_candles', INTERVAL '7 days', if_not_exists =>
+     TRUE); CREATE TABLE polymarket_shocks ( market_id TEXT NOT NULL, question TEXT
+     NOT NULL, ts_utc TIMESTAMPTZ NOT NULL, ingested_at TIMESTAMPTZ NOT NULL DEFAULT
+     NOW(), prob_before DOUBLE PRECISION NOT NULL, prob_after DOUBLE PRECISION NOT
+     NULL, delta_15m DOUBLE PRECISION NOT NULL, volume_usd NUMERIC(18,2) NOT NULL,
+     is_shock_alert BOOLEAN NOT NULL DEFAULT FALSE, PRIMARY KEY (market_id, ts_utc)
+     ); SELECT create_hypertable('polymarket_shocks', 'ts_utc', if_not_exists =>
+     TRUE); ALTER TABLE polymarket_shocks SET (timescaledb.compress,
+     timescaledb.compress_segmentby = 'market_id'); SELECT
+     add_compression_policy('polymarket_shocks', INTERVAL '7 days', if_not_exists =>
+     TRUE); CREATE TABLE volatility_surface_snapshots ( snapshot_id UUID NOT NULL
+     DEFAULT uuid_generate_v4(), asset TEXT NOT NULL, ts_utc TIMESTAMPTZ NOT NULL,
+     ingested_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), skew_25d DOUBLE PRECISION NOT
+     NULL, max_gamma_strike NUMERIC(18,2) NOT NULL, put_call_oi_ratio DOUBLE
+     PRECISION NOT NULL, PRIMARY KEY (asset, ts_utc, snapshot_id) ); SELECT
+     create_hypertable('volatility_surface_snapshots', 'ts_utc', if_not_exists =>
+     TRUE); ALTER TABLE volatility_surface_snapshots SET (timescaledb.compress,
+     timescaledb.compress_segmentby = 'asset'); SELECT
+     add_compression_policy('volatility_surface_snapshots', INTERVAL '7 days',
+     if_not_exists => TRUE); CREATE TABLE stablecoin_flows ( flow_id UUID PRIMARY KEY
+     DEFAULT uuid_generate_v4(), ts_utc TIMESTAMPTZ NOT NULL, ingested_at TIMESTAMPTZ
+     NOT NULL DEFAULT NOW(), token TEXT NOT NULL, net_mint_burn_usd NUMERIC(20,2) NOT
+     NULL, exchange_netflow_usd NUMERIC(20,2) NOT NULL, regime_signal TEXT NOT NULL
+     ); CREATE TABLE signal_receipts ( receipt_id UUID PRIMARY KEY DEFAULT
+     uuid_generate_v4(), created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), signal_type
+     TEXT NOT NULL, asset TEXT NOT NULL, payload_snapshot JSONB NOT NULL,
+     model_version TEXT NOT NULL, prev_hash CHAR(64) NOT NULL, sha256_hash CHAR(64)
+     UNIQUE NOT NULL ); CREATE TABLE war_room_sessions ( session_id UUID PRIMARY KEY
+     DEFAULT uuid_generate_v4(), tenant_id UUID NOT NULL REFERENCES users(user_id) ON
+     DELETE CASCADE, prompt TEXT NOT NULL, agent_transcript JSONB NOT NULL,
+     cited_record_ids JSONB NOT NULL, total_tokens INT NOT NULL, cost_usd
+     NUMERIC(10,6) NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW() ); CREATE
+     TABLE paper_orders ( order_id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+     tenant id UUID NOT NULL REFERENCES users(user id) ON DELETE CASCADE symbol TEXT
+AUSTIN REYNOLDS & BRIAN MAYBERRY | MASTER BUILD BLUEPRINT                    Page 25 of 26
+2. 18.4 backend/app/schemas/contracts.py (Canonical Pydantic v2 Payloads)
+     from datetime import datetime from decimal import Decimal from typing import
+     Literal from uuid import UUID from pydantic import BaseModel, Field class
+     ExecutiveSummaryDTO(BaseModel): regime: Literal["ACCUMULATION", "EXPANSION",
+     "CASCADE_WARNING", "DELEVERAGING"] btc_vpin: float = Field(ge=0.0, le=1.0)
+     eth_vpin: float = Field(ge=0.0, le=1.0) active_polymarket_shocks: int
+     deribit_btc_25d_skew: float stablecoin_24h_net_usd: Decimal degraded_feeds:
+     list[str] disclaimer: str = "Educational & quantitative market research only.
+     Not investment advice." class ReceiptVerificationDTO(BaseModel): receipt_id:
+     UUID signal_type: str asset: str created_at: datetime prev_hash: str
+     sha256_hash: str chain_valid: bool class PaperOrderRequest(BaseModel): symbol:
+     Literal["BTC/USD", "ETH/USD"] side: Literal["BUY", "SELL"] qty: Decimal =
+     Field(gt=Decimal("0")) limit_price: Decimal = Field(gt=Decimal("0"))
+
+  18.5 scripts/verify_phase1.py (Automated Acceptance Harness)
+     #!/usr/bin/env python3 import asyncio, hashlib, json, os, sys import asyncpg,
+     httpx DB_URL = os.environ["DATABASE_URL"].replace("+asyncpg", "") API_BASE =
+     os.getenv("API_BASE_URL", "http://localhost:8000") WEB_BASE =
+     os.getenv("WEB_BASE_URL", "http://localhost:3000") async def main() -> None:
+     conn = await asyncpg.connect(DB_URL) try: for tbl in ("market_candles",
+     "polymarket_shocks", "volatility_surface_snapshots", "stablecoin_flows"): cnt =
+     await conn.fetchval(f"SELECT COUNT(*) FROM {tbl}") assert cnt > 0, f"FAIL: {tbl}
+     has 0 rows" receipts = await conn.fetch("SELECT receipt_id, payload_snapshot,
+     prev_hash, sha256_hash FROM signal_receipts ORDER BY created_at ASC") assert
+     len(receipts) > 0, "FAIL: no signal_receipts found" for i, r in
+     enumerate(receipts): if i > 0: assert r["prev_hash"] == receipts[i - 1]
+     ["sha256_hash"], f"FAIL: broken hash chain at {r['receipt_id']}" canonical =
+     json.dumps(json.loads(r["payload_snapshot"]) if
+     isinstance(r["payload_snapshot"], str) else r["payload_snapshot"],
+     sort_keys=True) expected = hashlib.sha256(f"{r['prev_hash']}:
+     {canonical}".encode()).hexdigest() assert r["sha256_hash"] == expected, f"FAIL:
+     hash mismatch at {r['receipt_id']}" finally: await conn.close() async with
+     httpx.AsyncClient(timeout=20.0) as client: r_sum = await client.get(f"
+     {API_BASE}/api/v1/executive-summary") assert r_sum.status_code == 200, f"FAIL:
+     executive-summary returned {r_sum.status_code}" r_risk = await client.post(f"
+     {API_BASE}/api/v1/paper/orders", json={"symbol": "BTC/USD", "side": "BUY",
+     "qty": "999999", "limit_price": "100000"}) assert r_risk.status_code in (400,
+     403, 422), "FAIL: risk engine allowed oversized order" for path in ("/",
+     "/login", "/dashboard", "/war-room", "/replay", "/receipts"): w = await
+     client.get(f"{WEB_BASE}{path}", follow_redirects=True) assert w.status_code ==
+     200, f"FAIL: frontend {path} returned {w.status_code}" print("ALL PHASE I
+     ACCEPTANCE GATES PASSED (100%)") if __name__ == "__main__": asyncio.run(main())
+
+
+
+
+AUSTIN REYNOLDS & BRIAN MAYBERRY | MASTER BUILD BLUEPRINT                    Page 26 of 26
+

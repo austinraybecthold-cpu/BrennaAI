@@ -1,0 +1,94 @@
+name: brenna-crypto-local
+x-app-environment: &app-environment
+  DATABASE_URL: ${DATABASE_URL:?Generate .env first}
+  REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+  JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Generate .env first}
+  ENCRYPTION_MASTER_KEY: ${ENCRYPTION_MASTER_KEY:?Generate .env first}
+  ENVIRONMENT: development
+  FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:3000}
+  ETH_RPC_URL: ${ETH_RPC_URL:-}
+  OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+  OPENAI_MODEL: ${OPENAI_MODEL:-}
+  OPENAI_SPECIALIST_MODEL: ${OPENAI_SPECIALIST_MODEL:-}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+  ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
+  LLM_INPUT_USD_PER_MILLION: ${LLM_INPUT_USD_PER_MILLION:-0}
+  LLM_OUTPUT_USD_PER_MILLION: ${LLM_OUTPUT_USD_PER_MILLION:-0}
+  LLM_CONTEXT_BYTES: ${LLM_CONTEXT_BYTES:-18000}
+  DAILY_USER_TOKEN_CAP: ${DAILY_USER_TOKEN_CAP:-200000}
+  DAILY_LLM_BUDGET_CENTS: ${DAILY_LLM_BUDGET_CENTS:-1000}
+  WAR_ROOM_RESERVATION_CENTS: ${WAR_ROOM_RESERVATION_CENTS:-25}
+  STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+  STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+  STRIPE_PRICE_PRO: ${STRIPE_PRICE_PRO:-}
+  STRIPE_PRICE_DESK: ${STRIPE_PRICE_DESK:-}
+services:
+  db:
+    image: timescale/timescaledb:2.18.2-pg16
+    environment:
+      POSTGRES_DB: brenna
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run scripts/init_env.py first}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d brenna"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  redis:
+    image: redis:7.4.2-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports: ["127.0.0.1:6379:6379"]
+    volumes: ["redisdata:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  migrate:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    environment:
+      MIGRATION_DATABASE_URL: ${MIGRATION_DATABASE_URL:?Generate .env first}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Generate .env first}
+    command: ["alembic", "-c", "infra/alembic.ini", "upgrade", "head"]
+    depends_on:
+      db: {condition: service_healthy}
+  backend:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    environment: *app-environment
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready')"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+  ingestion:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    environment: *app-environment
+    command: ["python", "-m", "backend.app.ingestion"]
+    depends_on:
+      backend: {condition: service_healthy}
+  worker:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    environment: *app-environment
+    command: ["celery", "-A", "backend.app.worker:celery_app", "worker", "--loglevel=info"]
+    depends_on:
+      backend: {condition: service_healthy}
+  beat:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    environment: *app-environment
+    command: ["celery", "-A", "backend.app.worker:celery_app", "beat", "--schedule=/tmp/celerybeat", "--loglevel=info"]
+    depends_on:
+      backend: {condition: service_healthy}
+  frontend:
+    build: {context: ./frontend, dockerfile: Dockerfile}
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      backend: {condition: service_healthy}
+volumes:
+  pgdata:
+  redisdata:

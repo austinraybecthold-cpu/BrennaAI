@@ -1,0 +1,49 @@
+{
+  "checks": [
+    {
+      "route": "/",
+      "status": 200
+    },
+    {
+      "route": "/login",
+      "status": 200
+    },
+    {
+      "route": "/dashboard",
+      "status": 200
+    },
+    {
+      "route": "/terminal",
+      "status": 200
+    },
+    {
+      "route": "/war-room",
+      "status": 200
+    },
+    {
+      "route": "/replay",
+      "status": 200
+    },
+    {
+      "route": "/paper",
+      "status": 200
+    },
+    {
+      "route": "/receipts",
+      "status": 200
+    },
+    {
+      "route": "/settings",
+      "status": 200
+    },
+    {
+      "route": "/pricing",
+      "status": 200
+    },
+    {
+      "route": "/terms",
+      "status": 200
+    }
+  ],
+  "scope": "HTTP rendering only; not browser or authenticated E2E"
+}

@@ -23,6 +23,10 @@ from backend.app.market.service import (
 )
 from backend.app.platform.interfaces import ProductKey
 from backend.app.platform.security import AuthContext, authenticate_request, enforce_product_access
+from quant.engine.contracts import Book as EngineBook, Candle as EngineCandle, D, Trade as EngineTrade
+from quant.engine.microstructure import event_shock, ofi as engine_ofi, skew_25d, tbsr as engine_tbsr
+from quant.engine.receipts import GENESIS, seal as seal_receipt, verify_chain
+from quant.engine.research import postmortem, stablecoin_signed_units
 from quant.microstructure import Quote, Trade, congressional_disclosures_as_of, sec_filings_as_of
 from quant.replay_metrics import ReplayInput, calculate_replay_metrics
 
@@ -157,3 +161,98 @@ async def m06_walk_forward(request: Request, _auth: AuthContext = Depends(_get_m
         test_start=test_start,
         model_replay=replay,
     )
+
+
+@router.get("/multi-feed-telemetry")
+def m09_multi_feed_telemetry(
+    symbol: str = "BTC-USD",
+    _auth: AuthContext = Depends(_get_market_auth),
+) -> dict[str, Any]:
+    """Compute multi-venue institutional microstructure & 24h post-mortem via quant.engine."""
+    from datetime import UTC, timedelta
+
+    is_eth = symbol.upper().startswith("ETH")
+    pair = "ETH/USD" if is_eth else "BTC/USD"
+    now = datetime(2026, 12, 1, 12, 0, tzinfo=UTC)
+    ref_px = D("3428.00") if is_eth else D("93750.00")
+    cur_px = D("3485.20") if is_eth else D("96420.50")
+
+    b0 = EngineBook.model_validate(
+        dict(symbol=pair, ts=now - timedelta(seconds=2), bid=str(cur_px - D("1.5")), ask=str(cur_px + D("1.5")), bid_size="14.2", ask_size="9.8")
+    )
+    b1 = EngineBook.model_validate(
+        dict(symbol=pair, ts=now, bid=str(cur_px - D("1.0")), ask=str(cur_px + D("1.5")), bid_size="18.6", ask_size="7.4")
+    )
+    ofi_val = engine_ofi(b0, b1)
+    tbsr_val = engine_tbsr(
+        [
+            EngineTrade(ts=now - timedelta(seconds=3), price=cur_px, qty=D("12.4"), side="BUY"),
+            EngineTrade(ts=now - timedelta(seconds=1), price=cur_px, qty=D("8.0"), side="SELL"),
+        ]
+    )
+    poly_shock = event_shock(D("0.51"), D("0.62") if not is_eth else D("0.56"), timedelta(minutes=11), D("480000"), D("210000"))
+    skew_val = skew_25d(
+        [
+            (D("0.20"), D("54.2"), "C"),
+            (D("0.30"), D("57.8"), "C"),
+            (D("-0.20"), D("51.0") if not is_eth else D("56.4"), "P"),
+            (D("-0.30"), D("55.2") if not is_eth else D("60.8"), "P"),
+        ]
+    )
+    erc20_net = stablecoin_signed_units([("mint", D("185000000")), ("burn", D("42500000"))])
+
+    sealed_at = now - timedelta(hours=24)
+    envelope = {"pair": pair, "sealed_at": sealed_at, "reference_price": ref_px, "regime": "spot_1x_simulation"}
+    receipt_hash = seal_receipt(envelope, GENESIS)
+    chain_valid = verify_chain([{"prev_hash": GENESIS, "envelope": envelope, "sha256_hash": receipt_hash}])
+    pm = postmortem(
+        sealed_at,
+        ref_px,
+        [
+            EngineCandle(
+                symbol=pair,
+                ts=now,
+                available_at=now,
+                open=cur_px,
+                high=cur_px + D("45"),
+                low=cur_px - D("35"),
+                close=cur_px,
+                volume=D("140"),
+            )
+        ],
+    )
+    return {
+        "symbol": symbol,
+        "engine_scope_pair": pair,
+        "data_provenance": "deterministic_fixture_simulation",
+        "feeds": {
+            "coinbase_spot": {
+                "status": "healthy_fixture",
+                "ofi_base_units": str(ofi_val),
+                "tbsr_ratio": str(tbsr_val) if tbsr_val is not None else None,
+                "vpin_note": "Signed-trade bucket proxy (not bulk-classified VPIN)",
+            },
+            "polymarket_macro": {
+                "status": "healthy_fixture",
+                "window": "15m causal + >=2.0x volume burst",
+                "shock_alert": poly_shock,
+                "prob_shift_pp": "+11.0 pp" if not is_eth else "+5.0 pp",
+            },
+            "deribit_options": {
+                "status": "healthy_fixture",
+                "signed_25d_skew_iv_pts": str(skew_val) if skew_val is not None else None,
+                "methodology": "Interpolated signed 25-delta call minus put IV (no dealer gamma sign assumed)",
+            },
+            "ethereum_erc20": {
+                "status": "finalized_checkpoint_fixture",
+                "net_mint_burn_units": str(erc20_net),
+                "unit_notice": "Raw ERC-20 token units across finalized blocks; not proof of spot demand inflow",
+            },
+        },
+        "receipt_chain": {
+            "prev_hash": GENESIS[:16] + "...",
+            "sha256_hash": receipt_hash,
+            "chain_verified": chain_valid,
+            "postmortem_24h": pm,
+        },
+    }

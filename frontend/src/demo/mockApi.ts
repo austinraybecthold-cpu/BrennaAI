@@ -221,6 +221,56 @@ export async function mockApiFetch<T>(
   }
 
   // Market Intelligence endpoints
+  if (p === "/api/v1/market/multi-feed-telemetry") {
+    const sym = q.get("symbol") ?? "BTC-USD";
+    const isEth = sym.toUpperCase().startsWith("ETH");
+    const pair = isEth ? "ETH/USD" : "BTC/USD";
+    const refPx = isEth ? "3428.00" : "93750.00";
+    const curPx = isEth ? "3485.20" : "96420.50";
+    const pctDelta = isEth ? "0.016686" : "0.028485";
+    const receiptHash = shortHex(`genesis:${pair}:${refPx}:spot_1x_simulation`, 64);
+    return ok({
+      symbol: sym,
+      engine_scope_pair: pair,
+      data_provenance: "deterministic_fixture_simulation",
+      feeds: {
+        coinbase_spot: {
+          status: "healthy_fixture",
+          ofi_base_units: "21.0",
+          tbsr_ratio: "1.55",
+          vpin_note: "Signed-trade bucket proxy (not bulk-classified VPIN)",
+        },
+        polymarket_macro: {
+          status: "healthy_fixture",
+          window: "15m causal + >=2.0x volume burst",
+          shock_alert: !isEth,
+          prob_shift_pp: isEth ? "+5.0 pp" : "+11.0 pp",
+        },
+        deribit_options: {
+          status: "healthy_fixture",
+          signed_25d_skew_iv_pts: isEth ? "-2.6" : "2.9",
+          methodology: "Interpolated signed 25-delta call minus put IV (no dealer gamma sign assumed)",
+        },
+        ethereum_erc20: {
+          status: "finalized_checkpoint_fixture",
+          net_mint_burn_units: "142500000",
+          unit_notice: "Raw ERC-20 token units across finalized blocks; not proof of spot demand inflow",
+        },
+      },
+      receipt_chain: {
+        prev_hash: "0000000000000000...",
+        sha256_hash: receiptHash,
+        chain_verified: true,
+        postmortem_24h: {
+          status: "measured",
+          reference_price: refPx,
+          observed_open: curPx,
+          spot_change: pctDelta,
+          notice: "Realized price change; no strategy PnL or predictive-causation claim.",
+        },
+      },
+    } as unknown as T);
+  }
   if (p === "/api/v1/market/assets") {
     return ok(fixtures.assets as unknown as T);
   }

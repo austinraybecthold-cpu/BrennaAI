@@ -1,0 +1,7 @@
+{
+  "yaml_parsed": true,
+  "service_references_valid": true,
+  "ports_loopback_only": true,
+  "owner_credentials_excluded_from_runtime": true,
+  "docker_runtime_executed": false
+}

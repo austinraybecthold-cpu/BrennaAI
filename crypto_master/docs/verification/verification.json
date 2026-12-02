@@ -1,0 +1,68 @@
+{
+  "created_at": "2026-12-02T02:29:37.518394+00:00",
+  "checks": [
+    {
+      "check": "python_compile",
+      "command": "python -m compileall -q backend quant scripts infra/migrations",
+      "exit_code": 0,
+      "result": "passed",
+      "evidence": "docs/verification/python_compile.txt"
+    },
+    {
+      "check": "ruff",
+      "command": "ruff check backend quant tests scripts infra/migrations",
+      "exit_code": 0,
+      "result": "passed",
+      "evidence": "docs/verification/ruff.txt"
+    },
+    {
+      "check": "mypy",
+      "command": "mypy --strict backend quant",
+      "exit_code": 0,
+      "result": "passed",
+      "evidence": "docs/verification/mypy.txt"
+    },
+    {
+      "check": "pytest",
+      "command": "pytest -q",
+      "exit_code": 0,
+      "result": "passed",
+      "evidence": "docs/verification/pytest.txt"
+    },
+    {
+      "check": "typescript",
+      "command": "npm run typecheck --prefix frontend",
+      "exit_code": 0,
+      "result": "passed",
+      "evidence": "docs/verification/typescript.txt"
+    },
+    {
+      "check": "next_production_build",
+      "command": "npm run build --prefix frontend",
+      "exit_code": 0,
+      "result": "passed",
+      "evidence": "Next 16.4.6 optimized build completed; static routes generated; observed terminal output"
+    },
+    {
+      "check": "http_route_smoke",
+      "result": "passed",
+      "evidence": "docs/verification/http-route-smoke.json"
+    },
+    {
+      "check": "compose_static",
+      "result": "passed_static_only",
+      "evidence": "docs/verification/compose-static.json"
+    }
+  ],
+  "test_count": 88,
+  "unexecuted": [
+    "Docker Compose/database/Timescale/Alembic/RLS integration",
+    "live Coinbase/Polymarket/Deribit/Ethereum connectivity",
+    "paid provider calls/failover and Redis budget concurrency",
+    "Stripe test checkout/webhook lifecycle",
+    "authenticated browser E2E/visual inspection",
+    "backup restoration/security/production launch"
+  ],
+  "browser_blocker": "No local browser executable; Chromium download returned HTTP 403. Playwright tests supplied, not executed.",
+  "scope": "Prebuild only, original Phase I not complete"
+}
