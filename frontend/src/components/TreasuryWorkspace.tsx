@@ -16,9 +16,10 @@ OBL-0003,TEST-VENDOR-03,2026-12-03,28.750111,normal,services`;
 interface Props {
   token: string | null;
   onLoopStep: (step: string) => void;
+  activeSpineStep?: string;
 }
 
-export function TreasuryWorkspace({ token, onLoopStep }: Props) {
+export function TreasuryWorkspace({ token, onLoopStep, activeSpineStep }: Props) {
   const [view, setView] = useState<TreasuryView>("Overview");
   const [scenario, setScenario] = useState<"depeg" | "settlement_delay" | "rpc_outage">("depeg");
   const [twinResult, setTwinResult] = useState<{ total_obligations: number; total_liability: string; metrics: Record<string, unknown> } | null>(null);
@@ -58,6 +59,23 @@ export function TreasuryWorkspace({ token, onLoopStep }: Props) {
   useEffect(() => {
     refreshPolicyState();
   }, [refreshPolicyState]);
+
+  useEffect(() => {
+    if (!activeSpineStep) return;
+    const map: Record<string, TreasuryView> = {
+      detect: "Overview",
+      investigate: "Exposure & Scenarios",
+      compare: "Exposure & Scenarios",
+      propose: "Payments",
+      authorize: "Policy & Approvals",
+      act: "Payments",
+      "independently verify": "Evidence",
+      measure: "Evidence",
+      recover: "Payments",
+    };
+    const nextView = map[activeSpineStep];
+    if (nextView) setView(nextView);
+  }, [activeSpineStep]);
 
   async function togglePause() {
     const next = !paused;

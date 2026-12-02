@@ -128,6 +128,45 @@ class TestBoom1Platform(unittest.TestCase):
         self.assertEqual(probe.status_code, 200)
         self.assertIn("coinbase", probe.json()["connectors"])
 
+    def test_four_strategy_matrix_numeric_claim_binding_and_backfill_hasher(self) -> None:
+        from scripts.backfill_public_market_data import build_dataset_manifest
+
+        cmp_res = self.client.post(
+            "/api/v1/market/replay/compare-strategies",
+            json={"symbol": "BTC-USD", "scenario": "liquidity_cascade"},
+            headers=self.headers,
+        )
+        self.assertEqual(cmp_res.status_code, 200)
+        self.assertEqual(len(cmp_res.json()["strategies"]), 4)
+
+        val_ok = self.client.post(
+            "/api/v1/market/war-room/validate-claims",
+            json={
+                "symbol": "BTC-USD",
+                "claims": [
+                    {"field": "spot_price", "claimed_value": 96420.5, "tolerance": 1.0},
+                    {"field": "vpin", "claimed_value": 0.25, "tolerance": 0.02},
+                ],
+            },
+            headers=self.headers,
+        )
+        self.assertEqual(val_ok.status_code, 200)
+        self.assertTrue(val_ok.json()["all_bound_verified"])
+
+        val_bad = self.client.post(
+            "/api/v1/market/war-room/validate-claims",
+            json={
+                "symbol": "BTC-USD",
+                "claims": [{"field": "spot_price", "claimed_value": 150000.0, "tolerance": 1.0}],
+            },
+            headers=self.headers,
+        )
+        self.assertFalse(val_bad.json()["all_bound_verified"])
+
+        manifest = build_dataset_manifest("BTC-USD")
+        self.assertEqual(len(manifest["dataset_sha256"]), 64)
+        self.assertEqual(manifest["missing_gap_windows"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

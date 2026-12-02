@@ -268,3 +268,25 @@ def m10_live_feed_probe(
     from backend.app.market.live_connectors import probe_public_feeds
 
     return probe_public_feeds(symbol=symbol, allow_network=allow_network)
+
+
+@router.post("/replay/compare-strategies")
+async def m11_compare_strategies(request: Request, _auth: AuthContext = Depends(_get_market_auth)) -> dict[str, Any]:
+    from backend.app.market.service import compare_four_strategies
+
+    payload = await request.json()
+    return compare_four_strategies(
+        symbol=str(payload.get("symbol", "BTC-USD")),
+        scenario=str(payload.get("scenario", "steady_accumulation")),
+    )
+
+
+@router.post("/war-room/validate-claims")
+async def m12_validate_claims(request: Request, _auth: AuthContext = Depends(_get_market_auth)) -> dict[str, Any]:
+    from backend.app.market.service import validate_numerical_claims
+
+    payload = await request.json()
+    return validate_numerical_claims(
+        symbol=str(payload.get("symbol", "BTC-USD")),
+        claims=list(payload.get("claims", [])),
+    )

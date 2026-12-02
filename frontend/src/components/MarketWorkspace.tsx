@@ -149,6 +149,65 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
     };
   } | null>(null);
   const [probeSummary, setProbeSummary] = useState<string | null>(null);
+  const [stressScenario, setStressScenario] = useState<"steady_accumulation" | "liquidity_cascade" | "macro_rate_shock">("steady_accumulation");
+  const [strategyMatrix, setStrategyMatrix] = useState<{
+    scenario: string;
+    limitation_notice: string;
+    strategies: {
+      strategy: string;
+      net_return_pct: string;
+      max_drawdown_pct: string;
+      sharpe: string;
+      sortino: string;
+      costs_usd: string;
+      beats_buy_hold: boolean;
+    }[];
+  } | null>(null);
+  const [claimValidationMsg, setClaimValidationMsg] = useState<string | null>(null);
+
+  async function runFourStrategyCompare(scen = stressScenario) {
+    setStressScenario(scen);
+    onLoopStep("compare");
+    const res = await apiFetch<typeof strategyMatrix>(
+      "/api/v1/market/replay/compare-strategies",
+      {
+        method: "POST",
+        body: JSON.stringify({ symbol: activeAsset.symbol, scenario: scen }),
+      },
+      token,
+    );
+    if (res.ok && res.data) {
+      setStrategyMatrix(res.data);
+    }
+  }
+
+  async function runNumericalClaimCheck() {
+    onLoopStep("independently verify");
+    const res = await apiFetch<{
+      citation_id: string;
+      all_bound_verified: boolean;
+      checks: { field: string; claimed: string; authoritative: string; verified: boolean }[];
+    }>(
+      "/api/v1/market/war-room/validate-claims",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          symbol: activeAsset.symbol,
+          claims: [
+            { field: "spot_price", claimed_value: activeAsset.spot_price, tolerance: 0.5 },
+            { field: "spread_bps", claimed_value: activeAsset.spread_bps, tolerance: 0.1 },
+            { field: "vpin", claimed_value: activeAsset.vpin, tolerance: 0.02 },
+          ],
+        }),
+      },
+      token,
+    );
+    if (res.ok && res.data) {
+      setClaimValidationMsg(
+        `${res.data.all_bound_verified ? "PASS" : "DRIFT DETECTED"} · Bound ${res.data.checks.length}/3 numeric claims against ${res.data.citation_id}`,
+      );
+    }
+  }
 
   async function runFeedSchemaProbe() {
     onLoopStep("detect");
@@ -757,18 +816,90 @@ export function MarketWorkspace({ token, onLoopStep }: Props) {
               <button
                 type="button"
                 onClick={runReplay}
-                className="rounded-full border border-hairline border-control bg-surface px-4 py-1.5 text-type-xs font-medium transition hover:border-accent-emerald"
+                className="rounded-full border border-hairline border-control bg-surface px-3.5 py-1.5 text-type-xs font-medium transition hover:border-accent-emerald"
               >
                 Run {activeAsset.symbol} Replay
               </button>
               <button
                 type="button"
                 onClick={runWalkForward}
-                className="rounded-full border border-hairline border-control bg-surface px-4 py-1.5 text-type-xs font-medium transition hover:border-accent-champagne"
+                className="rounded-full border border-hairline border-control bg-surface px-3.5 py-1.5 text-type-xs font-medium transition hover:border-accent-champagne"
               >
                 Verify ML Walk-Forward
               </button>
+              <button
+                type="button"
+                onClick={() => runFourStrategyCompare(stressScenario)}
+                className="rounded-full bg-accent-emerald px-3.5 py-1.5 text-type-xs font-semibold text-canvas transition hover:opacity-90"
+              >
+                4-Strategy Matrix
+              </button>
+              <button
+                type="button"
+                onClick={runNumericalClaimCheck}
+                className="rounded-full border border-hairline border-accent-champagne/60 bg-surface px-3.5 py-1.5 text-type-xs font-medium text-accent-champagne transition hover:border-accent-champagne"
+              >
+                Bind Numeric Citations
+              </button>
             </div>
+            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+              {(
+                [
+                  ["steady_accumulation", "Steady Trend (Fixture)"],
+                  ["liquidity_cascade", "Liquidity Shock (Fixture)"],
+                  ["macro_rate_shock", "Macro Rate Chop (Fixture)"],
+                ] as const
+              ).map(([scKey, scLabel]) => (
+                <button
+                  key={scKey}
+                  type="button"
+                  onClick={() => runFourStrategyCompare(scKey)}
+                  className={`rounded-full border border-hairline px-2.5 py-0.5 font-mono text-[10px] transition ${
+                    stressScenario === scKey
+                      ? "border-accent-emerald bg-verified-surface text-verified"
+                      : "border-line bg-surface text-muted hover:text-ink"
+                  }`}
+                >
+                  {scLabel}
+                </button>
+              ))}
+            </div>
+            {claimValidationMsg && (
+              <div className="rounded-xl border border-hairline border-verified-border bg-verified-surface px-3 py-2 font-mono text-[11px] text-verified">
+                ✓ {claimValidationMsg}
+              </div>
+            )}
+            {strategyMatrix && (
+              <div className="overflow-x-auto rounded-xl border border-hairline border-line bg-surface p-3 space-y-1.5">
+                <table className="w-full text-left font-mono text-[11px] tabular-nums">
+                  <thead>
+                    <tr className="border-b border-hairline border-line text-muted">
+                      <th className="py-1 pr-2">Baseline</th>
+                      <th className="py-1 pr-2">Net Ret</th>
+                      <th className="py-1 pr-2">Max DD</th>
+                      <th className="py-1 pr-2">Sharpe</th>
+                      <th className="py-1 pr-2">Costs</th>
+                      <th className="py-1">vs Hold</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {strategyMatrix.strategies.map((st) => (
+                      <tr key={st.strategy} className="border-b border-hairline border-line/40">
+                        <td className="py-1 pr-2 font-semibold uppercase text-ink">{st.strategy.replace("_", " ")}</td>
+                        <td className="py-1 pr-2 text-accent-emerald">{st.net_return_pct}</td>
+                        <td className="py-1 pr-2 text-muted">{st.max_drawdown_pct}</td>
+                        <td className="py-1 pr-2 text-ink">{st.sharpe}</td>
+                        <td className="py-1 pr-2 text-muted">${st.costs_usd}</td>
+                        <td className="py-1 text-accent-champagne">
+                          {st.strategy === "buy_hold" ? "Benchmark" : st.beats_buy_hold ? "▲ Outperforms" : "• Trails"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <div className="text-[10px] text-muted">{strategyMatrix.limitation_notice}</div>
+              </div>
+            )}
             {replay && (
               <div className="rounded-xl border border-hairline border-verified-border bg-verified-surface p-3 font-mono text-type-xs text-verified">
                 Net Return: {replay.net_return} · Max Drawdown: {replay.max_drawdown} ·{" "}

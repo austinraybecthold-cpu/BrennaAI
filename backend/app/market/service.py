@@ -85,6 +85,122 @@ def war_room_synthesis(topic: str, evidence_refs: list[str]) -> list[dict[str, s
     ]
 
 
+def validate_numerical_claims(symbol: str, claims: list[dict[str, Any]]) -> dict[str, Any]:
+    """Bind specialist numerical assertions against stored observation fields within explicit tolerance."""
+    asset = next((a for a in CRYPTO_SPOT_ASSETS if a["symbol"] == symbol), CRYPTO_SPOT_ASSETS[0])
+    results = []
+    all_ok = True
+    for item in claims:
+        field = str(item.get("field", ""))
+        claimed = Decimal(str(item.get("claimed_value", "0")))
+        tol = Decimal(str(item.get("tolerance", "0.01")))
+        if field not in asset or not isinstance(asset[field], (int, float, Decimal)):
+            all_ok = False
+            results.append({"field": field, "verified": False, "reason": "unknown_or_non_numeric_field"})
+            continue
+        actual = Decimal(str(asset[field]))
+        drift = abs(claimed - actual)
+        ok = drift <= tol
+        all_ok = all_ok and ok
+        results.append(
+            {
+                "field": field,
+                "claimed": str(claimed),
+                "authoritative": str(actual),
+                "drift": str(drift),
+                "verified": ok,
+            }
+        )
+    return {
+        "symbol": asset["symbol"],
+        "citation_id": f"obs:{asset['symbol'].lower()}:spot_v1",
+        "all_bound_verified": all_ok,
+        "checks": results,
+        "notice": "Deterministic claim-to-observation value binding; LLMs never self-certify math.",
+    }
+
+
+def compare_four_strategies(symbol: str = "BTC-USD", scenario: str = "steady_accumulation") -> dict[str, Any]:
+    """Run cost-aware chronological replay across all 4 transparent baselines under a labeled scenario."""
+    from datetime import UTC, timedelta
+    from quant.engine.backtest import run as run_engine_backtest
+    from quant.engine.contracts import Candle as EngineCandle, D
+
+    is_eth = symbol.upper().startswith("ETH")
+    pair = "ETH/USD" if is_eth else "BTC/USD"
+    base_px = D("3350") if is_eth else D("92000")
+    step = D("14") if is_eth else D("320")
+    t0 = datetime(2026, 11, 1, 0, 0, tzinfo=UTC)
+
+    candles: list[EngineCandle] = []
+    for i in range(36):
+        ts = t0 + timedelta(hours=i * 4)
+        if scenario == "liquidity_cascade":
+            shock = -step * D(6) if 18 <= i <= 23 else step * D(i % 5)
+            op = max(base_px * D("0.75"), base_px + step * D(i // 2) + shock)
+        elif scenario == "macro_rate_shock":
+            wave = step * D(4) if i % 4 < 2 else -step * D(3)
+            op = max(base_px * D("0.80"), base_px + wave + step * D(i // 3))
+        else:
+            op = base_px + step * D(i) - (step * D(2) if i % 6 == 0 else D(0))
+        cl = op + (step if i % 3 != 0 else -step / D(2))
+        hi = max(op, cl) + step / D(2)
+        lo = min(op, cl) - step / D(2)
+        candles.append(
+            EngineCandle(
+                symbol=pair,
+                ts=ts,
+                available_at=ts,
+                open=op,
+                high=hi,
+                low=lo,
+                close=cl,
+                volume=D("35"),
+            )
+        )
+
+    rows = []
+    raw_runs: dict[str, dict[str, Any]] = {}
+    for strat in ("trend", "mean_reversion", "breakout", "buy_hold"):
+        res = run_engine_backtest(
+            candles,
+            strategy=strat,  # type: ignore[arg-type]
+            lookback=10,
+            initial=D("10000"),
+            fee_bps=D("5"),
+            spread_bps=D("4"),
+            slippage_bps=D("2"),
+        )
+        raw_runs[strat] = res
+
+    bh_ret = Decimal(str(raw_runs["buy_hold"]["net_return"]))
+    for strat in ("trend", "mean_reversion", "breakout", "buy_hold"):
+        r = raw_runs[strat]
+        net_ret = Decimal(str(r["net_return"]))
+        max_dd = Decimal(str(r["max_drawdown"]))
+        sharpe = Decimal(str(r["sharpe"])) if r["sharpe"] is not None else None
+        sortino = Decimal(str(r["sortino"])) if r["sortino"] is not None else None
+        rows.append(
+            {
+                "strategy": strat,
+                "net_return_pct": f"{(net_ret * Decimal('100')):.2f}%",
+                "max_drawdown_pct": f"{(max_dd * Decimal('100')):.2f}%",
+                "sharpe": f"{sharpe:.2f}" if sharpe is not None else "0.00",
+                "sortino": f"{sortino:.2f}" if sortino is not None else "0.00",
+                "costs_usd": f"{Decimal(str(r['costs'])):.2f}",
+                "beats_buy_hold": net_ret > bh_ret if strat != "buy_hold" else False,
+            }
+        )
+    return {
+        "symbol": symbol,
+        "engine_pair": pair,
+        "scenario": scenario,
+        "provenance": "synthetic_stress_scenario_fixture",
+        "limitation_notice": "Labeled stress scenario for cost-drag & regime comparison; not historical L2 depth or guaranteed live alpha.",
+        "strategies": rows,
+    }
+
+
 class PaperBroker:
     """Paper-only broker with pre-trade checks and kill switch. No derivatives, leverage, or live orders."""
 

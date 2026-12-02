@@ -35,10 +35,27 @@ interface ReceiptItem {
 interface Props {
   token: string | null;
   onLoopStep: (step: string) => void;
+  activeSpineStep?: string;
 }
 
-export function BusinessOsWorkspace({ token, onLoopStep }: Props) {
+export function BusinessOsWorkspace({ token, onLoopStep, activeSpineStep }: Props) {
   const [activeModule, setActiveModule] = useState<OsModuleKey>("OS1");
+  useEffect(() => {
+    if (!activeSpineStep) return;
+    const map: Record<string, OsModuleKey> = {
+      detect: "OS1",
+      investigate: "OS4",
+      compare: "OS2",
+      propose: "OS3",
+      authorize: "OS5",
+      act: "OS6",
+      "independently verify": "OS7",
+      measure: "OS7",
+      recover: "OS5",
+    };
+    const nextMod = map[activeSpineStep];
+    if (nextMod) setActiveModule(nextMod);
+  }, [activeSpineStep]);
   const [os1Csv, setOs1Csv] = useState<string>(SAMPLE_OS1_CSV);
   const [showCsvEditor, setShowCsvEditor] = useState(false);
   const [os1Result, setOs1Result] = useState<ImmuneResult | null>(null);

@@ -270,6 +270,63 @@ export default function HomePage() {
     URL.revokeObjectURL(url);
   }
 
+  function downloadSealedSvgCard() {
+    const targetHash = rehearsalSha ?? receipts[0]?.bundle_hash ?? "0".repeat(64);
+    const recId = receipts[0]?.id ?? "rcpt-genesis-verified";
+    const prod = receipts[0]?.product ?? "unified_spine";
+    const ts = new Date().toISOString();
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="760" height="320" viewBox="0 0 760 320">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070b14"/>
+      <stop offset="65%" stop-color="#0f1f38"/>
+      <stop offset="100%" stop-color="#092922"/>
+    </linearGradient>
+  </defs>
+  <rect width="760" height="320" rx="20" fill="url(#bg)" stroke="#10b981" stroke-width="2"/>
+  <text x="36" y="48" fill="#34d399" font-family="monospace" font-size="12" letter-spacing="2">BRENNAAI · CRYPTOGRAPHIC VERIFICATION CERTIFICATE</text>
+  <text x="36" y="84" fill="#ffffff" font-family="sans-serif" font-size="24" font-weight="bold">Sealed Execution &amp; Governance Receipt</text>
+  <text x="36" y="116" fill="#cbd5e1" font-family="monospace" font-size="13">Receipt ID: ${recId}   |   Scope: ${prod}   |   1.0x Non-Custodial Policy</text>
+  <rect x="36" y="138" width="688" height="84" rx="12" fill="#0b1324" stroke="#1e293b"/>
+  <text x="52" y="164" fill="#fde68a" font-family="monospace" font-size="11">SHA-256 BUNDLE DIGEST</text>
+  <text x="52" y="192" fill="#10b981" font-family="monospace" font-size="14" font-weight="bold">${targetHash}</text>
+  <text x="36" y="258" fill="#94a3b8" font-family="sans-serif" font-size="11">Sealed At: ${ts} · Deterministic Python Decimal &amp; Append-Only Chain</text>
+  <text x="36" y="282" fill="#64748b" font-family="sans-serif" font-size="10">Notice: Verifies state integrity &amp; provenance only; not investment advice or live PnL guarantee.</text>
+</svg>`;
+    const blob = new Blob([svg], { type: "image/svg+xml" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `brenna-proof-${recId}.svg`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function downloadPrintableInvoice() {
+    if (!activeInvoice) return;
+    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Invoice ${activeInvoice.invoice_number}</title>
+<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:760px;margin:40px auto;color:#0f172a;line-height:1.5;padding:0 20px}
+.hdr{background:#070b14;color:#fff;padding:24px 28px;border-radius:12px;border-bottom:4px solid #10b981}
+table{width:100%;border-collapse:collapse;margin:20px 0}th,td{border:1px solid #cbd5e1;padding:10px 12px;text-align:left}
+th{background:#f1f5f9}.mono{font-family:Consolas,monospace;font-size:12px;background:#f8fafc;padding:12px;border-radius:8px;border:1px solid #cbd5e1}</style></head>
+<body><div class="hdr"><div style="color:#34d399;font-family:Consolas,monospace;font-size:12px">BRENNAAI · COMPLIANT B2B SOFTWARE INVOICE</div>
+<h1 style="margin:6px 0 0 0">Invoice ${activeInvoice.invoice_number}</h1></div>
+<table><tr><th>Billing Rail</th><td>${activeInvoice.rail}</td><th>Status</th><td>${activeInvoice.status}</td></tr>
+<tr><th>Billing Cycle</th><td>${activeInvoice.billing_cycle}</td><th>Processor Fee</th><td>$${activeInvoice.processor_fee_estimate_usd}</td></tr>
+<tr><th>Total Amount Due (USD)</th><td colspan="3"><strong>$${activeInvoice.amount_usd} USD</strong></td></tr></table>
+<div class="mono"><strong>Required Remittance Memo:</strong> ${activeInvoice.remittance_memo}<br/>
+<strong>SHA-256 Invoice Seal:</strong> ${activeInvoice.sha256_seal}</div>
+<p style="font-size:12px;color:#64748b;margin-top:24px">BrennaAI Enterprise SaaS · Non-custodial analytics, treasury simulation &amp; workflow software (not investment, legal, or tax advice). Use Ctrl+P / Save as PDF to archive.</p>
+</body></html>`;
+    const blob = new Blob([html], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${activeInvoice.invoice_number}.html`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   async function handlePasswordLogin(e: React.FormEvent) {
     e.preventDefault();
     if (!sessionInfo?.tenant_id) {
@@ -863,6 +920,15 @@ export default function HomePage() {
                           >
                             Generate Compliant Checkout / Invoice →
                           </button>
+                          {activeInvoice && (
+                            <button
+                              type="button"
+                              onClick={downloadPrintableInvoice}
+                              className="rounded-full border border-hairline border-control bg-surface px-4 py-2 text-type-xs font-semibold text-ink transition hover:border-accent-emerald"
+                            >
+                              Download Printable B2B Invoice (.html)
+                            </button>
+                          )}
                           {activeInvoice && activeInvoice.status !== "settled_active" && (
                             <button
                               type="button"
@@ -941,8 +1007,12 @@ export default function HomePage() {
                     </section>
 
                     {activeView === "market" && <MarketWorkspace token={token} onLoopStep={setActiveLoopStep} />}
-                    {activeView === "treasury" && <TreasuryWorkspace token={token} onLoopStep={setActiveLoopStep} />}
-                    {activeView === "business_os" && <BusinessOsWorkspace token={token} onLoopStep={setActiveLoopStep} />}
+                    {activeView === "treasury" && (
+                      <TreasuryWorkspace token={token} onLoopStep={setActiveLoopStep} activeSpineStep={activeLoopStep} />
+                    )}
+                    {activeView === "business_os" && (
+                      <BusinessOsWorkspace token={token} onLoopStep={setActiveLoopStep} activeSpineStep={activeLoopStep} />
+                    )}
                   </div>
                 )}
 
@@ -1026,15 +1096,24 @@ export default function HomePage() {
             </div>
 
             <div className="space-y-3 rounded-xl border border-hairline border-line bg-raised p-4 text-type-xs">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold text-accent-champagne">Boardroom Audit Pack</span>
-                <button
-                  type="button"
-                  onClick={exportAuditPack}
-                  className="rounded-full border border-hairline border-accent-emerald bg-verified-surface px-3 py-1 font-medium text-verified"
-                >
-                  Export JSON Pack
-                </button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={downloadSealedSvgCard}
+                    className="rounded-full border border-hairline border-accent-champagne/60 bg-surface px-3 py-1 font-medium text-accent-champagne"
+                  >
+                    Sealed SVG Card
+                  </button>
+                  <button
+                    type="button"
+                    onClick={exportAuditPack}
+                    className="rounded-full border border-hairline border-accent-emerald bg-verified-surface px-3 py-1 font-medium text-verified"
+                  >
+                    Export JSON Pack
+                  </button>
+                </div>
               </div>
               {rehearsalSha && (
                 <div className="space-y-1.5 border-t border-hairline border-line/60 pt-2">

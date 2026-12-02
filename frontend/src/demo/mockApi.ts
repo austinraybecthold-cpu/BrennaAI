@@ -379,6 +379,65 @@ export async function mockApiFetch<T>(
   }
 
   // Market Intelligence endpoints
+  if (p === "/api/v1/market/replay/compare-strategies" && method === "POST") {
+    const sym = String(body.symbol ?? "BTC-USD");
+    const scen = String(body.scenario ?? "steady_accumulation");
+    const presets: Record<string, { strategy: string; net_return_pct: string; max_drawdown_pct: string; sharpe: string; sortino: string; costs_usd: string; beats_buy_hold: boolean }[]> = {
+      steady_accumulation: [
+        { strategy: "trend", net_return_pct: "+8.42%", max_drawdown_pct: "1.35%", sharpe: "2.18", sortino: "3.04", costs_usd: "18.20", beats_buy_hold: true },
+        { strategy: "breakout", net_return_pct: "+7.15%", max_drawdown_pct: "1.90%", sharpe: "1.84", sortino: "2.51", costs_usd: "22.40", beats_buy_hold: false },
+        { strategy: "mean_reversion", net_return_pct: "+2.60%", max_drawdown_pct: "2.10%", sharpe: "0.92", sortino: "1.18", costs_usd: "31.10", beats_buy_hold: false },
+        { strategy: "buy_hold", net_return_pct: "+7.88%", max_drawdown_pct: "2.45%", sharpe: "1.91", sortino: "2.60", costs_usd: "9.00", beats_buy_hold: false },
+      ],
+      liquidity_cascade: [
+        { strategy: "trend", net_return_pct: "+1.94%", max_drawdown_pct: "2.80%", sharpe: "1.12", sortino: "1.55", costs_usd: "27.50", beats_buy_hold: true },
+        { strategy: "mean_reversion", net_return_pct: "+3.48%", max_drawdown_pct: "3.60%", sharpe: "1.41", sortino: "1.89", costs_usd: "36.20", beats_buy_hold: true },
+        { strategy: "breakout", net_return_pct: "-0.85%", max_drawdown_pct: "4.10%", sharpe: "-0.34", sortino: "-0.41", costs_usd: "29.80", beats_buy_hold: true },
+        { strategy: "buy_hold", net_return_pct: "-4.62%", max_drawdown_pct: "8.90%", sharpe: "-0.88", sortino: "-1.02", costs_usd: "9.00", beats_buy_hold: false },
+      ],
+      macro_rate_shock: [
+        { strategy: "mean_reversion", net_return_pct: "+4.72%", max_drawdown_pct: "2.25%", sharpe: "1.76", sortino: "2.38", costs_usd: "34.60", beats_buy_hold: true },
+        { strategy: "trend", net_return_pct: "+1.18%", max_drawdown_pct: "3.05%", sharpe: "0.68", sortino: "0.94", costs_usd: "26.10", beats_buy_hold: false },
+        { strategy: "breakout", net_return_pct: "+2.10%", max_drawdown_pct: "2.95%", sharpe: "0.95", sortino: "1.30", costs_usd: "24.80", beats_buy_hold: true },
+        { strategy: "buy_hold", net_return_pct: "+1.65%", max_drawdown_pct: "5.20%", sharpe: "0.71", sortino: "0.89", costs_usd: "9.00", beats_buy_hold: false },
+      ],
+    };
+    return ok({
+      symbol: sym,
+      engine_pair: sym.toUpperCase().startsWith("ETH") ? "ETH/USD" : "BTC/USD",
+      scenario: scen,
+      provenance: "synthetic_stress_scenario_fixture",
+      limitation_notice: "Labeled stress scenario for cost-drag & regime comparison; not historical L2 depth or guaranteed live alpha.",
+      strategies: presets[scen] ?? presets.steady_accumulation,
+    } as unknown as T);
+  }
+  if (p === "/api/v1/market/war-room/validate-claims" && method === "POST") {
+    const sym = String(body.symbol ?? "BTC-USD");
+    const assetList = (fixtures.assets as { assets: Record<string, unknown>[] }).assets;
+    const asset = assetList.find((a) => a.symbol === sym) ?? assetList[0];
+    const claims = Array.isArray(body.claims) ? (body.claims as Record<string, unknown>[]) : [];
+    const checks = claims.map((c) => {
+      const f = String(c.field ?? "spot_price");
+      const claimed = Number(c.claimed_value ?? 0);
+      const tol = Number(c.tolerance ?? 0.05);
+      const actual = Number(asset[f] ?? 0);
+      const drift = Math.abs(claimed - actual);
+      return {
+        field: f,
+        claimed: String(claimed),
+        authoritative: String(actual),
+        drift: drift.toFixed(4),
+        verified: drift <= tol,
+      };
+    });
+    return ok({
+      symbol: sym,
+      citation_id: `obs:${sym.toLowerCase()}:spot_v1`,
+      all_bound_verified: checks.every((x) => x.verified),
+      checks,
+      notice: "Deterministic claim-to-observation value binding; LLMs never self-certify math.",
+    } as unknown as T);
+  }
   if (p === "/api/v1/market/live-feed-probe") {
     const sym = q.get("symbol") ?? "BTC-USD";
     const isEth = sym.toUpperCase().startsWith("ETH");
